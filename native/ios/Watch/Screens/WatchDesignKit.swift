@@ -232,7 +232,7 @@ struct WatchStatTile: View {
                 .minimumScaleFactor(0.7)
         }
         .padding(.horizontal, 4)
-        .frame(maxWidth: .infinity, minHeight: 42)
+        .frame(maxWidth: .infinity, minHeight: 38)
         .background(WatchCardBackground(palette: palette, radius: 12))
     }
 }

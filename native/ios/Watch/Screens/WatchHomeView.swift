@@ -9,9 +9,8 @@ struct WatchHomeView: View {
     let session: WatchSession
     let text: WatchText
     let palette: WatchPalette
-    @State private var showModes = false
-    @State private var showSettings = false
-    @State private var showHistory = false
+    // Một điểm đến duy nhất (item): nhiều navigationDestination(isPresented:) trên cùng một view làm treo điều hướng.
+    @State private var route: WatchHomeRoute? = nil
 
     var body: some View {
         let modes = session.modes
@@ -33,7 +32,7 @@ struct WatchHomeView: View {
                                 onAnswer: { session.answerSuggest(usePaired: $0) })
                 }
                 HStack(spacing: 6) {
-                    WatchChip(label: text.modeName(modes.mode.id), palette: palette) { showModes = true }
+                    WatchChip(label: text.modeName(modes.mode.id), palette: palette) { route = .modes }
                         .accessibilityLabel("\(text.modeTitle): \(text.modeName(modes.mode.id))")
                     WatchExpPill(value: "\(session.wallet)", palette: palette)
                 }
@@ -45,14 +44,14 @@ struct WatchHomeView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(text.theme)
                     Spacer(minLength: 4)
-                    Button(action: { showHistory = true }) {
+                    Button(action: { route = .history }) {
                         WatchCircleIcon(systemName: "clock", palette: palette)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(text.history)
                     .accessibilityIdentifier("home.history")
                     Spacer(minLength: 4)
-                    Button(action: { showSettings = true }) {
+                    Button(action: { route = .settings }) {
                         WatchCircleIcon(systemName: "gearshape.fill", palette: palette)
                     }
                     .buttonStyle(.plain)
@@ -69,24 +68,18 @@ struct WatchHomeView: View {
                 .font(WatchFont.extrabold(15))
                 .foregroundColor(palette.accent)
         }
-        .navigationDestination(isPresented: $showModes) {
-            WatchModePickerView(session: session)
-        }
-        .navigationDestination(isPresented: $showSettings) {
-            WatchSettingsView(session: session)
-        }
-        .navigationDestination(isPresented: $showHistory) {
-            WatchHistoryView(session: session)
+        .navigationDestination(item: $route) { r in
+            switch r {
+            case .modes: WatchModePickerView(session: session)
+            case .settings: WatchSettingsView(session: session)
+            case .history: WatchHistoryView(session: session)
+            }
         }
         .onAppear {
             #if DEBUG
-            if let d = session.demoScreen, ["modes", "settings", "history"].contains(d) {
+            if let d = session.demoScreen, let r = WatchHomeRoute(rawValue: d) {
                 session.demoScreen = nil
-                switch d {
-                case "modes": showModes = true
-                case "settings": showSettings = true
-                default: showHistory = true
-                }
+                route = r
             }
             #endif
         }
@@ -143,6 +136,12 @@ struct WatchHomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 4)
     }
+}
+
+/** Màn hình con mở từ màn hình chờ. */
+enum WatchHomeRoute: String, Hashable, Identifiable {
+    case modes, settings, history
+    var id: String { rawValue }
 }
 
 /** Thẻ "Điện thoại ở gần: dùng Ghép để tiết kiệm pin đồng hồ" (Dùng Ghép / Để sau). */

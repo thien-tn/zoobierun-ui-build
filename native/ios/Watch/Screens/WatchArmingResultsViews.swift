@@ -63,25 +63,25 @@ struct WatchResultsView: View {
     var body: some View {
         let o = outcome
         ScrollView {
-            VStack(spacing: 6) {
-                WatchBadgeIcon(systemName: o.2, color: o.1, diameter: 40)
+            VStack(spacing: 4) {
+                WatchBadgeIcon(systemName: o.2, color: o.1, diameter: 30)
                 Text(o.0.uppercased())
-                    .font(WatchFont.extrabold(19))
+                    .font(WatchFont.extrabold(17))
                     .foregroundColor(o.1)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
-                HStack(spacing: 6) {
+                HStack(spacing: 4) {
                     WatchStatTile(value: Fmt.distance(state.dist), label: text.distance, palette: palette)
                     WatchStatTile(value: Fmt.clock(state.el), label: text.time, palette: palette)
                 }
-                HStack(spacing: 6) {
+                HStack(spacing: 4) {
                     WatchStatTile(value: Fmt.pace(state.pace), label: text.pace, palette: palette)
                     if let rx = state.rx, rx > 0 {
                         WatchStatTile(value: "+\(rx)", label: "EXP", palette: palette, valueColor: palette.accent)
                     }
                 }
-                WatchPrimaryButton(title: text.ok, palette: palette, height: 42, action: onDone)
+                WatchPrimaryButton(title: text.ok, palette: palette, height: 36, size: 15, action: onDone)
                     .padding(.top, 2)
                     .accessibilityIdentifier("results.done")
             }

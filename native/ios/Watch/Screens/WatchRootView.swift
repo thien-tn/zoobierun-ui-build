@@ -91,7 +91,7 @@ struct WatchCountdownView: View {
 
     var body: some View {
         ZStack {
-            palette.bg.opacity(0.9).ignoresSafeArea()
+            palette.bg.opacity(0.97).ignoresSafeArea()
             Circle()
                 .strokeBorder(palette.accent.opacity(n > 0 ? 0.35 : 1), lineWidth: 6)
                 .frame(width: 132, height: 132)
@@ -124,7 +124,7 @@ struct WatchPromptView: View {
         ScrollView {
             VStack(spacing: 6) {
                 WatchBadgeIcon(systemName: wait ? "iphone" : "iphone.slash",
-                               color: wait ? palette.accent : palette.warning, diameter: 40)
+                               color: wait ? palette.accent : palette.warning, diameter: 32)
                 Text(wait ? text.waitPhoneTitle : text.noPhoneTitle)
                     .font(WatchFont.bold(15))
                     .foregroundColor(wait ? palette.accent : palette.warning)
