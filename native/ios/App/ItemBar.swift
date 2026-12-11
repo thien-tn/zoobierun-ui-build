@@ -26,27 +26,29 @@ struct ItemBar: View {
     var body: some View {
         let c = model.colors
         let r = rewards
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                ExpLabel(wallet: Int(r.wallet), size: 22)
-                ExpProgress(rewards: r).frame(height: 6)
+                ExpLabel(wallet: Int(r.wallet), size: 24)
+                ExpProgress(rewards: r).frame(height: 8)
                 Text(model.text(AppStr.expToNext, ["m": String(max(0, Int(ceil(r.toNextExpM))))]))
-                    .font(.footnote)
+                    .font(ZFont.ui(13))
                     .foregroundStyle(c.muted)
                     .lineLimit(1)
-                RoundIconButton(glyph: "▾", label: model.text(AppStr.itemsClose), ring: c.outline, action: onCollapse)
+                    .minimumScaleFactor(0.7)
+                // Nút thu gọn luôn có khi bảng vật phẩm đang mở (kể cả khi HUD tự mở vì zombie tới gần).
+                CircleIconButton(symbol: "chevron.down", label: model.text(AppStr.itemsClose), action: onCollapse)
                     .accessibilityIdentifier("run.hud.toggle")
             }
             if r.mockExp || r.freezeLeftS > 0 {
                 HStack(spacing: 10) {
                     if r.freezeLeftS > 0 {
                         Text(model.text(AppStr.frozenLeft, ["s": String(Int(ceil(r.freezeLeftS)))]))
-                            .font(.subheadline.weight(.bold))
+                            .font(ZFont.ui(15, .bold))
                             .foregroundStyle(ThemeColors.ice)
                     }
                     if r.mockExp {
                         Text("+\(r.runExp) EXP (\(model.text(AppStr.expMockShort)))")
-                            .font(.footnote)
+                            .font(ZFont.ui(14))
                             .foregroundStyle(c.warning)
                     }
                 }
@@ -63,9 +65,9 @@ struct ItemBar: View {
                 }
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(ThemeColors.panel, in: RoundedRectangle(cornerRadius: 16))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .hudPanel()
     }
 
     private func tap(_ k: ItemKind) {
@@ -86,9 +88,11 @@ struct ExpLabel: View {
 
     var body: some View {
         Text("EXP \(wallet)")
-            .font(.system(size: size, weight: .heavy).monospacedDigit())
+            .font(ZFont.digits(size, .heavy))
             .foregroundStyle(model.colors.accent)
             .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .layoutPriority(1)
             .accessibilityLabel("\(model.text(AppStr.expWallet)): \(wallet)")
             .onLongPressGesture {
                 if model.debug {
@@ -116,44 +120,26 @@ struct ExpProgress: View {
     }
 }
 
-/// Nút tròn 48 pt với ký hiệu; VoiceOver đọc [label].
-struct RoundIconButton: View {
-    @Environment(AppModel.self) private var model
-    let glyph: String
-    let label: String
-    let ring: Color
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(glyph)
-                .font(.title3)
-                .foregroundStyle(model.colors.text)
-                .frame(width: 48, height: 48)
-                .background(model.colors.surfaceRaised, in: Circle())
-                .overlay(Circle().stroke(ring, lineWidth: 2))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-}
-
-/// HUD thu gọn: viên "EXP n" + tiến độ + nút 🎒 mở thanh vật phẩm (viền accent khi có vật phẩm dùng được ngay).
+/// HUD thu gọn: viên "EXP n" + tiến độ + nút ba lô mở bảng vật phẩm (viền accent khi có vật phẩm dùng được ngay).
 struct ExpPill: View {
     @Environment(AppModel.self) private var model
     let rewards: RewardsView
     let onOpen: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
+        let c = model.colors
+        let ready = !rewards.usable.isEmpty
+        HStack(spacing: 6) {
             VStack(alignment: .leading, spacing: 3) {
                 ExpLabel(wallet: Int(rewards.wallet), size: 17)
                 ExpProgress(rewards: rewards).frame(height: 4)
             }
-            RoundIconButton(
-                glyph: "🎒",
+            .frame(maxWidth: .infinity, alignment: .leading)
+            CircleIconButton(
+                symbol: "backpack.fill",
                 label: model.text(AppStr.itemsOpen),
-                ring: rewards.usable.isEmpty ? model.colors.outline : model.colors.accent,
+                ring: ready ? c.accent : c.outline,
+                tint: ready ? c.accent : c.text,
                 action: onOpen
             )
             .accessibilityIdentifier("run.hud.toggle")
@@ -162,6 +148,7 @@ struct ExpPill: View {
         .padding(.trailing, 4)
         .frame(maxHeight: .infinity)
         .background(ThemeColors.panel, in: Capsule())
+        .overlay(Capsule().stroke(c.outline, lineWidth: 1))
     }
 }
 
@@ -175,15 +162,24 @@ struct ItemButton: View {
     var body: some View {
         let c = model.colors
         let name = model.controller.itemName(k: kind)
-        let shape = RoundedRectangle(cornerRadius: 14)
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button(action: action) {
             VStack(spacing: 1) {
-                Text(ItemUI.emoji(kind)).font(.title3)
-                Text(name).font(.caption).foregroundStyle(c.text).lineLimit(1).minimumScaleFactor(0.7)
-                Text("\(kind.cost)").font(.subheadline.weight(.bold)).foregroundStyle(usable ? c.accent : c.muted)
+                Text(ItemUI.emoji(kind)).font(.system(size: 22))
+                Text(name)
+                    .font(ZFont.ui(12, .semibold))
+                    .foregroundStyle(c.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                HStack(spacing: 2) {
+                    Image(systemName: "bolt.fill").font(.system(size: 11, weight: .bold))
+                    Text("\(kind.cost)").font(ZFont.digits(15, .bold))
+                }
+                .foregroundStyle(usable ? c.accent : c.muted)
             }
+            .padding(.horizontal, 2)
             .opacity(usable ? 1 : 0.5)
-            .frame(maxWidth: .infinity, minHeight: 64)
+            .frame(maxWidth: .infinity, minHeight: 68)
             .background(usable ? c.surfaceRaised : c.surface, in: shape)
             // Hồi chiêu: lớp tối phủ từ dưới lên theo thời gian còn lại (~1 Hz theo SessionView, không vòng lặp).
             .overlay(alignment: .bottom) {
@@ -198,7 +194,8 @@ struct ItemButton: View {
                 .clipShape(shape)
                 .allowsHitTesting(false)
             }
-            .overlay(shape.stroke(usable ? c.accent : c.outline.opacity(0.5), lineWidth: 2))
+            .overlay(shape.stroke(usable ? c.accent : c.outline, lineWidth: usable ? 2 : 1))
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(model.text(AppStr.itemDesc, ["name": name, "cost": String(kind.cost)]))

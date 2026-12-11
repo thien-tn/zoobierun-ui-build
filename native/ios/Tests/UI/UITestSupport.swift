@@ -19,13 +19,13 @@ class ZRUITestCase: XCTestCase {
     /// Mở app. `demo` = tên trạng thái demo (DemoScenarios), nil = trạng thái thật.
     @MainActor
     func launch(demo: String? = nil, skipOnboarding: Bool = true, lang: String = "vi",
-                theme: String? = nil) -> XCUIApplication {
+                theme: String? = nil, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         var args: [String] = ["-zr_lang", lang]
         if skipOnboarding { args += ["-zr_skip_onboarding", "YES"] }
         if let demo { args += ["-zr_demo", demo] }
         if let theme { args += ["-zr_theme", theme] }
-        app.launchArguments = args
+        app.launchArguments = args + extra
         // Hộp thoại quyền (vị trí, thông báo, chuyển động): chấp nhận để luồng test chạy tiếp.
         _ = addUIInterruptionMonitor(withDescription: "system alerts") { alert in
             for label in ["Allow While Using App", "Allow Once", "Allow", "OK",
@@ -61,20 +61,19 @@ class ZRUITestCase: XCTestCase {
                       "không thấy '\(id)'\n\(app.debugDescription)", file: file, line: line)
     }
 
-    /// Bật "Mock GPS" ở Home (Toggle SwiftUI, id home.mock; giá trị "1"/"0") rồi bấm home.start. Mock GPS không cần
-    /// quyền vị trí; AppController tự đếm ngược ngay khi có mẫu giả đầu tiên (không cần bấm arming.go).
+    /// Bật "Giả lập" ở Home (nút chỉ có biểu tượng, id home.mock; accessibilityValue "1"/"0") rồi bấm home.start.
+    /// Mock GPS không cần quyền vị trí; AppController tự đếm ngược ngay khi có mẫu giả đầu tiên (không cần bấm arming.go).
     @MainActor
     func startMockRun(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        let toggle = app.switches["home.mock"]
+        let toggle = app.el("home.mock")
         guard toggle.waitForExistence(timeout: 10) else {
             XCTFail("không thấy 'home.mock'\n\(app.debugDescription)", file: file, line: line)
             return
         }
         if (toggle.value as? String) != "1" {
-            // Bấm vào công tắc ở mép phải (bấm giữa hàng có thể trúng nhãn).
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            toggle.tap()
         }
-        XCTAssertEqual(toggle.value as? String, "1", "Mock GPS chưa bật", file: file, line: line)
+        XCTAssertEqual(app.el("home.mock").value as? String, "1", "Giả lập chưa bật", file: file, line: line)
         tap(app, "home.start", file: file, line: line)
     }
 }

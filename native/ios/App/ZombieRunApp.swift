@@ -76,6 +76,10 @@ enum LaunchArguments {
         if d.bool(forKey: "zr_skip_onboarding") {
             m.updatePrefs { $0.onboarded = true }
         }
+        // -zr_onboarding YES: hiện lại hướng dẫn (chụp màn hình), kể cả khi máy ảo đã qua onboarding.
+        if d.bool(forKey: "zr_onboarding") {
+            m.updatePrefs { $0.onboarded = false }
+        }
         if let demo = d.string(forKey: "zr_demo"), !demo.isEmpty {
             m.demoName = demo
             if !m.controller.loadDemo(name: demo) {

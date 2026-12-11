@@ -32,6 +32,8 @@ struct RootView: View {
                 .allowsHitTesting(false)
             }
         }
+        // Phông mặc định của app (Be Vietnam Pro) cho mọi chữ không đặt phông riêng.
+        .font(ZFont.ui(16))
         // Chữ lớn (prefs.largeText): tối thiểu xLarge, vẫn theo cỡ chữ hệ thống nếu lớn hơn.
         .dynamicTypeSize(model.prefs.largeText ? DynamicTypeSize.xLarge ... DynamicTypeSize.accessibility5
                                                  : DynamicTypeSize.xSmall ... DynamicTypeSize.accessibility5)
@@ -104,12 +106,12 @@ struct ToastText: View {
 
     var body: some View {
         Text(text)
-            .font(.subheadline)
+            .font(ZFont.ui(15, .medium))
             .foregroundStyle(model.colors.text)
             .lineLimit(3)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(ThemeColors.panel, in: RoundedRectangle(cornerRadius: 12))
+            .background(ThemeColors.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityAddTraits(.updatesFrequently)
     }
 }
