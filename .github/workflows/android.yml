@@ -35,6 +35,10 @@ jobs:
           java-version: 21
       # Cache Gradle (dependency + build cache + wrapper); chỉ nhánh mặc định ghi cache, nhánh khác đọc.
       - uses: gradle/actions/setup-gradle@v4
+      # Repo tạm đếm số lần chạy lại từ 1, trong khi máy đã cài bản build từ repo chính (versionCode tới ~71): cộng 1000
+      # để APK ở đây luôn cài đè được (không bị INSTALL_FAILED_VERSION_DOWNGRADE). Chỉ áp dụng cho repo tạm này.
+      - name: Version code above the main repo's builds
+        run: echo "ZR_VERSION_CODE=$((GITHUB_RUN_NUMBER + 1000))" >> "$GITHUB_ENV"
       # Unit test mọi module trước khi build: core (JVM) + runtime / phone / Wear OS (Robolectric, MockWebServer).
       # Test đỏ → CI đỏ, các bước build sau không chạy.
       - name: Unit tests (core + runtime + phone + Wear OS)

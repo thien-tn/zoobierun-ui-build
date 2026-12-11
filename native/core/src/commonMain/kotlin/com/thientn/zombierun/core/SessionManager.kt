@@ -344,6 +344,9 @@ class SessionManager(
         store.append_run(rec)
         store.clear_session()
         log("ev" to "session_end", "id" to id, "result" to res.name.lowercase(), "distanceM" to rec.distanceM, "durationS" to rec.durationS)
+        // Bỏ mọi câu báo còn chờ / đang đọc dở ("zombie xuất hiện bên phải...") trước câu kết thúc: phiên đã hết, không
+        // để câu báo zombie phát sau khi đã sang màn Kết quả.
+        audio.flush_alerts()
         when (res) {
             RunResult.CAUGHT -> say(Alert.CAUGHT, i18n.t(StrKey.vCaught), "end")
             RunResult.SURVIVED -> say(Alert.CAUGHT, i18n.t(StrKey.vSurvived), "end")

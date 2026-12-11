@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -63,7 +62,7 @@ internal fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onVoices: () -> Un
     val i18n = LocalI18n.current
     val context = LocalContext.current
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().screenSafeArea().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ScreenHeader(i18n.t(StrKey.settingsTitle), i18n.t(StrKey.back), onBack)
@@ -141,7 +140,7 @@ internal fun VoicesScreen(prefs: Prefs, onBack: () -> Unit) {
     val selected = remember(lang, prefs.voicePacks) { selectedVoiceId(context, prefs) }
     val test = rememberVoiceTester()
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().screenSafeArea().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ScreenHeader(i18n.t(StrKey.voicePick), i18n.t(StrKey.back), onBack)
@@ -201,8 +200,12 @@ internal fun VoicesScreen(prefs: Prefs, onBack: () -> Unit) {
                     )
                 }
                 if (available) {
-                    OutlinedButton(onClick = { test(lang, pk.id) }) {
-                        Text("▶ " + i18n.t(StrKey.ob5Test), color = TextMain, maxLines = 1)
+                    // Nút gọn (lề ngang nhỏ, chữ 13 sp) để tên giọng dài ("Ngọc Huyền") không bị cắt trên máy hẹp.
+                    OutlinedButton(
+                        onClick = { test(lang, pk.id) },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text("▶ " + i18n.t(StrKey.ob5Test), color = TextMain, fontSize = 13.sp, maxLines = 1)
                     }
                 }
                 if (on) GlyphIcon(Glyph.CHECK, Accent, 24.dp)
