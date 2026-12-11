@@ -289,7 +289,6 @@ private fun IdleStartPage(prefs: Prefs, t: WearText, actions: WatchActions) {
     val game = game_settings(prefs)
     val small = isSmallScreen()
     Box(Modifier.fillMaxSize()) {
-        HeroArt(Modifier.align(Alignment.TopCenter))
         TimeText()
         Column(
             Modifier.fillMaxSize().padding(horizontal = 20.dp),
