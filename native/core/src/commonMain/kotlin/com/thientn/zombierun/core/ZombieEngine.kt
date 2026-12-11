@@ -97,6 +97,9 @@ class ZombieEngine(
     /** Zombie vừa lập đường thất bại (không có lối đi hợp lệ): chờ tới lần lập lại kế tiếp. Không lưu snapshot. */
     private var noRoute = HashSet<String>()
 
+    /** Dữ liệu đường đang được tải (xem set_roads_pending). Không lưu snapshot. */
+    private var roadsPending = false
+
     /** Zombie hết bị dụ kể từ lần take_decoy_ended() trước (dùng lại một danh sách, không cấp phát mỗi bước). */
     private val decoyEnded = ArrayList<String>()
 
@@ -144,6 +147,15 @@ class ZombieEngine(
 
     fun set_engine_graph(g: RoadGraph) {
         explicitGraph = g
+    }
+
+    /**
+     * Báo dữ liệu đường đang được tải (đầu ván / vừa khôi phục ván, mạng chậm). Khi true, ở những chỗ CHƯA có dữ liệu
+     * đường: hoãn sinh zombie thay vì sinh ngoài đường, và zombie đi hết đường cũ rồi đứng chờ thay vì đuổi thẳng.
+     * Người gọi (SessionManager) tự giới hạn thời gian chờ; false = hành vi dự phòng offline như cũ.
+     */
+    fun set_roads_pending(pending: Boolean) {
+        roadsPending = pending
     }
 
     /** Đồ thị: cái được đặt tường minh, nếu không thì đồ thị hiện tại của road_network. */
@@ -235,7 +247,9 @@ class ZombieEngine(
         (st.baseSpeedKmh / 3.6) * cfg.kinds.getValue(kind).multiplier // 3.6 = km/h → m/s (đơn vị, không phải tham số)
 
     /** Có dữ liệu đường quanh điểm này không (không có = mất mạng / Overpass lỗi → chế độ dự phòng). */
-    private fun has_roads_near(p: LatLng, radiusM: Double): Boolean = nearest_node(graph(), p, radiusM) != null
+    // Xét theo ĐOẠN đường (cạnh), không theo nút: trên đoạn dài ít nút (đường quê, cầu) zombie đứng giữa đoạn có thể
+    // cách mọi nút hơn radiusM dù đang ở ngay trên đường; nếu coi là "mất dữ liệu" nó sẽ đuổi thẳng băng qua đồng.
+    private fun has_roads_near(p: LatLng, radiusM: Double): Boolean = nearest_edge_point(graph(), p, radiusM) != null
 
     private fun rnd_index(n: Int): Int = min(n - 1, floor(rng() * n).toInt())
 
@@ -281,6 +295,7 @@ class ZombieEngine(
             }
             return null
         }
+        if (roadsPending) return null // dữ liệu đường đang tải: chờ, không sinh ngoài đường
         val dist = spawnMinM + rng() * (spawnMaxM - spawnMinM)
         val brg = (heading + lo + rng() * (hi - lo)) % 360
         return SpawnPoint(destination_point(user, brg, dist), null)
@@ -300,9 +315,14 @@ class ZombieEngine(
             noRoute.remove(z.id)
             return
         }
+        val onRoads = has_roads_near(z.pos, road.maxSnapM)
+        if (!onRoads && roadsPending && z.snapped) {
+            // Dữ liệu đường đang tải (vd vừa khôi phục ván): giữ đường cũ, đi hết thì đứng chờ; không đuổi thẳng.
+            noRoute.add(z.id)
+            return
+        }
         z.set_path(emptyList())
         noRoute.add(z.id)
-        val onRoads = has_roads_near(z.pos, road.maxSnapM)
         if (z.snapped && !onRoads) onLog(EngineLog.ZombieUnsnapped(z.id))
         z.snapped = onRoads
     }
@@ -342,7 +362,13 @@ class ZombieEngine(
      * ngay. Trả false nếu zombie hết bị dụ trước khi đi (bước này đuổi như thường).
      */
     private fun move_decoy(z: MZombie, d: DecoyState, dt: Double, now: Double): Boolean {
-        if (now >= d.untilS || z.path_empty()) {
+        if (now >= d.untilS) {
+            end_decoy(z.id, now)
+            return false
+        }
+        if (z.path_empty()) {
+            // Bị dụ đứng yên (không có lối ra xa trên đường): giữ nguyên vị trí tới hết hạn.
+            if (haversine_distance(z.pos, d.target) <= SAME_POINT_M) return true
             end_decoy(z.id, now)
             return false
         }
@@ -413,8 +439,9 @@ class ZombieEngine(
 
     /**
      * DECOY: mọi zombie (chưa bị dụ) trong [radiusM] quanh người chạy đi theo mạng lưới đường tới một nút ở phía xa
-     * người chạy, cách vị trí hiện tại của nó ≥ [awayM]; hết hạn ở elapsedS [untilS]. Không có đường (offline / không
-     * tới được) → đi thẳng tới điểm cách [awayM] theo hướng ra xa. Trả id các zombie bị dụ.
+     * người chạy, cách vị trí hiện tại của nó ≥ [awayM]; hết hạn ở elapsedS [untilS]. Có đường nhưng không có lối ra xa
+     * (ngõ cụt) → đứng yên tại chỗ tới hết hạn. Chỉ khi không có dữ liệu đường (offline) mới đi thẳng tới điểm cách
+     * [awayM] theo hướng ra xa. Trả id các zombie bị dụ.
      */
     fun lure_zombies(user: LatLng, radiusM: Double, awayM: Double, untilS: Double): List<String> {
         val out = ArrayList<String>()
@@ -426,14 +453,21 @@ class ZombieEngine(
             val away = bearing(user, z.pos)
             val ideal = destination_point(z.pos, away, awayM * DECOY_IDEAL_FACTOR)
             val path = decoy_path(g, user, z.pos, dUser, away, ideal, awayM)
+            val target: LatLng
             if (path != null) {
                 z.set_path(path)
                 z.snapped = true
+                target = z.path_last()
+            } else if (has_roads_near(z.pos, road.maxSnapM)) {
+                // Có đường nhưng không có lối ra xa (ngõ cụt...): đứng yên tại chỗ tới hết hạn, KHÔNG rời đường.
+                z.set_path(emptyList())
+                target = z.pos
             } else {
-                z.set_path(listOf(destination_point(z.pos, away, awayM)))
+                z.set_path(listOf(destination_point(z.pos, away, awayM))) // không có dữ liệu đường (offline)
+                target = z.path_last()
             }
             noRoute.remove(z.id)
-            st.decoys[z.id] = DecoyState(z.path_last(), untilS)
+            st.decoys[z.id] = DecoyState(target, untilS)
             out.add(z.id)
         }
         return out
@@ -441,7 +475,7 @@ class ZombieEngine(
 
     /** Đường trên mạng lưới tới nút dụ tốt nhất (gần điểm lý tưởng nhất, ở phía xa người chạy), null nếu không có. */
     private fun decoy_path(g: RoadGraph, user: LatLng, from: LatLng, dUser: Double, away: Double, ideal: LatLng, awayM: Double): List<LatLng>? {
-        if (g.nodes.isEmpty() || !has_roads_near(from, road.maxSnapM)) return null
+        if (g.nodes.isEmpty()) return null
         class Cand(val pos: LatLng, val score: Double)
         val cands = ArrayList<Cand>()
         for (n in g.nodes.values) {

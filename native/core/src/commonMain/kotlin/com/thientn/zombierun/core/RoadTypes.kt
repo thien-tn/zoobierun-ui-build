@@ -57,7 +57,7 @@ data class LoadOutcome(val ok: Boolean, val offline: Boolean)
 sealed class RoadLog {
     data class OverpassLoaded(val cell: String, val nodes: Int) : RoadLog()
 
-    /** reason: no_fetch | http | timeout | network | internal. cell = null khi reason = internal. */
+    /** reason: no_fetch | http | remark (HTTP 200 nhưng dữ liệu thiếu) | timeout | network | internal. cell = null khi reason = internal. */
     data class OverpassError(
         val cell: String?,
         val reason: String,

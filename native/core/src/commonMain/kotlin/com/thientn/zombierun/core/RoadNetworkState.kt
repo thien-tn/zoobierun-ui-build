@@ -17,6 +17,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -125,6 +127,13 @@ class RoadNetwork(
             }
             val g = r.graph ?: build_graph(r.json, road)
             if (gen != generation) return LoadOutcome(ok = false, offline = false)
+            // Overpass quá tải trả HTTP 200 kèm "remark" (runtime error: timeout / hết bộ nhớ) với dữ liệu thiếu hoặc
+            // rỗng. Dùng tạm phần đường có được nhưng KHÔNG coi ô là đã tải: lần load_area sau sẽ thử lại.
+            if (r.json is JsonObject && r.json["remark"] is JsonPrimitive) {
+                if (g.nodes.isNotEmpty()) merge_graph(merged, g)
+                onLog(RoadLog.OverpassError(key, "remark", status = r.status))
+                return LoadOutcome(ok = false, offline = false)
+            }
             cells.remove(key)
             cells[key] = g
             merge_graph(merged, g)
