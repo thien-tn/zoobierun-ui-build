@@ -51,12 +51,7 @@ import com.thientn.zombierun.R
 
 // Phông của bản thiết kế mới: Be Vietnam Pro (SIL OFL 1.1, đóng gói trong res/font). Chữ Nhật không có trong phông nên
 // hệ thống tự dùng phông dự phòng.
-val AppFont = FontFamily(
-    Font(R.font.be_vietnam_pro_regular, FontWeight.Normal),
-    Font(R.font.be_vietnam_pro_medium, FontWeight.Medium),
-    Font(R.font.be_vietnam_pro_bold, FontWeight.Bold),
-    Font(R.font.be_vietnam_pro_extrabold, FontWeight.ExtraBold),
-)
+val AppFont: FontFamily = FontFamily.Default
 
 internal val CardShape = RoundedCornerShape(16.dp)
 internal val PillShape = RoundedCornerShape(50)
