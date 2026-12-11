@@ -259,13 +259,6 @@ private const val IDLE_PAGES = 3
 @Composable
 private fun HeroArt(modifier: Modifier) {
     Box(modifier.fillMaxWidth().fillMaxHeight(0.5f)) {
-        Image(
-            painter = painterResource(R.drawable.wear_hero),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            alignment = Alignment.TopCenter,
-            contentScale = ContentScale.Crop,
-        )
         val bg = Bg
         Box(
             Modifier.fillMaxSize().background(
