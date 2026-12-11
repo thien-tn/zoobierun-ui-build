@@ -13,27 +13,31 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -70,6 +75,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.thientn.zombierun.core.ItemKind
 import com.thientn.zombierun.core.SessionEvent
 import com.thientn.zombierun.core.GpsMockConfig
+import com.thientn.zombierun.core.GpsStatus
 import com.thientn.zombierun.core.LatLng
 import com.thientn.zombierun.core.NearestZombie
 import com.thientn.zombierun.core.PauseReason
@@ -143,6 +149,9 @@ private const val FALLBACK_STYLE_JSON =
     """{"version":8,"name":"zr-offline","sources":{},"layers":[{"id":"zr-bg","type":"background","paint":{"background-color":"#080B0E"}}]}"""
 
 private val Panel = Color(0xF00E1419)
+
+/** Bo góc của các dòng báo nổi trên bản đồ (câu báo, cảnh báo bản đồ / dữ liệu đường, bảng tốc độ giả lập). */
+private val NoteShape = RoundedCornerShape(16.dp)
 
 /** Zombie sắp xuất hiện trong chừng này giây thì mở rộng HUD. Core báo trước warnLeadS = 10 s và cứ ~20 s lại sinh một
  * đợt: mở rộng cả 10 s thì HUD bật/tắt liên tục, che bản đồ nửa thời gian chạy. Chip mức đe doạ (thu gọn) đã báo sớm. */
@@ -277,11 +286,17 @@ fun RunScreen(v: SessionView) {
                 }
             }
             if (mapFailed) {
+                // Thẻ cảnh báo viền cam, rộng hết hàng (kiểu WarnCard, nền Panel để nổi trên bản đồ).
                 Text(
                     i18n.app(AppStr.MAP_FAILED),
-                    color = Warning,
-                    fontSize = 12.sp,
-                    modifier = Modifier.background(Panel, RoundedCornerShape(10.dp)).padding(8.dp),
+                    color = TextMain,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Panel, NoteShape)
+                        .border(1.dp, Warning, NoteShape)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                 )
             }
 
@@ -293,10 +308,12 @@ fun RunScreen(v: SessionView) {
                             it,
                             color = TextMain,
                             fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
                             maxLines = 2,
                             modifier = Modifier
-                                .background(Panel, RoundedCornerShape(10.dp))
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .background(Panel, NoteShape)
+                                .border(1.dp, Outline.copy(alpha = 0.6f), NoteShape)
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
                                 .semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
@@ -305,23 +322,45 @@ fun RunScreen(v: SessionView) {
                             i18n.t(StrKey.roadOffline),
                             color = Warning,
                             fontSize = 12.sp,
-                            modifier = Modifier.background(Panel, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .background(Panel, NoteShape)
+                                .border(1.dp, Warning, NoteShape)
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
                         )
                     }
                 }
                 if (paused) {
+                    // Thẻ tạm dừng: bo tròn có viền; mất quyền vị trí (GPS bị từ chối) thì viền màu cảnh báo.
+                    val lostLocation = !v.mock && v.gps == GpsStatus.DENIED
                     Column(
-                        Modifier.align(Alignment.Center).background(Panel, RoundedCornerShape(16.dp)).padding(20.dp),
+                        Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = 12.dp)
+                            .fillMaxWidth()
+                            .background(Panel, CardShape)
+                            .border(if (lostLocation) 2.dp else 1.dp, if (lostLocation) Warning else Outline, CardShape)
+                            .padding(horizontal = 20.dp, vertical = 22.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        Box(Modifier.size(52.dp).background(Warning, CircleShape), contentAlignment = Alignment.Center) {
+                            GlyphIcon(Glyph.PAUSE, OnSignal, 26.dp)
+                        }
                         Text(
                             i18n.t(if (v.pauseReason == PauseReason.AUTO) StrKey.autoPaused else StrKey.paused),
                             color = Warning,
-                            fontSize = 22.sp,
+                            fontSize = 24.sp,
                             fontWeight = FontWeight.ExtraBold,
                             textAlign = TextAlign.Center,
                         )
-                        Text("${fmt_time(v.elapsedS)} · ${fmt_dist(v.distanceM)}", color = TextMain)
+                        Text(
+                            "${fmt_time(v.elapsedS)} · ${fmt_dist(v.distanceM)}",
+                            color = TextMain,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
                 // Radar ẩn với TalkBack: thông tin đã có ở mức đe doạ + zombie gần nhất. Thu gọn: radar nhỏ ở góc.
@@ -369,16 +408,58 @@ fun RunScreen(v: SessionView) {
     }
 
     if (confirmEnd) {
+        // Hộp xác nhận kiểu thẻ bo tròn: câu hỏi lớn + thời gian · quãng đường, bên dưới là hai nút viên thuốc lớn
+        // (trái: chạy tiếp, phải: kết thúc viền đỏ). Hai nút nằm dưới câu hỏi (Journeys.kt tìm nút theo vị trí đó).
         AlertDialog(
             onDismissRequest = { confirmEnd = false },
-            text = { Text(i18n.t(StrKey.endConfirm)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmEnd = false
-                    RunRepository.finish()
-                }) { Text(i18n.t(StrKey.endYes), color = Danger) }
+            shape = CardShape,
+            containerColor = SurfaceBg,
+            modifier = Modifier.border(1.dp, Outline, CardShape),
+            icon = {
+                Box(Modifier.size(52.dp).background(Danger, CircleShape), contentAlignment = Alignment.Center) {
+                    GlyphIcon(Glyph.FLAG, OnSignal, 26.dp)
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmEnd = false }) { Text(i18n.t(StrKey.endNo)) } },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        i18n.t(StrKey.endConfirm),
+                        color = TextMain,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        "${fmt_time(v.elapsedS)} · ${fmt_dist(v.distanceM)}",
+                        color = Muted,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            },
+            confirmButton = {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = { confirmEnd = false },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                    ) { Text(i18n.t(StrKey.endNo), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
+                    OutlinedButton(
+                        onClick = {
+                            confirmEnd = false
+                            RunRepository.finish()
+                        },
+                        border = BorderStroke(2.dp, Danger),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                    ) { Text(i18n.t(StrKey.endYes), color = Danger, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
+                }
+            },
         )
     }
 }
@@ -541,19 +622,48 @@ private fun MockChip(modifier: Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
     Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (open) {
-            Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(8.dp)) {
-                Text("${i18n.t(StrKey.mockHint)} · ${i18n.app(AppStr.MOCK_SPEED)}", color = Warning, fontSize = 12.sp)
+            Column(
+                Modifier.fillMaxWidth().background(Panel, NoteShape).border(1.dp, Warning, NoteShape).padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    "${i18n.t(StrKey.mockHint)} · ${i18n.app(AppStr.MOCK_SPEED)}",
+                    color = Warning,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     GpsMockConfig.speedOptionsMps.forEach { s ->
-                        Choice(
-                            fmt_kmh(s),
-                            selected = s == speed,
-                            onClick = {
-                                RunRepository.setMockSpeed(s)
-                                open = false
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
+                        // Ô chọn tốc độ (kiểu Segmented): ô đang chọn tô màu nhấn; TalkBack đọc trạng thái chọn.
+                        val on = s == speed
+                        val cell = RoundedCornerShape(12.dp)
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .clip(cell)
+                                .background(if (on) Accent else SurfaceBg, cell)
+                                .border(1.dp, if (on) Accent else Outline, cell)
+                                .selectable(
+                                    selected = on,
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        RunRepository.setMockSpeed(s)
+                                        open = false
+                                    },
+                                )
+                                .padding(horizontal = 4.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                fmt_kmh(s),
+                                color = if (on) OnSignal else TextMain,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
             }
@@ -573,8 +683,8 @@ private fun MockChip(modifier: Modifier) {
             Text(
                 "🏃 ${fmt_kmh(speed)} ${if (open) "▾" else "▴"}",
                 color = Warning,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
                 modifier = Modifier.clearAndSetSemantics { },
             )

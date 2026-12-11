@@ -99,8 +99,18 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 
 // Màn kết quả sau phiên chạy (và xem lại phiên cũ từ Lịch sử). Tách khỏi App.kt.
+// Kiểu mới (12/2026): huy hiệu + dòng kết quả lớn ở giữa, lưới ô chỉ số bo tròn có viền, nút bầu dục lớn ghim đáy.
 
 @Composable
 internal fun ResultsScreen(rec: RunRecord, onHome: () -> Unit, showAgain: Boolean) {
@@ -122,50 +132,39 @@ internal fun ResultsScreen(rec: RunRecord, onHome: () -> Unit, showAgain: Boolea
     val bestDist = others.maxOfOrNull { it.distanceM } ?: 0.0
     val bestTime = others.filter { it.result == RunResult.SURVIVED }.maxOfOrNull { it.durationS } ?: 0.0
 
-    Box(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(i18n.t(title), color = color, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
-            Text(i18n.t(sub), color = Muted)
-            if (rec.mock) Text(i18n.t(StrKey.mockTag), color = Warning, fontSize = 13.sp)
-            if (rec.distanceM > bestDist && others.isNotEmpty()) Text(i18n.t(StrKey.newRecordDistance), color = Accent, fontWeight = FontWeight.Bold)
-            if (rec.result == RunResult.SURVIVED && rec.durationS > bestTime && bestTime > 0) {
-                Text(i18n.t(StrKey.newRecordTime), color = Accent, fontWeight = FontWeight.Bold)
-            }
-            Row {
-                Stat(i18n.t(StrKey.statDistance), fmt_dist(rec.distanceM), Modifier.weight(1f))
-                Stat(i18n.t(StrKey.statTime), fmt_time(rec.durationS), Modifier.weight(1f))
-            }
-            Row {
-                Stat(i18n.t(StrKey.statAvg), fmt_kmh(rec.avgSpeedMps), Modifier.weight(1f))
-                Stat(i18n.t(StrKey.statPace), fmt_pace(rec.avgSpeedMps), Modifier.weight(1f))
-            }
-            rec.stats?.let { s ->
-                Row {
-                    Stat(i18n.t(StrKey.statZombies), s.zombiesSeen.toString(), Modifier.weight(1f))
-                    Stat(i18n.t(StrKey.statCloseCalls), s.closeCalls.toString(), Modifier.weight(1f))
-                }
-                Stat(i18n.t(StrKey.statMaxSpeed), fmt_kmh(s.maxSpeedMps))
-            }
-            // EXP + vật phẩm (bản ghi cũ không có: null → ẩn). Mock GPS: EXP chỉ để xem, không vào ví.
-            if (rec.exp != null || rec.defeated != null || rec.itemsUsed != null) {
-                val exp = rec.exp ?: 0
-                Stat(
-                    i18n.app(AppStr.RES_EXP),
-                    if (rec.mock) "+$exp (${i18n.app(AppStr.EXP_MOCK_SHORT)})" else "+$exp",
-                )
-                if (rec.mock) Text(i18n.app(AppStr.EXP_MOCK), color = Warning, fontSize = 12.sp)
-                Row {
-                    Stat(i18n.app(AppStr.RES_DEFEATED), (rec.defeated ?: 0).toString(), Modifier.weight(1f))
-                    Stat(i18n.app(AppStr.RES_ITEMS), (rec.itemsUsed ?: 0).toString(), Modifier.weight(1f))
-                }
-            }
-            message?.let { Text(it, color = Warning) }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = { shareRun(context, i18n, rec) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                Text("↗ " + i18n.t(StrKey.share), color = TextMain)
+    // Các ô chỉ số theo đúng thứ tự cũ (nhãn, giá trị).
+    val hasExp = rec.exp != null || rec.defeated != null || rec.itemsUsed != null
+    val tiles = ArrayList<Pair<String, String>>()
+    tiles.add(i18n.t(StrKey.statDistance) to fmt_dist(rec.distanceM))
+    tiles.add(i18n.t(StrKey.statTime) to fmt_time(rec.durationS))
+    tiles.add(i18n.t(StrKey.statAvg) to fmt_kmh(rec.avgSpeedMps))
+    tiles.add(i18n.t(StrKey.statPace) to fmt_pace(rec.avgSpeedMps))
+    rec.stats?.let { s ->
+        tiles.add(i18n.t(StrKey.statZombies) to s.zombiesSeen.toString())
+        tiles.add(i18n.t(StrKey.statCloseCalls) to s.closeCalls.toString())
+        tiles.add(i18n.t(StrKey.statMaxSpeed) to fmt_kmh(s.maxSpeedMps))
+    }
+    // EXP + vật phẩm (bản ghi cũ không có: null → ẩn). Mock GPS: EXP chỉ để xem, không vào ví.
+    if (hasExp) {
+        val exp = rec.exp ?: 0
+        tiles.add(i18n.app(AppStr.RES_EXP) to (if (rec.mock) "+$exp (${i18n.app(AppStr.EXP_MOCK_SHORT)})" else "+$exp"))
+        tiles.add(i18n.app(AppStr.RES_DEFEATED) to (rec.defeated ?: 0).toString())
+        tiles.add(i18n.app(AppStr.RES_ITEMS) to (rec.itemsUsed ?: 0).toString())
+    }
+
+    val pill = RoundedCornerShape(28.dp)
+    // Ba nút hành động: ghim đáy khi màn đủ cao, màn thấp (máy nhỏ / xoay ngang) thì nằm cuối phần cuộn.
+    val actions: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(
+                onClick = { shareRun(context, i18n, rec) },
+                shape = pill,
+                border = BorderStroke(1.dp, Outline),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) {
+                Text("↗", color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
+                Spacer(Modifier.width(8.dp))
+                Text(i18n.t(StrKey.share), color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
             if (showAgain) {
                 Button(
@@ -176,12 +175,85 @@ internal fun ResultsScreen(rec: RunRecord, onHome: () -> Unit, showAgain: Boolea
                             RunService.start(context, mock)
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                ) { Text(i18n.t(StrKey.playAgain)) }
+                    shape = pill,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
+                ) { Text(i18n.t(StrKey.playAgain), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1) }
             }
-            OutlinedButton(onClick = onHome, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                Text(i18n.t(if (showAgain) StrKey.home else StrKey.back), color = TextMain)
+            OutlinedButton(
+                onClick = onHome,
+                shape = pill,
+                border = BorderStroke(1.dp, Outline),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) {
+                if (!showAgain) {
+                    GlyphIcon(Glyph.BACK, TextMain, 20.dp)
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(
+                    i18n.t(if (showAgain) StrKey.home else StrKey.back),
+                    color = TextMain,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
             }
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val pinned = maxHeight >= 600.dp
+        val cols = if (maxWidth >= 400.dp) 3 else 2
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp)) {
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 20.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ResultEmblem(rec.result, color)
+                Text(
+                    i18n.t(title),
+                    color = color,
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().semantics { heading() },
+                )
+                Text(i18n.t(sub), color = Muted, fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                if (rec.mock) {
+                    Text(
+                        i18n.t(StrKey.mockTag),
+                        color = OnSignal,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.background(Warning, CircleShape).padding(horizontal = 14.dp, vertical = 5.dp),
+                    )
+                }
+                if (rec.distanceM > bestDist && others.isNotEmpty()) RecordBadge(i18n.t(StrKey.newRecordDistance))
+                if (rec.result == RunResult.SURVIVED && rec.durationS > bestTime && bestTime > 0) {
+                    RecordBadge(i18n.t(StrKey.newRecordTime))
+                }
+                Spacer(Modifier.height(2.dp))
+                tiles.chunked(cols).forEach { row ->
+                    Row(
+                        Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        row.forEach { (label, value) -> StatTile(label, value, Modifier.weight(1f).fillMaxHeight()) }
+                    }
+                }
+                if (hasExp && rec.mock) {
+                    Text(
+                        i18n.app(AppStr.EXP_MOCK),
+                        color = Warning,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                message?.let { WarnCard(it) }
+                if (!pinned) actions()
+            }
+            if (pinned) actions()
         }
         // Hiệu ứng một lần khi vừa kết thúc (không khi xem lại bản ghi lịch sử): sống sót = pháo giấy, bị bắt = chớp đỏ.
         if (showAgain) {
@@ -193,6 +265,68 @@ internal fun ResultsScreen(rec: RunRecord, onHome: () -> Unit, showAgain: Boolea
                 }
             }
         }
+    }
+}
+
+/** Ký hiệu của từng kết quả (dùng chung cho huy hiệu ở màn kết quả và chấm màu ở Lịch sử). */
+internal fun resultGlyph(result: RunResult): Glyph = when (result) {
+    RunResult.SURVIVED -> Glyph.CHECK
+    RunResult.CAUGHT -> Glyph.CLOSE
+    RunResult.ABORTED -> Glyph.FLAG
+}
+
+/** Huy hiệu tròn lớn đầu màn: vòng màu kết quả + ký hiệu (trang trí, TalkBack bỏ qua). */
+@Composable
+private fun ResultEmblem(result: RunResult, color: Color) {
+    Box(
+        Modifier
+            .size(92.dp)
+            .background(color.copy(alpha = 0.14f), CircleShape)
+            .border(2.dp, color, CircleShape)
+            .clearAndSetSemantics { },
+        contentAlignment = Alignment.Center,
+    ) {
+        GlyphIcon(resultGlyph(result), color, 46.dp)
+    }
+}
+
+/** Nhãn "kỷ lục mới": viên bầu dục viền màu nhấn. */
+@Composable
+private fun RecordBadge(text: String) {
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier.background(SurfaceBg, shape).border(2.dp, Accent, shape).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("🏆", fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics { })
+        Text(text, color = Accent, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    }
+}
+
+/** Ô chỉ số: số lớn ở trên, nhãn mờ ở dưới. Một nút cho TalkBack (gộp hai dòng). */
+@Composable
+private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier
+            .background(SurfaceBg, shape)
+            .border(1.dp, Outline, shape)
+            .padding(horizontal = 6.dp, vertical = 12.dp)
+            .semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            value,
+            color = TextMain,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(label, color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -99,8 +99,19 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 
 // Màn lịch sử các phiên chạy. Tách khỏi App.kt.
+// Kiểu mới (12/2026): đầu màn có nút tròn quay lại, thẻ tổng kết, mỗi phiên là một thẻ bo tròn có chấm màu kết quả,
+// nút "Xoá lịch sử" bầu dục viền đỏ ghim đáy.
 
 @Composable
 internal fun HistoryScreen(onBack: () -> Unit, onOpen: (RunRecord) -> Unit) {
@@ -112,73 +123,194 @@ internal fun HistoryScreen(onBack: () -> Unit, onOpen: (RunRecord) -> Unit) {
         DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.forLanguageTag(i18n.lang_tag()))
     }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                i18n.t(StrKey.historyTitle),
-                color = Accent,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
-            TextButton(onClick = onBack) { Text(i18n.t(StrKey.close)) }
-        }
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        HistoryHeader(i18n.t(StrKey.historyTitle), i18n.t(StrKey.close), onBack)
         if (runs.isEmpty()) {
-            Text(i18n.t(StrKey.historyEmpty), color = Muted)
+            Column(
+                Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier.size(96.dp).background(SurfaceBg, CircleShape).border(1.dp, Outline, CircleShape).clearAndSetSemantics { },
+                    contentAlignment = Alignment.Center,
+                ) { GlyphIcon(Glyph.HISTORY, Muted, 48.dp) }
+                Text(
+                    i18n.t(StrKey.historyEmpty),
+                    color = TextMain,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         } else {
             val total = runs.sumOf { it.distanceM }
             val time = runs.sumOf { it.durationS }
             val survived = runs.count { it.result == RunResult.SURVIVED }
-            Text(i18n.t(StrKey.historyTotals, mapOf("runs" to runs.size, "dist" to fmt_dist(total), "time" to fmt_time(time))), color = TextMain)
-            Text(i18n.t(StrKey.historySurvivalRate, mapOf("pct" to (100.0 * survived / runs.size).roundToLong())), color = Muted)
             val best = runs.maxOf { it.distanceM }
             val longest = runs.filter { it.result == RunResult.SURVIVED }.maxOfOrNull { it.durationS }
-            Text(
-                if (longest != null) i18n.t(StrKey.historyBest, mapOf("dist" to fmt_dist(best), "time" to fmt_time(longest)))
-                else i18n.t(StrKey.historyBestDist, mapOf("dist" to fmt_dist(best))),
-                color = Muted,
-            )
-            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                item(key = "__summary__") {
+                    PanelCard(spacing = 8.dp) {
+                        Text(
+                            i18n.t(StrKey.historyTotals, mapOf("runs" to runs.size, "dist" to fmt_dist(total), "time" to fmt_time(time))),
+                            color = TextMain,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                        RowDivider()
+                        SummaryLine(
+                            Glyph.CHECK,
+                            i18n.t(StrKey.historySurvivalRate, mapOf("pct" to (100.0 * survived / runs.size).roundToLong())),
+                        )
+                        SummaryLine(
+                            Glyph.FLAG,
+                            if (longest != null) i18n.t(StrKey.historyBest, mapOf("dist" to fmt_dist(best), "time" to fmt_time(longest)))
+                            else i18n.t(StrKey.historyBestDist, mapOf("dist" to fmt_dist(best))),
+                        )
+                    }
+                }
                 items(runs, key = { it.id }) { r ->
                     val (label, color) = when (r.result) {
                         RunResult.SURVIVED -> StrKey.resultSurvived to Accent
                         RunResult.CAUGHT -> StrKey.resultCaught to Danger
                         RunResult.ABORTED -> StrKey.resultAborted to Warning
                     }
-                    Column(
-                        Modifier.fillMaxWidth()
-                            .background(SurfaceBg, RoundedCornerShape(12.dp))
-                            .clickable { onOpen(r) }
-                            .padding(12.dp),
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 64.dp)
+                            .clip(CardShape)
+                            .background(SurfaceBg, CardShape)
+                            .border(1.dp, Outline, CardShape)
+                            .clickable(role = Role.Button) { onOpen(r) }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Row {
-                            Text(fmt.format(Date(r.startedAt)), color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                            Text(i18n.t(label), color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        // Chấm màu kết quả (xanh = sống sót, đỏ = bị bắt, cam = dừng phiên).
+                        Box(
+                            Modifier.size(44.dp).background(color, CircleShape).clearAndSetSemantics { },
+                            contentAlignment = Alignment.Center,
+                        ) { GlyphIcon(resultGlyph(r.result), OnSignal, 24.dp) }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    fmt.format(Date(r.startedAt)),
+                                    color = Muted,
+                                    fontSize = 13.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Text(i18n.t(label), color = color, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                            }
+                            Text(
+                                "${fmt_dist(r.distanceM)} · ${fmt_time(r.durationS)} · ${fmt_pace(r.avgSpeedMps)}" +
+                                    if (r.mock) " · ${i18n.t(StrKey.mockTag)}" else "",
+                                color = TextMain,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
-                        Text(
-                            "${fmt_dist(r.distanceM)} · ${fmt_time(r.durationS)} · ${fmt_pace(r.avgSpeedMps)}" +
-                                if (r.mock) " · ${i18n.t(StrKey.mockTag)}" else "",
-                            color = TextMain,
-                        )
+                        GlyphIcon(Glyph.CHEVRON, TextMain, 20.dp)
                     }
                 }
             }
-            OutlinedButton(onClick = { confirmClear = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(i18n.t(StrKey.historyClear), color = Danger)
+            OutlinedButton(
+                onClick = { confirmClear = true },
+                shape = RoundedCornerShape(28.dp),
+                border = BorderStroke(1.dp, Danger),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) {
+                Text(i18n.t(StrKey.historyClear), color = Danger, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
     }
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            text = { Text(i18n.t(StrKey.historyClearConfirm)) },
+            icon = {
+                Box(
+                    Modifier.size(56.dp).background(Danger, CircleShape).clearAndSetSemantics { },
+                    contentAlignment = Alignment.Center,
+                ) { GlyphIcon(Glyph.CLOSE, OnSignal, 28.dp) }
+            },
+            text = {
+                Text(
+                    i18n.t(StrKey.historyClearConfirm),
+                    color = TextMain,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     confirmClear = false
                     RunRepository.clearHistory()
-                }) { Text(i18n.t(StrKey.confirm)) }
+                }) { Text(i18n.t(StrKey.confirm), color = Danger, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(i18n.t(StrKey.cancel)) } },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) {
+                    Text(i18n.t(StrKey.cancel), color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+            },
+            shape = CardShape,
+            containerColor = SurfaceBg,
         )
+    }
+}
+
+/**
+ * Đầu màn Lịch sử: cùng dáng với ScreenHeader (DesignKit) nhưng nút tròn quay lại mang thêm thuộc tính chữ (semantics
+ * text) bằng nhãn "Đóng", để kiểm thử giao diện / Journeys / screens.py vẫn tìm được nút theo chữ như trước, đồng thời
+ * có contentDescription cho TalkBack.
+ */
+@Composable
+private fun HistoryHeader(title: String, backLabel: String, onBack: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(SurfaceBg)
+                .border(1.dp, Outline, CircleShape)
+                .clickable(role = Role.Button, onClick = onBack)
+                .semantics {
+                    contentDescription = backLabel
+                    text = AnnotatedString(backLabel)
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            GlyphIcon(Glyph.BACK, TextMain, 22.dp)
+        }
+        Text(
+            title,
+            color = Accent,
+            fontSize = 30.sp,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+    }
+}
+
+/** Một dòng trong thẻ tổng kết: ký hiệu màu nhấn + câu. */
+@Composable
+private fun SummaryLine(glyph: Glyph, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        GlyphIcon(glyph, Accent, 20.dp)
+        Text(text, color = TextMain, fontSize = 15.sp, modifier = Modifier.weight(1f))
     }
 }
