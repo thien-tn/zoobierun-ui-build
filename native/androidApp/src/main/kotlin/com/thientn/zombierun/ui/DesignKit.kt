@@ -1,5 +1,12 @@
 package com.thientn.zombierun.ui
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.composed
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,6 +58,23 @@ import androidx.compose.ui.unit.sp
 // chọn (Theme.kt) nên đổi theo "Màu giao diện".
 
 internal val CardShape = RoundedCornerShape(20.dp)
+
+/** Khoảng thở thêm phía trên, dưới vùng an toàn, cho các màn thường (đầu trang không dính sát thanh trạng thái). */
+internal val ScreenTopGap = 20.dp
+
+/**
+ * Vùng an toàn của mọi màn hình: thanh trạng thái, thanh điều hướng, tai thỏ / camera đục lỗ (kể cả khi máy báo vùng
+ * khuyết lớn hơn thanh trạng thái) và bàn phím, cộng thêm [extraTop] để nội dung không dính sát mép trên. Máy không báo
+ * vùng khuyết nào (0 dp) vẫn có tối thiểu 24 dp phía trên.
+ */
+internal fun Modifier.screenSafeArea(extraTop: Dp = ScreenTopGap): Modifier = composed {
+    val density = LocalDensity.current
+    val safe = WindowInsets.safeDrawing
+    val top = with(density) { safe.getTop(this).toDp() }.coerceAtLeast(24.dp)
+    this
+        .windowInsetsPadding(safe.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+        .padding(top = top + extraTop)
+}
 
 /** Loại biểu tượng vẽ tay; nét theo màu truyền vào. */
 internal enum class Glyph { BACK, HISTORY, GEAR, BOLT, CHEVRON, CHECK, PAUSE, PLAY, FLAG, CLOSE, SPEAKER, MIC, RADAR, VIBRATE, BOOK }
@@ -209,7 +233,7 @@ internal fun CircleIconButton(glyph: Glyph, label: String, onClick: () -> Unit, 
     }
 }
 
-/** Đầu màn con: mũi tên quay lại + tiêu đề. Màn gọi đã có safeDrawingPadding nên không bị tai thỏ / đục lỗ che. */
+/** Đầu màn con: mũi tên quay lại + tiêu đề. Màn gọi đã có screenSafeArea nên không bị tai thỏ / đục lỗ che. */
 @Composable
 internal fun ScreenHeader(title: String, backLabel: String, onBack: () -> Unit) {
     Row(

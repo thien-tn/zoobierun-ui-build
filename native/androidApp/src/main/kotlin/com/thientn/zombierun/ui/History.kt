@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -124,7 +123,7 @@ internal fun HistoryScreen(onBack: () -> Unit, onOpen: (RunRecord) -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().screenSafeArea().padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         HistoryHeader(i18n.t(StrKey.historyTitle), i18n.t(StrKey.close), onBack)

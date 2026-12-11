@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -63,7 +62,7 @@ internal fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onVoices: () -> Un
     val i18n = LocalI18n.current
     val context = LocalContext.current
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().screenSafeArea().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ScreenHeader(i18n.t(StrKey.settingsTitle), i18n.t(StrKey.back), onBack)
@@ -141,7 +140,7 @@ internal fun VoicesScreen(prefs: Prefs, onBack: () -> Unit) {
     val selected = remember(lang, prefs.voicePacks) { selectedVoiceId(context, prefs) }
     val test = rememberVoiceTester()
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().screenSafeArea().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ScreenHeader(i18n.t(StrKey.voicePick), i18n.t(StrKey.back), onBack)

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -103,7 +102,7 @@ fun OnboardingScreen(prefs: Prefs) {
     val nextPrimary = s.title != StrKey.ob4Title || locationGranted
 
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().screenSafeArea().padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // Bỏ qua ở góc phải; bước đầu thêm hàng chọn ngôn ngữ chia đều chiều ngang (để chung một hàng với "Bỏ qua" thì

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
@@ -131,7 +130,7 @@ internal fun HomeScreen(prefs: Prefs, onHistory: () -> Unit, onSettings: () -> U
     }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        Column(Modifier.fillMaxSize().screenSafeArea()) {
             // Phần giữa chia 3 cụm (đầu trang, thẻ chế độ, độ khó) dàn đều theo chiều cao màn hình: máy cao thì hình
             // minh hoạ cao hơn và khoảng trống chia đều giữa các cụm, không dồn hết xuống trên nút BẮT ĐẦU. Máy thấp
             // hoặc có thêm thẻ (phiên dở, tuỳ chỉnh) thì cuộn như cũ.
@@ -149,7 +148,7 @@ internal fun HomeScreen(prefs: Prefs, onHistory: () -> Unit, onSettings: () -> U
                         verticalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            // Đầu trang: nằm dưới vùng an toàn (thanh trạng thái, tai thỏ, camera đục lỗ) nhờ safeDrawingPadding.
+                            // Đầu trang: nằm dưới vùng an toàn (thanh trạng thái, tai thỏ, camera đục lỗ) nhờ screenSafeArea (DesignKit).
                             Row(
                                 Modifier.fillMaxWidth().padding(horizontal = SidePad),
                                 verticalAlignment = Alignment.CenterVertically,

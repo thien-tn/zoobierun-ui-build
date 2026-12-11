@@ -1,5 +1,10 @@
 package com.thientn.zombierun.ui
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.widget.Toast
@@ -29,7 +34,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -176,10 +180,10 @@ private const val ROAD_NOTE_SHOW_MS = 6_000L
  * Chuyển chế độ chỉ khi trạng thái đổi (AnimatedVisibility, tắt khi hệ thống tắt hiệu ứng động); không có hoạt ảnh lặp.
  */
 @Composable
-fun RunScreen(v: SessionView) {
+fun RunScreen(v: SessionView, mapFailedInitially: Boolean = false) {
     val i18n = LocalI18n.current
     var confirmEnd by rememberSaveable { mutableStateOf(false) }
-    var mapFailed by remember { mutableStateOf(false) }
+    var mapFailed by remember { mutableStateOf(mapFailedInitially) }
     BackHandler { confirmEnd = true }
     val paused = v.phase == SessionPhase.PAUSED
     val context = LocalContext.current
@@ -275,7 +279,7 @@ fun RunScreen(v: SessionView) {
         FxLayer(fx)
 
         Column(
-            Modifier.fillMaxSize().graphicsLayer { translationX = shake.value }.safeDrawingPadding().padding(12.dp),
+            Modifier.fillMaxSize().graphicsLayer { translationX = shake.value }.screenSafeArea(8.dp).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TopBar(v, showThreat = !expanded)
@@ -361,6 +365,17 @@ fun RunScreen(v: SessionView) {
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                         )
+                        // Mất quyền vị trí giữa lúc chạy: nói rõ lý do và cho cấp lại quyền ngay trên thẻ (như nút
+                        // "Cấp quyền" của thông báo). Có quyền rồi người chạy bấm Tiếp tục.
+                        if (lostLocation || v.pauseReason == PauseReason.PERMISSION) {
+                            Text(
+                                i18n.app(AppStr.LOCATION_LOST),
+                                color = TextMain,
+                                fontSize = 15.sp,
+                                textAlign = TextAlign.Center,
+                            )
+                            GrantLocationButton()
+                        }
                     }
                 }
                 // Radar ẩn với TalkBack: thông tin đã có ở mức đe doạ + zombie gần nhất. Thu gọn: radar nhỏ ở góc.
@@ -461,6 +476,31 @@ fun RunScreen(v: SessionView) {
                 }
             },
         )
+    }
+}
+
+/**
+ * Nút "Cấp quyền" trên thẻ tạm dừng do mất quyền vị trí: xin lại quyền bằng hộp thoại hệ thống; vẫn bị từ chối (hệ
+ * thống không hiện hộp thoại nữa) thì mở trang thông tin ứng dụng trong Cài đặt hệ thống.
+ */
+@Composable
+private fun GrantLocationButton() {
+    val context = LocalContext.current
+    val i18n = LocalI18n.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (!RunPermissions.hasLocation(context)) {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(intent) }
+        }
+    }
+    Button(
+        onClick = { launcher.launch(RunPermissions.location) },
+        colors = ButtonDefaults.buttonColors(containerColor = Warning, contentColor = OnSignal),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+    ) {
+        Text("📍", fontSize = 18.sp, modifier = Modifier.padding(end = 8.dp).clearAndSetSemantics { })
+        Text(i18n.app(AppStr.LOCATION_GRANT), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
     }
 }
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- CHỈ có trong bản debug: dựng từng màn hình ở một trạng thái cố định để chụp ảnh trong CI
+             (adb shell am start -n com.thientn.zombierun/.debug.PreviewActivity -e state <tên>). Xem tools/screens.py. -->
+        <activity
+            android:name=".debug.PreviewActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.ZoobieRun" />
+    </application>
+</manifest>
