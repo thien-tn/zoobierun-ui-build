@@ -61,6 +61,8 @@ adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
 
 # --- Phiên trên điện thoại (companion, trạng thái giả) ---
 # Lần mở đầu tiên còn màn hình splash: chờ đủ lâu rồi mới chụp.
+# Máy ảo CI chậm: lần mở đầu có thể đứng ở màn "Starting…" hơn 30 s.
+demo("idle", wait=60)
 demo("idle", wait=10)
 shot("w01_idle")
 # Màn hình chờ: trang 2 = tuỳ chọn (chế độ, ngôn ngữ, màu, giọng đọc), trang 3 = lịch sử.
@@ -133,14 +135,10 @@ time.sleep(1)
 demo("phone_near", wait=6)
 demo("mode_auto", wait=3)
 shot("w20_mode_auto_phone_near")      # dòng "Ghép điện thoại · tiết kiệm pin" dưới nút Bắt đầu
-swipe_up()
-shot("w20b_options_auto")             # ô "Tự động" trên trang tuỳ chọn
 demo("mode_solo", wait=3)
 shot("w21_suggest_paired")            # Độc lập + điện thoại ở gần → thẻ khuyên dùng Ghép
 demo("mode_paired", wait=3)
 shot("w22_mode_paired")
-swipe_up()
-shot("w22b_options_paired")           # ô "Ghép ĐT" trên trang tuỳ chọn
 demo("press_start", wait=5)
 shot("w23_paired_wait_phone")         # "Bấm Bắt đầu trên điện thoại" (máy ảo không có điện thoại: hướng dẫn tự mở)
 demo("phone_none", wait=2)

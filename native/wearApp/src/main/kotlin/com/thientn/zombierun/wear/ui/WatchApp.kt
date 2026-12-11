@@ -75,6 +75,7 @@ import com.thientn.zombierun.core.PresetId
 import com.thientn.zombierun.core.RunRecord
 import com.thientn.zombierun.core.RunResult
 import com.thientn.zombierun.core.SessionPhase
+import com.thientn.zombierun.core.ThreatLevel
 import com.thientn.zombierun.core.WatchCommand
 import com.thientn.zombierun.core.WatchRunMode
 import com.thientn.zombierun.core.WatchStartPlan
@@ -104,7 +105,7 @@ import kotlinx.coroutines.delay
 
 private const val EVENT_BANNER_MS = 3_000L
 private const val APP_NAME = "Run or Rot"
-private val TextPill = Color(0xCC080B0E)
+private val TextPill = Color(0xEB080B0E)
 
 /** Hành động từ UI (MainActivity quyết định gửi lên điện thoại hay vào RunRepository). */
 class WatchActions(
@@ -725,7 +726,8 @@ private fun RadarPage(s: WatchState, t: WearText) {
                             // TalkBack vẫn đọc "Zombie 38 m".
                             Label(
                                 "🧟 $nearest m",
-                                threatColor(s.th),
+                                // Chưa có mức nguy hiểm: chữ trắng (màu vòng "an toàn" quá tối để đọc).
+                                if (s.th == ThreatLevel.NONE.id) TextMain else threatColor(s.th),
                                 12.sp,
                                 modifier = Modifier.semantics { contentDescription = "${t.zombie} $nearest m" },
                                 weight = FontWeight.Bold,
