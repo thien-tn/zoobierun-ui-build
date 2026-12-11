@@ -200,8 +200,12 @@ internal fun VoicesScreen(prefs: Prefs, onBack: () -> Unit) {
                     )
                 }
                 if (available) {
-                    OutlinedButton(onClick = { test(lang, pk.id) }) {
-                        Text("▶ " + i18n.t(StrKey.ob5Test), color = TextMain, maxLines = 1)
+                    // Nút gọn (lề ngang nhỏ, chữ 13 sp) để tên giọng dài ("Ngọc Huyền") không bị cắt trên máy hẹp.
+                    OutlinedButton(
+                        onClick = { test(lang, pk.id) },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text("▶ " + i18n.t(StrKey.ob5Test), color = TextMain, fontSize = 13.sp, maxLines = 1)
                     }
                 }
                 if (on) GlyphIcon(Glyph.CHECK, Accent, 24.dp)

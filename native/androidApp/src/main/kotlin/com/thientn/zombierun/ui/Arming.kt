@@ -409,6 +409,8 @@ internal fun CountdownOverlay(n: Int) {
                 val sw = this.size.minDimension * 0.06f
                 val arcSize = Size(this.size.minDimension - sw, this.size.minDimension - sw)
                 val topLeft = Offset(sw / 2f, sw / 2f)
+                // Nền đặc trong vòng tròn: chữ của màn chờ GPS bên dưới không lộ xuyên qua con số.
+                drawCircle(Color(0xFF080B0E), radius = this.size.minDimension / 2f)
                 if (n > 0) {
                     drawArc(ring.copy(alpha = 0.25f), 0f, 360f, false, topLeft = topLeft, size = arcSize, style = Stroke(width = sw))
                     drawArc(

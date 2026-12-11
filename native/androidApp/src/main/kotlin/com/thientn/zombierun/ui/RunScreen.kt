@@ -105,6 +105,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
@@ -756,7 +757,9 @@ private fun RunMap(
     val lang = prefs.lang
     val styleUrl = MapSourceOpt.of(prefs.mapSource).url
     val mapView = remember {
-        MapView(context).apply {
+        // Màu nền trong lúc chờ style tải xong: mặc định của MapLibre là màu be sáng (chớp sáng giữa giao diện tối).
+        val options = MapLibreMapOptions.createFromAttributes(context).foregroundLoadColor(0xFF080B0E.toInt())
+        MapView(context, options).apply {
             onCreate(null)
             setMaximumFps(30) // đủ mượt cho chạy bộ, tiết kiệm pin
         }

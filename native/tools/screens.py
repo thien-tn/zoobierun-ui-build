@@ -325,9 +325,21 @@ shot("B01b_trang_chu_gia_lap")
 tap_text("BẮT ĐẦU", scroll=False, wait=14)
 shot("C06a_dang_chay_gia_lap")
 # C06: mở bộ chọn tốc độ giả lập (chip ở góc dưới phải).
-if tap_text("Tốc độ giả lập", exact=False, scroll=False, wait=1.5):
+def tap_mock_chip(wait=1.5):
+    """Chip tốc độ giả lập ở góc dưới phải (content-desc "Tốc độ giả lập: x km/h"); bấm để mở / đóng bộ chọn."""
+    for n in nodes():
+        if (n.get("content-desc") or "").startswith("Tốc độ giả lập:"):
+            x, y = center(n)
+            adb("shell", "input", "tap", str(x), str(y))
+            time.sleep(wait)
+            return True
+    print("NOT FOUND: mock chip", flush=True)
+    return False
+
+
+if tap_mock_chip():
     shot("C06_dang_chay_gia_lap_chon_toc_do")
-    tap_text("Tốc độ giả lập", exact=False, scroll=False, wait=1)
+    tap_mock_chip(wait=1)
 
 # Chạm bản đồ để "chạy" tới đó (GPS giả lập), lặp vài lần để zombie xuất hiện và đuổi.
 pts = [(w0 // 2, int(h0 * 0.36)), (int(w0 * 0.75), int(h0 * 0.36)), (int(w0 * 0.75), int(h0 * 0.30)), (w0 // 2, int(h0 * 0.30))]
@@ -398,7 +410,7 @@ preview("countdown_3", "C03a_dem_nguoc_so", wait=3)
 preview("countdown_go", "C03b_dem_nguoc_chay", wait=3)
 preview("run_safe", "C04_dang_chay_thu_gon", wait=12)
 preview("run_danger", "C05_dang_chay_nguy_hiem_vat_pham", wait=10)
-preview("run_gps_weak", "C07_dang_chay_gps_yeu_mat_ban_do", wait=3)
+preview("run_gps_weak", "C07_dang_chay_gps_yeu_mat_ban_do", wait=4)
 preview("run_gps_lost", "C07b_dang_chay_mat_tin_hieu_gps", wait=10)
 preview("run_autopause", "C08_tu_tam_dung", wait=10)
 preview("run_perm_lost", "C10_tam_dung_mat_quyen_vi_tri", wait=10)

@@ -127,7 +127,8 @@ fun OnboardingScreen(prefs: Prefs) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Hai bước đầu chỉ có tranh + chữ nên tranh cao hơn; các bước sau còn thẻ / nút bên dưới nên tranh thấp lại.
-            HeroCard(s.art, s.icon, if (i < 2) 4f / 3f else 16f / 9f)
+            // Bước xin quyền dài nhất (giải thích + cảnh báo từ chối + nút): tranh thấp hơn nữa để nút không bị khuất.
+            HeroCard(s.art, s.icon, if (i < 2) 4f / 3f else if (s.title == StrKey.ob4Title) 2.3f else 16f / 9f)
             Text(
                 i18n.t(s.title),
                 color = Accent,
