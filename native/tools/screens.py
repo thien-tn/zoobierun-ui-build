@@ -119,7 +119,11 @@ shot("00_onboarding_1")
 tap_text("Tiếp", scroll=False)
 tap_text("Tiếp", scroll=False)
 shot("00_onboarding_3_safety")
-tap_text("Bỏ qua", scroll=False)
+tap_text("Tiếp", scroll=False)
+shot("00_onboarding_4_permission")
+tap_text("Tiếp", scroll=False)
+shot("00_onboarding_5_sound")
+tap_text("Bắt đầu chơi", scroll=False) or tap_text("Bỏ qua", scroll=False)
 time.sleep(2)
 shot("01_home")
 
@@ -201,6 +205,10 @@ for i in range(6):
 shot("09_run_zombies")  # biểu tượng 🧟 theo loại + vòng đếm ngược điểm sắp xuất hiện
 time.sleep(20)
 shot("10_run_later")
+# Trạng thái tạm dừng (thẻ giữa màn hình), rồi chạy tiếp.
+if tap_text("Tạm dừng", scroll=False, wait=2):
+    shot("10b_paused")
+    tap_text("Tiếp tục", scroll=False, wait=2)
 
 
 def long_press_exp():

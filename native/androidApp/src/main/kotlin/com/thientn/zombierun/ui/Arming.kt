@@ -343,27 +343,23 @@ private fun ArmingRunSummary(v: SessionView) {
     val g = v.game
     val name = PRESETS.firstOrNull { it.first == g.preset }?.second
     val diff = g.difficulty
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .background(SurfaceBg, CardShape)
             .border(1.dp, Outline, CardShape)
             .padding(horizontal = 14.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // Tên chế độ nằm riêng một dòng để không bị cắt chữ trên máy hẹp.
+        if (name != null) {
+            Text(i18n.t(name), color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
     ) {
-        if (name != null) {
-            Text(
-                i18n.t(name),
-                color = TextMain,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            ArmingSummaryDivider()
-        }
         Text("🧟", fontSize = 17.sp, modifier = Modifier.clearAndSetSemantics { })
         Text("${g.hordeSize}", color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         ArmingSummaryDivider()
@@ -380,6 +376,7 @@ private fun ArmingRunSummary(v: SessionView) {
             Text(armingSkulls(diff), fontSize = 14.sp, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
             Text(i18n.t(diffLabel(diff)), color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
+    }
     }
 }
 

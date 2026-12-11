@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -119,9 +120,11 @@ fun OnboardingScreen(prefs: Prefs) {
             Segmented(options = LANG_NAMES, selected = prefs.lang, onSelect = { RunRepository.setLanguage(it) })
         }
 
+        // Nội dung căn giữa theo chiều dọc khi còn chỗ trống (máy cao), cuộn khi không đủ chỗ (máy thấp).
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Hai bước đầu chỉ có tranh + chữ nên tranh cao hơn; các bước sau còn thẻ / nút bên dưới nên tranh thấp lại.
@@ -149,6 +152,7 @@ fun OnboardingScreen(prefs: Prefs) {
                 StrKey.ob5Title -> SoundBlock(prefs)
                 else -> Unit
             }
+        }
         }
 
         // Chấm tiến độ + Quay lại / Tiếp / Bắt đầu chơi.

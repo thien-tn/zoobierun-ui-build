@@ -320,7 +320,8 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
         Text(
             value,
             color = TextMain,
-            fontSize = 20.sp,
+            // Giá trị dài (ví dụ "+3 (giả lập)") dùng cỡ nhỏ hơn để ít phải xuống dòng.
+            fontSize = if (value.length > 10) 16.sp else 20.sp,
             fontWeight = FontWeight.ExtraBold,
             textAlign = TextAlign.Center,
             maxLines = 2,
