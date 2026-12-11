@@ -112,6 +112,8 @@ sealed interface Screen {
     data object Settings : Screen
     /** Chọn giọng đọc (mở từ Cài đặt). */
     data object Voices : Screen
+    /** Tài khoản & đồng bộ (mở từ Cài đặt › Khác). */
+    data object Account : Screen
     /** Bản ghi lịch sử theo id (tìm trong RunRepository.runs lúc vẽ: lịch sử được nạp nền khi mở app). */
     data class Record(val id: String) : Screen
 }
@@ -128,6 +130,7 @@ private val ScreenSaver = Saver<Screen, String>(
             Screen.History -> "history"
             Screen.Settings -> "settings"
             Screen.Voices -> "voices"
+            Screen.Account -> "account"
             is Screen.Record -> "rec:" + it.id
         }
     },
@@ -136,6 +139,7 @@ private val ScreenSaver = Saver<Screen, String>(
             s == "history" -> Screen.History
             s == "settings" -> Screen.Settings
             s == "voices" -> Screen.Voices
+            s == "account" -> Screen.Account
             s.startsWith("rec:") -> Screen.Record(s.removePrefix("rec:"))
             else -> Screen.Home
         }
@@ -208,7 +212,16 @@ fun ZoobieApp() {
                         onSettings = { screen = Screen.Settings },
                     )
                     Screen.History -> HistoryScreen(onBack = { screen = Screen.Home }, onOpen = { screen = Screen.Record(it.id) })
-                    Screen.Settings -> SettingsScreen(prefs, onBack = { screen = Screen.Home }, onVoices = { screen = Screen.Voices })
+                    Screen.Settings -> SettingsScreen(
+                        prefs,
+                        onBack = { screen = Screen.Home },
+                        onVoices = { screen = Screen.Voices },
+                        onAccount = { screen = Screen.Account },
+                    )
+                    Screen.Account -> {
+                        val account by AccountBridge.ui.collectAsStateWithLifecycle()
+                        AccountScreen(account, AccountBridge.actions, onBack = { screen = Screen.Settings })
+                    }
                     Screen.Voices -> VoicesScreen(prefs, onBack = { screen = Screen.Settings })
                     is Screen.Record -> RecordScreen(
                         s.id,

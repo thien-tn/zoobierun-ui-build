@@ -418,6 +418,10 @@ preview("results_survived", "D01_ket_qua_song_sot", wait=5)
 preview("results_caught_mock", "D02_ket_qua_bi_bat_gia_lap", wait=5)
 preview("results_caught", "D02b_ket_qua_bi_bat", wait=5)
 preview("results_aborted", "D03_ket_qua_dung_phien", wait=5)
+preview("account_signed_in", "E03_tai_khoan_da_dang_nhap")
+preview("account_signed_out", "E03b_tai_khoan_chua_dang_nhap")
+preview("account_error", "E03c_tai_khoan_loi_mang")
+preview("account_delete", "E03d_tai_khoan_xac_nhan_xoa")
 
 # ------------------------------------------------------------------ kiểm tra vùng an toàn với tai thỏ cao
 cutout("tall")
