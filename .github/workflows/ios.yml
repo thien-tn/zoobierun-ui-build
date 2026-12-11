@@ -1,0 +1,246 @@
+name: iOS + watchOS (native)
+
+# Tiết kiệm phút macOS (tính gấp 10 lần Linux): test Kotlin JVM chạy trước trên Ubuntu (rẻ, hỏng sớm), job macOS
+# chỉ chạy khi nó qua. Ảnh chụp màn hình (UI test chụp ảnh + đồng hồ) chỉ chạy khi bật input "screens" hoặc commit
+# message có "[screens]". Ảnh được in base64 vào log (=====PNG-BEGIN <tên>=====) vì team không tải được artifact.
+#
+# Giảm chi phí macOS thêm:
+# - Job macOS bị BỎ QUA khi lần push không đụng tới thứ gì app Apple dùng (chỉ sửa test JVM, tài liệu .md, golden...):
+#   xem bước "Apple-relevant changes". Chạy tay (workflow_dispatch) thì luôn chạy.
+# - ZombieCore.xcframework (build ~3 phút, khoảng 1/3 thời gian job) được cache theo mã Kotlin commonMain + cấu hình
+#   Gradle: push chỉ sửa Swift dùng lại bản cache, bỏ luôn bước cài Java / Gradle / Kotlin-Native.
+# - Clip giọng (public/voice) không còn kích hoạt workflow này: đó là dữ liệu, đã được test JVM kiểm id clip.
+
+on:
+  push:
+    paths:
+      - 'native/core/**'
+      - 'native/shared/**'
+      - 'native/ios/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+    inputs:
+      screens:
+        description: 'Chụp màn hình iPhone + Apple Watch (in base64 vào log)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read # bước "Apple-relevant changes" đọc kết quả lần chạy trước
+
+jobs:
+  # Logic dùng chung (core + shared) trên JVM: nhanh, rẻ.
+  shared-jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      apple: ${{ steps.changes.outputs.apple }}
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+      # Lần push này có đụng tới thứ app iPhone / Apple Watch dùng không? Không → bỏ job macOS (đắt gấp 10).
+      # Không chắc (nhánh mới, force-push, API lỗi, quá 300 file) → coi như có. Chỉ tin phần chênh lệch của lần push
+      # này khi commit ngay trước đó đã có một lần chạy workflow này THÀNH CÔNG: nếu lần trước bị huỷ (cancel-in-progress)
+      # hay hỏng thì thay đổi Apple của nó chưa được kiểm, phải chạy macOS.
+      - name: Apple-relevant changes
+        id: changes
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          apple=true
+          if [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            prev_ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?head_sha=$BEFORE&per_page=20" \
+              --jq '[.workflow_runs[] | select(.conclusion == "success")] | length' || echo 0)
+            if [ "${prev_ok:-0}" -ge 1 ] \
+               && files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename') \
+               && [ -n "$files" ] && [ "$(printf '%s\n' "$files" | wc -l)" -lt 300 ]; then
+              if printf '%s\n' "$files" | grep -v '\.md$' | grep -Eq \
+                '^(native/ios/|native/core/src/commonMain/|native/shared/src/commonMain/|native/(core|shared)/build\.gradle\.kts$|native/(build|settings)\.gradle\.kts$|native/gradle\.properties$|native/gradle/|src/voice_packs\.json$|\.github/workflows/ios\.yml$)'; then
+                apple=true
+              else
+                apple=false
+              fi
+            fi
+          fi
+          echo "apple=$apple" >> "$GITHUB_OUTPUT"
+          echo "Job macOS: $apple"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Kotlin JVM tests (:core, :shared)
+        run: ./gradlew -PcoreOnly=true :core:jvmTest :shared:jvmTest --max-workers=4 --console=plain
+
+  apple:
+    needs: shared-jvm
+    if: needs.shared-jvm.outputs.apple != 'false'
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      SCREENS: ${{ inputs.screens == true || contains(github.event.head_commit.message || '', '[screens]') }}
+      DD: ${{ github.workspace }}/native/ios/build/dd
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          if [ -d /Applications/Xcode_26.6.app ]; then
+            sudo xcode-select -s /Applications/Xcode_26.6.app
+          fi
+          xcodebuild -version
+          # Báo hết lỗi biên dịch trong một lần chạy (đỡ tốn phút macOS khi sửa lỗi).
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
+          command -v xcbeautify || echo "không có xcbeautify: dùng -quiet"
+
+      # ZombieCore.xcframework chỉ phụ thuộc mã Kotlin commonMain + cấu hình Gradle: cache theo hash các file đó.
+      # Trúng cache (push chỉ sửa Swift / project.yml) → bỏ qua Java, Gradle, Kotlin-Native và ~3 phút build.
+      - uses: actions/cache@v4
+        id: xcf
+        with:
+          path: native/shared/build/XCFrameworks/release/ZombieCore.xcframework
+          key: xcf-${{ runner.os }}-${{ hashFiles('native/core/src/commonMain/**', 'native/shared/src/commonMain/**', 'native/core/build.gradle.kts', 'native/shared/build.gradle.kts', 'native/build.gradle.kts', 'native/settings.gradle.kts', 'native/gradle.properties', 'native/gradle/**', 'native/ios/scripts/build_kotlin.sh') }}
+
+      - uses: actions/setup-java@v4
+        if: steps.xcf.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.xcf.outputs.cache-hit != 'true'
+      # Kotlin/Native toolchain + thư viện nền tảng (~1 GB): tải lại mỗi lần rất chậm.
+      - uses: actions/cache@v4
+        if: steps.xcf.outputs.cache-hit != 'true'
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('native/gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      # Không chạy :shared:iosSimulatorArm64Test: test Kotlin nằm trong jvmTest (đã chạy ở shared-jvm), target iOS
+      # không có test nào. Liên thông Kotlin/Native được kiểm bằng XCTest (AppControllerSmokeTests, WatchInteropTests).
+      - name: Build ZombieCore.xcframework
+        if: steps.xcf.outputs.cache-hit != 'true'
+        run: native/ios/scripts/build_kotlin.sh Release
+
+      # Header ObjC mà Swift nhìn thấy (để đối chiếu API Kotlin ↔ Swift khi không có máy Mac).
+      - name: Print ZombieCore.h
+        run: |
+          H=$(find native/shared/build/XCFrameworks/release/ZombieCore.xcframework -path '*ios-arm64-simulator*' -name ZombieCore.h | head -1)
+          echo "=====HEADER-BEGIN====="
+          gzip -9c "$H" | base64
+          echo "=====HEADER-END====="
+
+      - name: Generate Xcode project
+        working-directory: native/ios
+        run: |
+          scripts/bundle_voice.sh
+          brew install xcodegen
+          xcodegen generate
+
+      # Gói SPM (MapLibre, bản binary) tải về derived data: cache theo project.yml (chứa phiên bản ghim).
+      - uses: actions/cache@v4
+        with:
+          path: native/ios/build/dd/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('native/ios/project.yml') }}
+
+      - name: Pick simulators
+        run: |
+          xcrun simctl list devices available
+          echo "IPHONE_UDID=$(native/ios/scripts/pick_sim.sh iphone)" >> "$GITHUB_ENV"
+          echo "WATCH_UDID=$(native/ios/scripts/pick_sim.sh watch)" >> "$GITHUB_ENV"
+
+      # Hàm xb: xcodebuild + xcbeautify nếu có (log gọn, vẫn hiện lỗi biên dịch / test hỏng), không thì -quiet.
+      - name: iPhone unit + UI tests
+        working-directory: native/ios
+        run: |
+          set -o pipefail
+          xb() { if command -v xcbeautify >/dev/null; then xcodebuild "$@" | xcbeautify --renderer github-actions; else xcodebuild -quiet "$@"; fi; }
+          xb test -project ZombieRun.xcodeproj -scheme ZombieRun \
+            -destination "id=$IPHONE_UDID" -derivedDataPath "$DD" \
+            -resultBundlePath build/ZombieRun.xcresult \
+            -skip-testing:ZombieRunUITests/ScreenshotTests \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Watch unit tests
+        if: success() || failure()
+        working-directory: native/ios
+        run: |
+          set -o pipefail
+          xb() { if command -v xcbeautify >/dev/null; then xcodebuild "$@" | xcbeautify --renderer github-actions; else xcodebuild -quiet "$@"; fi; }
+          xb build-for-testing -project ZombieRun.xcodeproj -scheme ZombieRunWatch \
+            -destination "id=$WATCH_UDID" -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO
+          # Chẩn đoán: cài + mở app đồng hồ bằng simctl (báo lỗi cài đặt rõ hơn xcodebuild).
+          APP="$DD/Build/Products/Debug-watchsimulator/ZombieRunWatch.app"
+          xcrun simctl boot "$WATCH_UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$WATCH_UDID" -b || true
+          plutil -p "$APP/Info.plist" | head -40 || true
+          xcrun simctl install "$WATCH_UDID" "$APP" && xcrun simctl launch "$WATCH_UDID" com.thientn.zombierun.watchkitapp || echo "::warning::simctl install/launch đồng hồ lỗi"
+          sleep 5
+          xcrun simctl terminate "$WATCH_UDID" com.thientn.zombierun.watchkitapp 2>/dev/null || true
+          xb test-without-building -project ZombieRun.xcodeproj -scheme ZombieRunWatch \
+            -destination "id=$WATCH_UDID" -derivedDataPath "$DD" \
+            -resultBundlePath build/ZombieRunWatch.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      # Build cho máy thật (không ký): bắt lỗi chỉ có trên thiết bị (slice arm64 / arm64_32 của xcframework, API...).
+      - name: Device build (unsigned)
+        if: success() || failure()
+        working-directory: native/ios
+        run: |
+          set -o pipefail
+          xb() { if command -v xcbeautify >/dev/null; then xcodebuild "$@" | xcbeautify --renderer github-actions; else xcodebuild -quiet "$@"; fi; }
+          xb build -project ZombieRun.xcodeproj -scheme ZombieRun \
+            -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
+            CODE_SIGNING_ALLOWED=NO
+
+      # ---------------- Ảnh chụp màn hình (tùy chọn)
+      - name: iPhone screenshots
+        if: (success() || failure()) && env.SCREENS == 'true'
+        working-directory: native/ios
+        run: |
+          set -o pipefail
+          xcrun simctl boot "$IPHONE_UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$IPHONE_UDID" -b
+          xcrun simctl status_bar "$IPHONE_UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          xb() { if command -v xcbeautify >/dev/null; then xcodebuild "$@" | xcbeautify --renderer github-actions; else xcodebuild -quiet "$@"; fi; }
+          xb test -project ZombieRun.xcodeproj -scheme ZombieRun \
+            -destination "id=$IPHONE_UDID" -derivedDataPath "$DD" \
+            -resultBundlePath build/Screens.xcresult \
+            -only-testing:ZombieRunUITests/ScreenshotTests \
+            CODE_SIGNING_ALLOWED=NO
+          scripts/export_screens.sh xcresult build/Screens.xcresult ../../screens/iphone
+
+      - name: Watch screenshots
+        if: (success() || failure()) && env.SCREENS == 'true'
+        working-directory: native/ios
+        run: |
+          xcrun simctl status_bar "$WATCH_UDID" override --time 9:41 2>/dev/null || true
+          scripts/export_screens.sh watch "$WATCH_UDID" \
+            "$DD/Build/Products/Debug-watchsimulator/ZombieRunWatch.app" ../../screens/watch
+
+      - uses: actions/upload-artifact@v4
+        if: always() && env.SCREENS == 'true'
+        with:
+          name: ios-screens
+          path: screens/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Kết quả test chi tiết cho người (mở bằng Xcode) khi hỏng.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-xcresult
+          path: native/ios/build/*.xcresult
+          if-no-files-found: ignore
+          retention-days: 5

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi giao diện nằm trong wear/WearText.kt (theo ngôn ngữ app điện thoại gửi sang), không ở đây. -->
+<resources>
+    <string name="app_name" translatable="false">Run or Rot</string>
+</resources>

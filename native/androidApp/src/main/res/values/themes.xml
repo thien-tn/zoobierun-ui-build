@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nền cửa sổ = nền app (#080b0e): lúc mở app (trước khung hình Compose đầu tiên, và màn hình splash của Android
+         12+ vốn lấy màu windowBackground) không bị chớp màu xám/trắng của theme mặc định. -->
+    <color name="zr_window_bg">#FF080B0E</color>
+
+    <style name="Theme.ZoobieRun" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/zr_window_bg</item>
+        <item name="android:colorBackground">@color/zr_window_bg</item>
+    </style>
+</resources>

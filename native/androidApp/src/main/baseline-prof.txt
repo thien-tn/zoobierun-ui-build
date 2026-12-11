@@ -1,0 +1,12 @@
+# Baseline Profile của ZoobieRun (điện thoại). AGP gộp file này với profile có sẵn của Compose/AndroidX/Media3 rồi đóng
+# vào APK/AAB; Play (hoặc androidx.profileinstaller khi cài APK ngoài Play) cho ART biên dịch AOT trước khi chạy lần đầu.
+# Mã của app nhỏ (~10k dòng: core + runtime + UI), nên đánh dấu toàn bộ gói com.thientn.zombierun là nóng/khởi động:
+# mở app, đếm ngược và vòng mô phỏng (SessionManager/ZombieEngine/RoadNetwork/GpsTracker/AudioCoach mỗi mẫu GPS)
+# không phải chạy thông dịch/JIT lúc đầu, đỡ giật và đỡ tốn pin khi đang chạy bộ.
+# Khi có thiết bị: tạo profile thật bằng Macrobenchmark (BaselineProfileRule) và thay các dòng wildcard dưới đây.
+HSPLcom/thientn/zombierun/**->**(**)**
+Lcom/thientn/zombierun/**;
+# kotlinx.serialization (JSON của Store) chạy lúc mở app: đọc tùy chọn, phiên dở dang, lịch sử; thư viện không kèm
+# Baseline Profile riêng nên không có dòng này thì các lớp parser/decoder chạy thông dịch ở lần mở đầu tiên.
+HSPLkotlinx/serialization/**->**(**)**
+Lkotlinx/serialization/**;

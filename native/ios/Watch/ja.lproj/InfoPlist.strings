@@ -1,0 +1,6 @@
+/* 権限の説明と表示名（日本語）。 */
+"CFBundleDisplayName" = "Run or Rot";
+"NSLocationWhenInUseUsageDescription" = "時計だけで走るとき、実際の道路でゾンビが追いかけてくるように位置情報を使います。";
+"NSHealthShareUsageDescription" = "ラン中の心拍数をレーダーに表示するために読み取ります。";
+"NSHealthUpdateUsageDescription" = "ランをワークアウトとしてApple ヘルスケアに保存します（設定でオフにできます）。";
+"NSMotionUsageDescription" = "ラン中に立ち止まったことを検出してバッテリーを節約します。";

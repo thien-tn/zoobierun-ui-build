@@ -1,0 +1,16 @@
+.gradle/
+build/
+.kotlin/
+local.properties
+*.iml
+.idea/
+captures/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+.env
+*.log
+__pycache__/
+native/ios/*.xcodeproj/
+native/ios/build/

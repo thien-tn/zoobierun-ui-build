@@ -1,0 +1,6 @@
+/* Chuỗi Info.plist (tiếng Việt) */
+"CFBundleDisplayName" = "Run or Rot";
+"NSLocationWhenInUseUsageDescription" = "Run or Rot dùng vị trí của bạn khi đang chạy để zombie đuổi theo trên đường thật. Vị trí chỉ xử lý trên máy.";
+"NSMotionUsageDescription" = "Run or Rot dùng dữ liệu chuyển động để biết khi bạn đứng yên và hạ GPS, giúp tiết kiệm pin.";
+"NSHealthShareUsageDescription" = "Run or Rot mở bài tập chạy trên Apple Watch để hiện radar, rung cảnh báo và nhịp tim khi bạn chạy.";
+"NSHealthUpdateUsageDescription" = "Run or Rot lưu buổi chạy vào Sức khỏe khi bạn bật tùy chọn này trên Apple Watch.";

@@ -1,0 +1,6 @@
+/* Chuỗi quyền + tên hiển thị (tiếng Việt). */
+"CFBundleDisplayName" = "Run or Rot";
+"NSLocationWhenInUseUsageDescription" = "Run or Rot dùng vị trí để zombie đuổi theo bạn trên đường thật khi chạy độc lập bằng đồng hồ.";
+"NSHealthShareUsageDescription" = "Run or Rot đọc nhịp tim trong lúc chạy để hiện trên radar.";
+"NSHealthUpdateUsageDescription" = "Run or Rot lưu phiên chạy thành bài tập trong Apple Health (có thể tắt trong Cài đặt).";
+"NSMotionUsageDescription" = "Run or Rot nhận biết khi bạn đứng yên để tiết kiệm pin trong lúc chạy.";

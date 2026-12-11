@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Run or Rot</string>
+    <!-- Tên kênh thông báo theo ngôn ngữ máy: values-ja, values-en. -->
+    <string name="run_channel_name">Phiên chạy</string>
+</resources>

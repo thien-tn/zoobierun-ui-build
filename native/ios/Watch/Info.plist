@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Run or Rot</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>vi</string>
+		<string>ja</string>
+		<string>en</string>
+	</array>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKRunsIndependentlyOfCompanionApp</key>
+	<true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.thientn.zombierun</string>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Run or Rot uses your location so zombies can chase you along real roads during a solo run on your watch.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Run or Rot reads your heart rate during a run to show it on the radar.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Run or Rot saves your runs as workouts in Apple Health (you can turn this off in Settings).</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Run or Rot detects when you stand still to save battery during a run.</string>
+</dict>
+</plist>

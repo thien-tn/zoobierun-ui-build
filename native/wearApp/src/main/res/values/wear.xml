@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Capability để app điện thoại tìm đồng hồ có cài ZoobieRun (CapabilityClient). Tên = WearPaths.CAPABILITY_WATCH.
+     tools:keep: isShrinkResources không được xoá mảng này (không có code nào tham chiếu tới nó). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@array/android_wear_capabilities">
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>zombierun_watch</item>
+    </string-array>
+</resources>

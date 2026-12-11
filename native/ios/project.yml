@@ -1,0 +1,200 @@
+# Đặc tả XcodeGen cho app iPhone + Apple Watch. Sinh project: `cd native/ios && xcodegen` → ZombieRun.xcodeproj
+# (không commit file .xcodeproj; xem native/ios/README.md).
+#
+# Đường dẫn tương đối tính từ native/ios:
+#   ../shared/build/XCFrameworks/release/ZombieCore.xcframework  ← scripts/build_kotlin.sh (Kotlin :core + :shared)
+#   ../../public/voice                                         ← clip giọng AI, chép vào bundle thành thư mục `voice/`
+name: ZombieRun
+
+options:
+  bundleIdPrefix: com.thientn
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    # Framework Kotlin chỉ có slice arm64 cho simulator (runner + máy Mac Apple Silicon): bỏ x86_64.
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+    "EXCLUDED_ARCHS[sdk=watchsimulator*]": x86_64
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    # Chủ app điền Team ID (10 ký tự, developer.apple.com → Membership) để ký chạy trên máy thật / TestFlight.
+    # CI build cho simulator với CODE_SIGNING_ALLOWED=NO nên để trống vẫn được.
+    DEVELOPMENT_TEAM: ""
+  configs:
+    Debug:
+      # Test bundle (BUNDLE_LOADER = app) gọi lớp Kotlin mà app có thể không dùng: không cắt code thừa ở Debug.
+      DEAD_CODE_STRIPPING: NO
+
+packages:
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    exactVersion: 7.1.0
+
+targets:
+  # ---------------------------------------------------------------- iPhone
+  ZombieRun:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Shared
+      # Kiểu dữ liệu Live Activity dùng chung với extension ZombieRunLiveActivity.
+      - path: LiveActivity/RunActivityAttributes.swift
+      # Thư mục (folder reference) → ZombieRun.app/voice/<lang>/<pack>/... do scripts/bundle_voice.sh sinh (đủ 10 gói giọng + packs.json)
+      - path: build/voice
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: ZombieRun
+        PRODUCT_BUNDLE_IDENTIFIER: com.thientn.zombierun
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: App/ZombieRun.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    dependencies:
+      - package: MapLibre
+        product: MapLibre
+      # Framework tĩnh Kotlin: link, không nhúng. Debug cũng dùng bản release cho CI đơn giản.
+      - framework: ../shared/build/XCFrameworks/release/ZombieCore.xcframework
+        embed: false
+      # App đồng hồ (watchOS 7+, một target): XcodeGen tự đặt vào phase "Embed Watch Content"
+      # ($(CONTENTS_FOLDER_PATH)/Watch) khi phụ thuộc là `application` trên watchOS.
+      - target: ZombieRunWatch
+      # Extension WidgetKit chứa Live Activity: XcodeGen tự nhúng vào ZombieRun.app/PlugIns.
+      - target: ZombieRunLiveActivity
+
+  # ---------------------------------------------------------------- Live Activity (extension WidgetKit, không dùng Kotlin)
+  ZombieRunLiveActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LiveActivity
+    settings:
+      base:
+        PRODUCT_NAME: ZombieRunLiveActivity
+        PRODUCT_BUNDLE_IDENTIFIER: com.thientn.zombierun.liveactivity
+        INFOPLIST_FILE: LiveActivity/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+
+  # ---------------------------------------------------------------- Apple Watch (một target, không extension)
+  ZombieRunWatch:
+    type: application
+    platform: watchOS
+    sources:
+      # Ghi chú .md (README, SharedAssumptions) không chép vào bundle; Info.plist / .entitlements XcodeGen tự bỏ qua.
+      - path: Watch
+        excludes:
+          - "*.md"
+      - path: Shared
+      # Đồng hồ chỉ đóng gói mặc định mỗi ngôn ngữ (scripts/bundle_voice.sh → build/watch/voice) → .app/voice/...
+      - path: build/watch/voice
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: ZombieRunWatch
+        PRODUCT_BUNDLE_IDENTIFIER: com.thientn.zombierun.watchkitapp
+        INFOPLIST_FILE: Watch/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Watch/ZombieRunWatch.entitlements
+        TARGETED_DEVICE_FAMILY: "4"
+        # App đồng hồ nằm trong app iPhone: không cài riêng khi archive.
+        SKIP_INSTALL: YES
+    dependencies:
+      - framework: ../shared/build/XCFrameworks/release/ZombieCore.xcframework
+        embed: false
+
+  # ---------------------------------------------------------------- Tests
+  ZombieRunTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/Unit
+    dependencies:
+      - target: ZombieRun
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thientn.zombierun.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/ZombieRun.app/ZombieRun
+        BUNDLE_LOADER: $(TEST_HOST)
+
+  ZombieRunUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/UI
+    dependencies:
+      - target: ZombieRun
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thientn.zombierun.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ZombieRun
+
+  ZombieRunWatchTests:
+    type: bundle.unit-test
+    platform: watchOS
+    sources:
+      - path: Tests/WatchUnit
+      # Cổng giả dùng chung với unit test iPhone (không phụ thuộc UIKit).
+      - path: Tests/Unit/TestSupport.swift
+    dependencies:
+      - target: ZombieRunWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thientn.zombierun.watchkitapp.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/ZombieRunWatch.app/ZombieRunWatch
+        BUNDLE_LOADER: $(TEST_HOST)
+
+schemes:
+  ZombieRun:
+    build:
+      targets:
+        ZombieRun: all
+        ZombieRunTests: [test]
+        ZombieRunUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - ZombieRunTests
+        - ZombieRunUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  ZombieRunWatch:
+    build:
+      targets:
+        ZombieRunWatch: all
+        ZombieRunWatchTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - ZombieRunWatchTests
+    archive:
+      config: Release

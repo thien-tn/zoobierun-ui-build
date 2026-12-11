@@ -1,0 +1,18 @@
+{
+  "vi": [
+    { "id": "ngoc-huyen", "engine": "vieneu", "voice": "Ngọc Huyền", "name": "Ngọc Huyền", "gender": "f" },
+    { "id": "mai-anh", "engine": "vieneu", "voice": "Mai Anh", "name": "Mai Anh", "gender": "f" },
+    { "id": "hai-dang", "engine": "vieneu", "voice": "Hải Đăng", "name": "Hải Đăng", "gender": "m" },
+    { "id": "quang-son", "engine": "vieneu", "voice": "Quang Sơn", "name": "Quang Sơn", "gender": "m" }
+  ],
+  "ja": [
+    { "id": "jf-alpha", "engine": "kokoro", "voice": "jf_alpha", "code": "j", "name": "Alpha", "gender": "f" },
+    { "id": "jf-tebukuro", "engine": "kokoro", "voice": "jf_tebukuro", "code": "j", "name": "Tebukuro", "gender": "f" },
+    { "id": "jf-gongitsune", "engine": "kokoro", "voice": "jf_gongitsune", "code": "j", "name": "Gongitsune", "gender": "f" },
+    { "id": "jm-kumo", "engine": "kokoro", "voice": "jm_kumo", "code": "j", "name": "Kumo", "gender": "m" }
+  ],
+  "en": [
+    { "id": "af-heart", "engine": "kokoro", "voice": "af_heart", "code": "a", "name": "Heart", "gender": "f" },
+    { "id": "am-michael", "engine": "kokoro", "voice": "am_michael", "code": "a", "name": "Michael", "gender": "m" }
+  ]
+}

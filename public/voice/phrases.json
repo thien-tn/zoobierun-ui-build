@@ -1,0 +1,3124 @@
+{
+ "vi": [
+  {
+   "text": "Bắt đầu chạy giả lập. Chạy đi!",
+   "key": "bắt đầu chạy giả lập chạy đi"
+  },
+  {
+   "text": "Bắt đầu! Giữ tốc độ và nghe cảnh báo.",
+   "key": "bắt đầu giữ tốc độ và nghe cảnh báo"
+  },
+  {
+   "text": "Tạm dừng.",
+   "key": "tạm dừng"
+  },
+  {
+   "text": "Tự tạm dừng vì bạn đứng yên. Chạy tiếp để tiếp tục.",
+   "key": "tự tạm dừng vì bạn đứng yên chạy tiếp để tiếp tục"
+  },
+  {
+   "text": "Tiếp tục chạy.",
+   "key": "tiếp tục chạy"
+  },
+  {
+   "text": "Chú ý! Có ngã đường",
+   "key": "chú ý có ngã đường"
+  },
+  {
+   "text": "Zombie xuất hiện",
+   "key": "zombie xuất hiện"
+  },
+  {
+   "text": "Chú ý! Zombie sắp xuất hiện",
+   "key": "chú ý zombie sắp xuất hiện"
+  },
+  {
+   "text": "Zombie đang tới gần,",
+   "key": "zombie đang tới gần"
+  },
+  {
+   "text": "Nguy hiểm! Zombie",
+   "key": "nguy hiểm zombie"
+  },
+  {
+   "text": "Tăng tốc ngay! Zombie sắp đuổi kịp.",
+   "key": "tăng tốc ngay zombie sắp đuổi kịp"
+  },
+  {
+   "text": "Bạn đã bị zombie bắt! Phiên chạy kết thúc.",
+   "key": "bạn đã bị zombie bắt phiên chạy kết thúc"
+  },
+  {
+   "text": "Hết giờ! Bạn đã sống sót!",
+   "key": "hết giờ bạn đã sống sót"
+  },
+  {
+   "text": "Đã kết thúc phiên chạy.",
+   "key": "đã kết thúc phiên chạy"
+  },
+  {
+   "text": "Đã qua một nửa thời gian,",
+   "key": "đã qua một nửa thời gian"
+  },
+  {
+   "text": "Còn một phút! Cố lên!",
+   "key": "còn một phút cố lên"
+  },
+  {
+   "text": "Âm thanh đã bật.",
+   "key": "âm thanh đã bật"
+  },
+  {
+   "text": "Zombie phía sau, năm mươi mét. Chạy nhanh lên!",
+   "key": "zombie phía sau năm mươi mét chạy nhanh lên"
+  },
+  {
+   "text": "Đã đóng băng zombie!",
+   "key": "đã đóng băng zombie"
+  },
+  {
+   "text": "Mồi nhử đã thả, zombie đang đi xa!",
+   "key": "mồi nhử đã thả zombie đang đi xa"
+  },
+  {
+   "text": "Tiêu diệt một zombie!",
+   "key": "tiêu diệt một zombie"
+  },
+  {
+   "text": "Bùm! Zombie quanh bạn đã bị tiêu diệt!",
+   "key": "bùm zombie quanh bạn đã bị tiêu diệt"
+  },
+  {
+   "text": "Hết đóng băng! Zombie lại di chuyển!",
+   "key": "hết đóng băng zombie lại di chuyển"
+  },
+  {
+   "text": "Zombie hết bị dụ, lại đuổi theo bạn!",
+   "key": "zombie hết bị dụ lại đuổi theo bạn"
+  },
+  {
+   "text": "Bạn đã đủ điểm để dùng vật phẩm!",
+   "key": "bạn đã đủ điểm để dùng vật phẩm"
+  },
+  {
+   "text": "phía trước, cách 10 mét",
+   "key": "phía trước cách 10 mét"
+  },
+  {
+   "text": "phía trước, cách 20 mét",
+   "key": "phía trước cách 20 mét"
+  },
+  {
+   "text": "phía trước, cách 30 mét",
+   "key": "phía trước cách 30 mét"
+  },
+  {
+   "text": "phía trước, cách 40 mét",
+   "key": "phía trước cách 40 mét"
+  },
+  {
+   "text": "phía trước, cách 50 mét",
+   "key": "phía trước cách 50 mét"
+  },
+  {
+   "text": "phía trước, cách 60 mét",
+   "key": "phía trước cách 60 mét"
+  },
+  {
+   "text": "phía trước, cách 70 mét",
+   "key": "phía trước cách 70 mét"
+  },
+  {
+   "text": "phía trước, cách 80 mét",
+   "key": "phía trước cách 80 mét"
+  },
+  {
+   "text": "phía trước, cách 90 mét",
+   "key": "phía trước cách 90 mét"
+  },
+  {
+   "text": "phía trước, cách 100 mét",
+   "key": "phía trước cách 100 mét"
+  },
+  {
+   "text": "phía trước, cách 110 mét",
+   "key": "phía trước cách 110 mét"
+  },
+  {
+   "text": "phía trước, cách 120 mét",
+   "key": "phía trước cách 120 mét"
+  },
+  {
+   "text": "phía trước, cách 130 mét",
+   "key": "phía trước cách 130 mét"
+  },
+  {
+   "text": "phía trước, cách 140 mét",
+   "key": "phía trước cách 140 mét"
+  },
+  {
+   "text": "phía trước, cách 150 mét",
+   "key": "phía trước cách 150 mét"
+  },
+  {
+   "text": "phía trước, cách 160 mét",
+   "key": "phía trước cách 160 mét"
+  },
+  {
+   "text": "phía trước, cách 170 mét",
+   "key": "phía trước cách 170 mét"
+  },
+  {
+   "text": "phía trước, cách 180 mét",
+   "key": "phía trước cách 180 mét"
+  },
+  {
+   "text": "phía trước, cách 190 mét",
+   "key": "phía trước cách 190 mét"
+  },
+  {
+   "text": "phía trước, cách 200 mét",
+   "key": "phía trước cách 200 mét"
+  },
+  {
+   "text": "phía trước, cách 250 mét",
+   "key": "phía trước cách 250 mét"
+  },
+  {
+   "text": "phía trước, cách 300 mét",
+   "key": "phía trước cách 300 mét"
+  },
+  {
+   "text": "phía trước, cách 350 mét",
+   "key": "phía trước cách 350 mét"
+  },
+  {
+   "text": "phía trước, cách 400 mét",
+   "key": "phía trước cách 400 mét"
+  },
+  {
+   "text": "phía trước, cách 450 mét",
+   "key": "phía trước cách 450 mét"
+  },
+  {
+   "text": "phía trước, cách 500 mét",
+   "key": "phía trước cách 500 mét"
+  },
+  {
+   "text": "phía trước, cách 550 mét",
+   "key": "phía trước cách 550 mét"
+  },
+  {
+   "text": "phía trước, cách 600 mét",
+   "key": "phía trước cách 600 mét"
+  },
+  {
+   "text": "phía trước, cách 650 mét",
+   "key": "phía trước cách 650 mét"
+  },
+  {
+   "text": "phía trước, cách 700 mét",
+   "key": "phía trước cách 700 mét"
+  },
+  {
+   "text": "phía trước, cách 750 mét",
+   "key": "phía trước cách 750 mét"
+  },
+  {
+   "text": "phía trước, cách 800 mét",
+   "key": "phía trước cách 800 mét"
+  },
+  {
+   "text": "phía trước, cách 850 mét",
+   "key": "phía trước cách 850 mét"
+  },
+  {
+   "text": "phía trước, cách 900 mét",
+   "key": "phía trước cách 900 mét"
+  },
+  {
+   "text": "phía trước, cách 950 mét",
+   "key": "phía trước cách 950 mét"
+  },
+  {
+   "text": "phía trước, cách 1000 mét",
+   "key": "phía trước cách 1000 mét"
+  },
+  {
+   "text": "bên phải, cách 10 mét",
+   "key": "bên phải cách 10 mét"
+  },
+  {
+   "text": "bên phải, cách 20 mét",
+   "key": "bên phải cách 20 mét"
+  },
+  {
+   "text": "bên phải, cách 30 mét",
+   "key": "bên phải cách 30 mét"
+  },
+  {
+   "text": "bên phải, cách 40 mét",
+   "key": "bên phải cách 40 mét"
+  },
+  {
+   "text": "bên phải, cách 50 mét",
+   "key": "bên phải cách 50 mét"
+  },
+  {
+   "text": "bên phải, cách 60 mét",
+   "key": "bên phải cách 60 mét"
+  },
+  {
+   "text": "bên phải, cách 70 mét",
+   "key": "bên phải cách 70 mét"
+  },
+  {
+   "text": "bên phải, cách 80 mét",
+   "key": "bên phải cách 80 mét"
+  },
+  {
+   "text": "bên phải, cách 90 mét",
+   "key": "bên phải cách 90 mét"
+  },
+  {
+   "text": "bên phải, cách 100 mét",
+   "key": "bên phải cách 100 mét"
+  },
+  {
+   "text": "bên phải, cách 110 mét",
+   "key": "bên phải cách 110 mét"
+  },
+  {
+   "text": "bên phải, cách 120 mét",
+   "key": "bên phải cách 120 mét"
+  },
+  {
+   "text": "bên phải, cách 130 mét",
+   "key": "bên phải cách 130 mét"
+  },
+  {
+   "text": "bên phải, cách 140 mét",
+   "key": "bên phải cách 140 mét"
+  },
+  {
+   "text": "bên phải, cách 150 mét",
+   "key": "bên phải cách 150 mét"
+  },
+  {
+   "text": "bên phải, cách 160 mét",
+   "key": "bên phải cách 160 mét"
+  },
+  {
+   "text": "bên phải, cách 170 mét",
+   "key": "bên phải cách 170 mét"
+  },
+  {
+   "text": "bên phải, cách 180 mét",
+   "key": "bên phải cách 180 mét"
+  },
+  {
+   "text": "bên phải, cách 190 mét",
+   "key": "bên phải cách 190 mét"
+  },
+  {
+   "text": "bên phải, cách 200 mét",
+   "key": "bên phải cách 200 mét"
+  },
+  {
+   "text": "bên phải, cách 250 mét",
+   "key": "bên phải cách 250 mét"
+  },
+  {
+   "text": "bên phải, cách 300 mét",
+   "key": "bên phải cách 300 mét"
+  },
+  {
+   "text": "bên phải, cách 350 mét",
+   "key": "bên phải cách 350 mét"
+  },
+  {
+   "text": "bên phải, cách 400 mét",
+   "key": "bên phải cách 400 mét"
+  },
+  {
+   "text": "bên phải, cách 450 mét",
+   "key": "bên phải cách 450 mét"
+  },
+  {
+   "text": "bên phải, cách 500 mét",
+   "key": "bên phải cách 500 mét"
+  },
+  {
+   "text": "bên phải, cách 550 mét",
+   "key": "bên phải cách 550 mét"
+  },
+  {
+   "text": "bên phải, cách 600 mét",
+   "key": "bên phải cách 600 mét"
+  },
+  {
+   "text": "bên phải, cách 650 mét",
+   "key": "bên phải cách 650 mét"
+  },
+  {
+   "text": "bên phải, cách 700 mét",
+   "key": "bên phải cách 700 mét"
+  },
+  {
+   "text": "bên phải, cách 750 mét",
+   "key": "bên phải cách 750 mét"
+  },
+  {
+   "text": "bên phải, cách 800 mét",
+   "key": "bên phải cách 800 mét"
+  },
+  {
+   "text": "bên phải, cách 850 mét",
+   "key": "bên phải cách 850 mét"
+  },
+  {
+   "text": "bên phải, cách 900 mét",
+   "key": "bên phải cách 900 mét"
+  },
+  {
+   "text": "bên phải, cách 950 mét",
+   "key": "bên phải cách 950 mét"
+  },
+  {
+   "text": "bên phải, cách 1000 mét",
+   "key": "bên phải cách 1000 mét"
+  },
+  {
+   "text": "phía sau, cách 10 mét",
+   "key": "phía sau cách 10 mét"
+  },
+  {
+   "text": "phía sau, cách 20 mét",
+   "key": "phía sau cách 20 mét"
+  },
+  {
+   "text": "phía sau, cách 30 mét",
+   "key": "phía sau cách 30 mét"
+  },
+  {
+   "text": "phía sau, cách 40 mét",
+   "key": "phía sau cách 40 mét"
+  },
+  {
+   "text": "phía sau, cách 50 mét",
+   "key": "phía sau cách 50 mét"
+  },
+  {
+   "text": "phía sau, cách 60 mét",
+   "key": "phía sau cách 60 mét"
+  },
+  {
+   "text": "phía sau, cách 70 mét",
+   "key": "phía sau cách 70 mét"
+  },
+  {
+   "text": "phía sau, cách 80 mét",
+   "key": "phía sau cách 80 mét"
+  },
+  {
+   "text": "phía sau, cách 90 mét",
+   "key": "phía sau cách 90 mét"
+  },
+  {
+   "text": "phía sau, cách 100 mét",
+   "key": "phía sau cách 100 mét"
+  },
+  {
+   "text": "phía sau, cách 110 mét",
+   "key": "phía sau cách 110 mét"
+  },
+  {
+   "text": "phía sau, cách 120 mét",
+   "key": "phía sau cách 120 mét"
+  },
+  {
+   "text": "phía sau, cách 130 mét",
+   "key": "phía sau cách 130 mét"
+  },
+  {
+   "text": "phía sau, cách 140 mét",
+   "key": "phía sau cách 140 mét"
+  },
+  {
+   "text": "phía sau, cách 150 mét",
+   "key": "phía sau cách 150 mét"
+  },
+  {
+   "text": "phía sau, cách 160 mét",
+   "key": "phía sau cách 160 mét"
+  },
+  {
+   "text": "phía sau, cách 170 mét",
+   "key": "phía sau cách 170 mét"
+  },
+  {
+   "text": "phía sau, cách 180 mét",
+   "key": "phía sau cách 180 mét"
+  },
+  {
+   "text": "phía sau, cách 190 mét",
+   "key": "phía sau cách 190 mét"
+  },
+  {
+   "text": "phía sau, cách 200 mét",
+   "key": "phía sau cách 200 mét"
+  },
+  {
+   "text": "phía sau, cách 250 mét",
+   "key": "phía sau cách 250 mét"
+  },
+  {
+   "text": "phía sau, cách 300 mét",
+   "key": "phía sau cách 300 mét"
+  },
+  {
+   "text": "phía sau, cách 350 mét",
+   "key": "phía sau cách 350 mét"
+  },
+  {
+   "text": "phía sau, cách 400 mét",
+   "key": "phía sau cách 400 mét"
+  },
+  {
+   "text": "phía sau, cách 450 mét",
+   "key": "phía sau cách 450 mét"
+  },
+  {
+   "text": "phía sau, cách 500 mét",
+   "key": "phía sau cách 500 mét"
+  },
+  {
+   "text": "phía sau, cách 550 mét",
+   "key": "phía sau cách 550 mét"
+  },
+  {
+   "text": "phía sau, cách 600 mét",
+   "key": "phía sau cách 600 mét"
+  },
+  {
+   "text": "phía sau, cách 650 mét",
+   "key": "phía sau cách 650 mét"
+  },
+  {
+   "text": "phía sau, cách 700 mét",
+   "key": "phía sau cách 700 mét"
+  },
+  {
+   "text": "phía sau, cách 750 mét",
+   "key": "phía sau cách 750 mét"
+  },
+  {
+   "text": "phía sau, cách 800 mét",
+   "key": "phía sau cách 800 mét"
+  },
+  {
+   "text": "phía sau, cách 850 mét",
+   "key": "phía sau cách 850 mét"
+  },
+  {
+   "text": "phía sau, cách 900 mét",
+   "key": "phía sau cách 900 mét"
+  },
+  {
+   "text": "phía sau, cách 950 mét",
+   "key": "phía sau cách 950 mét"
+  },
+  {
+   "text": "phía sau, cách 1000 mét",
+   "key": "phía sau cách 1000 mét"
+  },
+  {
+   "text": "bên trái, cách 10 mét",
+   "key": "bên trái cách 10 mét"
+  },
+  {
+   "text": "bên trái, cách 20 mét",
+   "key": "bên trái cách 20 mét"
+  },
+  {
+   "text": "bên trái, cách 30 mét",
+   "key": "bên trái cách 30 mét"
+  },
+  {
+   "text": "bên trái, cách 40 mét",
+   "key": "bên trái cách 40 mét"
+  },
+  {
+   "text": "bên trái, cách 50 mét",
+   "key": "bên trái cách 50 mét"
+  },
+  {
+   "text": "bên trái, cách 60 mét",
+   "key": "bên trái cách 60 mét"
+  },
+  {
+   "text": "bên trái, cách 70 mét",
+   "key": "bên trái cách 70 mét"
+  },
+  {
+   "text": "bên trái, cách 80 mét",
+   "key": "bên trái cách 80 mét"
+  },
+  {
+   "text": "bên trái, cách 90 mét",
+   "key": "bên trái cách 90 mét"
+  },
+  {
+   "text": "bên trái, cách 100 mét",
+   "key": "bên trái cách 100 mét"
+  },
+  {
+   "text": "bên trái, cách 110 mét",
+   "key": "bên trái cách 110 mét"
+  },
+  {
+   "text": "bên trái, cách 120 mét",
+   "key": "bên trái cách 120 mét"
+  },
+  {
+   "text": "bên trái, cách 130 mét",
+   "key": "bên trái cách 130 mét"
+  },
+  {
+   "text": "bên trái, cách 140 mét",
+   "key": "bên trái cách 140 mét"
+  },
+  {
+   "text": "bên trái, cách 150 mét",
+   "key": "bên trái cách 150 mét"
+  },
+  {
+   "text": "bên trái, cách 160 mét",
+   "key": "bên trái cách 160 mét"
+  },
+  {
+   "text": "bên trái, cách 170 mét",
+   "key": "bên trái cách 170 mét"
+  },
+  {
+   "text": "bên trái, cách 180 mét",
+   "key": "bên trái cách 180 mét"
+  },
+  {
+   "text": "bên trái, cách 190 mét",
+   "key": "bên trái cách 190 mét"
+  },
+  {
+   "text": "bên trái, cách 200 mét",
+   "key": "bên trái cách 200 mét"
+  },
+  {
+   "text": "bên trái, cách 250 mét",
+   "key": "bên trái cách 250 mét"
+  },
+  {
+   "text": "bên trái, cách 300 mét",
+   "key": "bên trái cách 300 mét"
+  },
+  {
+   "text": "bên trái, cách 350 mét",
+   "key": "bên trái cách 350 mét"
+  },
+  {
+   "text": "bên trái, cách 400 mét",
+   "key": "bên trái cách 400 mét"
+  },
+  {
+   "text": "bên trái, cách 450 mét",
+   "key": "bên trái cách 450 mét"
+  },
+  {
+   "text": "bên trái, cách 500 mét",
+   "key": "bên trái cách 500 mét"
+  },
+  {
+   "text": "bên trái, cách 550 mét",
+   "key": "bên trái cách 550 mét"
+  },
+  {
+   "text": "bên trái, cách 600 mét",
+   "key": "bên trái cách 600 mét"
+  },
+  {
+   "text": "bên trái, cách 650 mét",
+   "key": "bên trái cách 650 mét"
+  },
+  {
+   "text": "bên trái, cách 700 mét",
+   "key": "bên trái cách 700 mét"
+  },
+  {
+   "text": "bên trái, cách 750 mét",
+   "key": "bên trái cách 750 mét"
+  },
+  {
+   "text": "bên trái, cách 800 mét",
+   "key": "bên trái cách 800 mét"
+  },
+  {
+   "text": "bên trái, cách 850 mét",
+   "key": "bên trái cách 850 mét"
+  },
+  {
+   "text": "bên trái, cách 900 mét",
+   "key": "bên trái cách 900 mét"
+  },
+  {
+   "text": "bên trái, cách 950 mét",
+   "key": "bên trái cách 950 mét"
+  },
+  {
+   "text": "bên trái, cách 1000 mét",
+   "key": "bên trái cách 1000 mét"
+  },
+  {
+   "text": "sau 1 giây",
+   "key": "sau 1 giây"
+  },
+  {
+   "text": "sau 2 giây",
+   "key": "sau 2 giây"
+  },
+  {
+   "text": "sau 3 giây",
+   "key": "sau 3 giây"
+  },
+  {
+   "text": "sau 4 giây",
+   "key": "sau 4 giây"
+  },
+  {
+   "text": "sau 5 giây",
+   "key": "sau 5 giây"
+  },
+  {
+   "text": "sau 6 giây",
+   "key": "sau 6 giây"
+  },
+  {
+   "text": "sau 7 giây",
+   "key": "sau 7 giây"
+  },
+  {
+   "text": "sau 8 giây",
+   "key": "sau 8 giây"
+  },
+  {
+   "text": "sau 9 giây",
+   "key": "sau 9 giây"
+  },
+  {
+   "text": "sau 10 giây",
+   "key": "sau 10 giây"
+  },
+  {
+   "text": "sau 11 giây",
+   "key": "sau 11 giây"
+  },
+  {
+   "text": "sau 12 giây",
+   "key": "sau 12 giây"
+  },
+  {
+   "text": "sau 13 giây",
+   "key": "sau 13 giây"
+  },
+  {
+   "text": "sau 14 giây",
+   "key": "sau 14 giây"
+  },
+  {
+   "text": "sau 15 giây",
+   "key": "sau 15 giây"
+  },
+  {
+   "text": "sau 16 giây",
+   "key": "sau 16 giây"
+  },
+  {
+   "text": "sau 17 giây",
+   "key": "sau 17 giây"
+  },
+  {
+   "text": "sau 18 giây",
+   "key": "sau 18 giây"
+  },
+  {
+   "text": "sau 19 giây",
+   "key": "sau 19 giây"
+  },
+  {
+   "text": "sau 20 giây",
+   "key": "sau 20 giây"
+  },
+  {
+   "text": "sau 21 giây",
+   "key": "sau 21 giây"
+  },
+  {
+   "text": "sau 22 giây",
+   "key": "sau 22 giây"
+  },
+  {
+   "text": "sau 23 giây",
+   "key": "sau 23 giây"
+  },
+  {
+   "text": "sau 24 giây",
+   "key": "sau 24 giây"
+  },
+  {
+   "text": "sau 25 giây",
+   "key": "sau 25 giây"
+  },
+  {
+   "text": "sau 26 giây",
+   "key": "sau 26 giây"
+  },
+  {
+   "text": "sau 27 giây",
+   "key": "sau 27 giây"
+  },
+  {
+   "text": "sau 28 giây",
+   "key": "sau 28 giây"
+  },
+  {
+   "text": "sau 29 giây",
+   "key": "sau 29 giây"
+  },
+  {
+   "text": "sau 30 giây",
+   "key": "sau 30 giây"
+  },
+  {
+   "text": "còn 1 phút",
+   "key": "còn 1 phút"
+  },
+  {
+   "text": "còn 2 phút",
+   "key": "còn 2 phút"
+  },
+  {
+   "text": "còn 3 phút",
+   "key": "còn 3 phút"
+  },
+  {
+   "text": "còn 4 phút",
+   "key": "còn 4 phút"
+  },
+  {
+   "text": "còn 5 phút",
+   "key": "còn 5 phút"
+  },
+  {
+   "text": "còn 6 phút",
+   "key": "còn 6 phút"
+  },
+  {
+   "text": "còn 7 phút",
+   "key": "còn 7 phút"
+  },
+  {
+   "text": "còn 8 phút",
+   "key": "còn 8 phút"
+  },
+  {
+   "text": "còn 9 phút",
+   "key": "còn 9 phút"
+  },
+  {
+   "text": "còn 10 phút",
+   "key": "còn 10 phút"
+  },
+  {
+   "text": "còn 11 phút",
+   "key": "còn 11 phút"
+  },
+  {
+   "text": "còn 12 phút",
+   "key": "còn 12 phút"
+  },
+  {
+   "text": "còn 13 phút",
+   "key": "còn 13 phút"
+  },
+  {
+   "text": "còn 14 phút",
+   "key": "còn 14 phút"
+  },
+  {
+   "text": "còn 15 phút",
+   "key": "còn 15 phút"
+  },
+  {
+   "text": "còn 16 phút",
+   "key": "còn 16 phút"
+  },
+  {
+   "text": "còn 17 phút",
+   "key": "còn 17 phút"
+  },
+  {
+   "text": "còn 18 phút",
+   "key": "còn 18 phút"
+  },
+  {
+   "text": "còn 19 phút",
+   "key": "còn 19 phút"
+  },
+  {
+   "text": "còn 20 phút",
+   "key": "còn 20 phút"
+  },
+  {
+   "text": "còn 21 phút",
+   "key": "còn 21 phút"
+  },
+  {
+   "text": "còn 22 phút",
+   "key": "còn 22 phút"
+  },
+  {
+   "text": "còn 23 phút",
+   "key": "còn 23 phút"
+  },
+  {
+   "text": "còn 24 phút",
+   "key": "còn 24 phút"
+  },
+  {
+   "text": "còn 25 phút",
+   "key": "còn 25 phút"
+  },
+  {
+   "text": "còn 26 phút",
+   "key": "còn 26 phút"
+  },
+  {
+   "text": "còn 27 phút",
+   "key": "còn 27 phút"
+  },
+  {
+   "text": "còn 28 phút",
+   "key": "còn 28 phút"
+  },
+  {
+   "text": "còn 29 phút",
+   "key": "còn 29 phút"
+  },
+  {
+   "text": "còn 30 phút",
+   "key": "còn 30 phút"
+  },
+  {
+   "text": "còn 31 phút",
+   "key": "còn 31 phút"
+  },
+  {
+   "text": "còn 32 phút",
+   "key": "còn 32 phút"
+  },
+  {
+   "text": "còn 33 phút",
+   "key": "còn 33 phút"
+  },
+  {
+   "text": "còn 34 phút",
+   "key": "còn 34 phút"
+  },
+  {
+   "text": "còn 35 phút",
+   "key": "còn 35 phút"
+  },
+  {
+   "text": "còn 36 phút",
+   "key": "còn 36 phút"
+  },
+  {
+   "text": "còn 37 phút",
+   "key": "còn 37 phút"
+  },
+  {
+   "text": "còn 38 phút",
+   "key": "còn 38 phút"
+  },
+  {
+   "text": "còn 39 phút",
+   "key": "còn 39 phút"
+  },
+  {
+   "text": "còn 40 phút",
+   "key": "còn 40 phút"
+  },
+  {
+   "text": "còn 41 phút",
+   "key": "còn 41 phút"
+  },
+  {
+   "text": "còn 42 phút",
+   "key": "còn 42 phút"
+  },
+  {
+   "text": "còn 43 phút",
+   "key": "còn 43 phút"
+  },
+  {
+   "text": "còn 44 phút",
+   "key": "còn 44 phút"
+  },
+  {
+   "text": "còn 45 phút",
+   "key": "còn 45 phút"
+  },
+  {
+   "text": "còn 46 phút",
+   "key": "còn 46 phút"
+  },
+  {
+   "text": "còn 47 phút",
+   "key": "còn 47 phút"
+  },
+  {
+   "text": "còn 48 phút",
+   "key": "còn 48 phút"
+  },
+  {
+   "text": "còn 49 phút",
+   "key": "còn 49 phút"
+  },
+  {
+   "text": "còn 50 phút",
+   "key": "còn 50 phút"
+  },
+  {
+   "text": "còn 51 phút",
+   "key": "còn 51 phút"
+  },
+  {
+   "text": "còn 52 phút",
+   "key": "còn 52 phút"
+  },
+  {
+   "text": "còn 53 phút",
+   "key": "còn 53 phút"
+  },
+  {
+   "text": "còn 54 phút",
+   "key": "còn 54 phút"
+  },
+  {
+   "text": "còn 55 phút",
+   "key": "còn 55 phút"
+  },
+  {
+   "text": "còn 56 phút",
+   "key": "còn 56 phút"
+  },
+  {
+   "text": "còn 57 phút",
+   "key": "còn 57 phút"
+  },
+  {
+   "text": "còn 58 phút",
+   "key": "còn 58 phút"
+  },
+  {
+   "text": "còn 59 phút",
+   "key": "còn 59 phút"
+  },
+  {
+   "text": "còn 60 phút",
+   "key": "còn 60 phút"
+  }
+ ],
+ "ja": [
+  {
+   "text": "シミュレーション開始。走れ！",
+   "key": "シミュレーション開始 走れ"
+  },
+  {
+   "text": "スタート！ペースを保って、警告をよく聞いて。",
+   "key": "スタート ペースを保って 警告をよく聞いて"
+  },
+  {
+   "text": "一時停止。",
+   "key": "一時停止"
+  },
+  {
+   "text": "止まったので自動で一時停止しました。動き出すと再開します。",
+   "key": "止まったので自動で一時停止しました 動き出すと再開します"
+  },
+  {
+   "text": "再開します。",
+   "key": "再開します"
+  },
+  {
+   "text": "注意！交差点、",
+   "key": "注意 交差点"
+  },
+  {
+   "text": "ゾンビが現れます。",
+   "key": "ゾンビが現れます"
+  },
+  {
+   "text": "注意！",
+   "key": "注意"
+  },
+  {
+   "text": "ゾンビ出現。",
+   "key": "ゾンビ出現"
+  },
+  {
+   "text": "ゾンビ接近中。",
+   "key": "ゾンビ接近中"
+  },
+  {
+   "text": "危険！ゾンビ、",
+   "key": "危険 ゾンビ"
+  },
+  {
+   "text": "今すぐスピードを上げて！追いつかれそうです。",
+   "key": "今すぐスピードを上げて 追いつかれそうです"
+  },
+  {
+   "text": "ゾンビに捕まりました！ラン終了です。",
+   "key": "ゾンビに捕まりました ラン終了です"
+  },
+  {
+   "text": "タイムアップ！生き残りました！",
+   "key": "タイムアップ 生き残りました"
+  },
+  {
+   "text": "ランを終了しました。",
+   "key": "ランを終了しました"
+  },
+  {
+   "text": "折り返し地点です。",
+   "key": "折り返し地点です"
+  },
+  {
+   "text": "残り1分！がんばって！",
+   "key": "残り1分 がんばって"
+  },
+  {
+   "text": "サウンドがオンになりました。",
+   "key": "サウンドがオンになりました"
+  },
+  {
+   "text": "後ろにゾンビ、50メートル。もっと速く走って！",
+   "key": "後ろにゾンビ 50メートル もっと速く走って"
+  },
+  {
+   "text": "ゾンビを凍らせた！",
+   "key": "ゾンビを凍らせた"
+  },
+  {
+   "text": "おとりを置いた！ゾンビが離れていく！",
+   "key": "おとりを置いた ゾンビが離れていく"
+  },
+  {
+   "text": "ゾンビを1体倒した！",
+   "key": "ゾンビを1体倒した"
+  },
+  {
+   "text": "ドカン！周りのゾンビを倒した！",
+   "key": "ドカン 周りのゾンビを倒した"
+  },
+  {
+   "text": "凍結が解けた！ゾンビがまた動き出す！",
+   "key": "凍結が解けた ゾンビがまた動き出す"
+  },
+  {
+   "text": "おとりの効果が切れた。ゾンビがまた追ってくる！",
+   "key": "おとりの効果が切れた ゾンビがまた追ってくる"
+  },
+  {
+   "text": "アイテムを使えるポイントがたまった！",
+   "key": "アイテムを使えるポイントがたまった"
+  },
+  {
+   "text": "前方、10メートル先",
+   "key": "前方 10メートル先"
+  },
+  {
+   "text": "前方、20メートル先",
+   "key": "前方 20メートル先"
+  },
+  {
+   "text": "前方、30メートル先",
+   "key": "前方 30メートル先"
+  },
+  {
+   "text": "前方、40メートル先",
+   "key": "前方 40メートル先"
+  },
+  {
+   "text": "前方、50メートル先",
+   "key": "前方 50メートル先"
+  },
+  {
+   "text": "前方、60メートル先",
+   "key": "前方 60メートル先"
+  },
+  {
+   "text": "前方、70メートル先",
+   "key": "前方 70メートル先"
+  },
+  {
+   "text": "前方、80メートル先",
+   "key": "前方 80メートル先"
+  },
+  {
+   "text": "前方、90メートル先",
+   "key": "前方 90メートル先"
+  },
+  {
+   "text": "前方、100メートル先",
+   "key": "前方 100メートル先"
+  },
+  {
+   "text": "前方、110メートル先",
+   "key": "前方 110メートル先"
+  },
+  {
+   "text": "前方、120メートル先",
+   "key": "前方 120メートル先"
+  },
+  {
+   "text": "前方、130メートル先",
+   "key": "前方 130メートル先"
+  },
+  {
+   "text": "前方、140メートル先",
+   "key": "前方 140メートル先"
+  },
+  {
+   "text": "前方、150メートル先",
+   "key": "前方 150メートル先"
+  },
+  {
+   "text": "前方、160メートル先",
+   "key": "前方 160メートル先"
+  },
+  {
+   "text": "前方、170メートル先",
+   "key": "前方 170メートル先"
+  },
+  {
+   "text": "前方、180メートル先",
+   "key": "前方 180メートル先"
+  },
+  {
+   "text": "前方、190メートル先",
+   "key": "前方 190メートル先"
+  },
+  {
+   "text": "前方、200メートル先",
+   "key": "前方 200メートル先"
+  },
+  {
+   "text": "前方、250メートル先",
+   "key": "前方 250メートル先"
+  },
+  {
+   "text": "前方、300メートル先",
+   "key": "前方 300メートル先"
+  },
+  {
+   "text": "前方、350メートル先",
+   "key": "前方 350メートル先"
+  },
+  {
+   "text": "前方、400メートル先",
+   "key": "前方 400メートル先"
+  },
+  {
+   "text": "前方、450メートル先",
+   "key": "前方 450メートル先"
+  },
+  {
+   "text": "前方、500メートル先",
+   "key": "前方 500メートル先"
+  },
+  {
+   "text": "前方、550メートル先",
+   "key": "前方 550メートル先"
+  },
+  {
+   "text": "前方、600メートル先",
+   "key": "前方 600メートル先"
+  },
+  {
+   "text": "前方、650メートル先",
+   "key": "前方 650メートル先"
+  },
+  {
+   "text": "前方、700メートル先",
+   "key": "前方 700メートル先"
+  },
+  {
+   "text": "前方、750メートル先",
+   "key": "前方 750メートル先"
+  },
+  {
+   "text": "前方、800メートル先",
+   "key": "前方 800メートル先"
+  },
+  {
+   "text": "前方、850メートル先",
+   "key": "前方 850メートル先"
+  },
+  {
+   "text": "前方、900メートル先",
+   "key": "前方 900メートル先"
+  },
+  {
+   "text": "前方、950メートル先",
+   "key": "前方 950メートル先"
+  },
+  {
+   "text": "前方、1000メートル先",
+   "key": "前方 1000メートル先"
+  },
+  {
+   "text": "右、10メートル先",
+   "key": "右 10メートル先"
+  },
+  {
+   "text": "右、20メートル先",
+   "key": "右 20メートル先"
+  },
+  {
+   "text": "右、30メートル先",
+   "key": "右 30メートル先"
+  },
+  {
+   "text": "右、40メートル先",
+   "key": "右 40メートル先"
+  },
+  {
+   "text": "右、50メートル先",
+   "key": "右 50メートル先"
+  },
+  {
+   "text": "右、60メートル先",
+   "key": "右 60メートル先"
+  },
+  {
+   "text": "右、70メートル先",
+   "key": "右 70メートル先"
+  },
+  {
+   "text": "右、80メートル先",
+   "key": "右 80メートル先"
+  },
+  {
+   "text": "右、90メートル先",
+   "key": "右 90メートル先"
+  },
+  {
+   "text": "右、100メートル先",
+   "key": "右 100メートル先"
+  },
+  {
+   "text": "右、110メートル先",
+   "key": "右 110メートル先"
+  },
+  {
+   "text": "右、120メートル先",
+   "key": "右 120メートル先"
+  },
+  {
+   "text": "右、130メートル先",
+   "key": "右 130メートル先"
+  },
+  {
+   "text": "右、140メートル先",
+   "key": "右 140メートル先"
+  },
+  {
+   "text": "右、150メートル先",
+   "key": "右 150メートル先"
+  },
+  {
+   "text": "右、160メートル先",
+   "key": "右 160メートル先"
+  },
+  {
+   "text": "右、170メートル先",
+   "key": "右 170メートル先"
+  },
+  {
+   "text": "右、180メートル先",
+   "key": "右 180メートル先"
+  },
+  {
+   "text": "右、190メートル先",
+   "key": "右 190メートル先"
+  },
+  {
+   "text": "右、200メートル先",
+   "key": "右 200メートル先"
+  },
+  {
+   "text": "右、250メートル先",
+   "key": "右 250メートル先"
+  },
+  {
+   "text": "右、300メートル先",
+   "key": "右 300メートル先"
+  },
+  {
+   "text": "右、350メートル先",
+   "key": "右 350メートル先"
+  },
+  {
+   "text": "右、400メートル先",
+   "key": "右 400メートル先"
+  },
+  {
+   "text": "右、450メートル先",
+   "key": "右 450メートル先"
+  },
+  {
+   "text": "右、500メートル先",
+   "key": "右 500メートル先"
+  },
+  {
+   "text": "右、550メートル先",
+   "key": "右 550メートル先"
+  },
+  {
+   "text": "右、600メートル先",
+   "key": "右 600メートル先"
+  },
+  {
+   "text": "右、650メートル先",
+   "key": "右 650メートル先"
+  },
+  {
+   "text": "右、700メートル先",
+   "key": "右 700メートル先"
+  },
+  {
+   "text": "右、750メートル先",
+   "key": "右 750メートル先"
+  },
+  {
+   "text": "右、800メートル先",
+   "key": "右 800メートル先"
+  },
+  {
+   "text": "右、850メートル先",
+   "key": "右 850メートル先"
+  },
+  {
+   "text": "右、900メートル先",
+   "key": "右 900メートル先"
+  },
+  {
+   "text": "右、950メートル先",
+   "key": "右 950メートル先"
+  },
+  {
+   "text": "右、1000メートル先",
+   "key": "右 1000メートル先"
+  },
+  {
+   "text": "後ろ、10メートル先",
+   "key": "後ろ 10メートル先"
+  },
+  {
+   "text": "後ろ、20メートル先",
+   "key": "後ろ 20メートル先"
+  },
+  {
+   "text": "後ろ、30メートル先",
+   "key": "後ろ 30メートル先"
+  },
+  {
+   "text": "後ろ、40メートル先",
+   "key": "後ろ 40メートル先"
+  },
+  {
+   "text": "後ろ、50メートル先",
+   "key": "後ろ 50メートル先"
+  },
+  {
+   "text": "後ろ、60メートル先",
+   "key": "後ろ 60メートル先"
+  },
+  {
+   "text": "後ろ、70メートル先",
+   "key": "後ろ 70メートル先"
+  },
+  {
+   "text": "後ろ、80メートル先",
+   "key": "後ろ 80メートル先"
+  },
+  {
+   "text": "後ろ、90メートル先",
+   "key": "後ろ 90メートル先"
+  },
+  {
+   "text": "後ろ、100メートル先",
+   "key": "後ろ 100メートル先"
+  },
+  {
+   "text": "後ろ、110メートル先",
+   "key": "後ろ 110メートル先"
+  },
+  {
+   "text": "後ろ、120メートル先",
+   "key": "後ろ 120メートル先"
+  },
+  {
+   "text": "後ろ、130メートル先",
+   "key": "後ろ 130メートル先"
+  },
+  {
+   "text": "後ろ、140メートル先",
+   "key": "後ろ 140メートル先"
+  },
+  {
+   "text": "後ろ、150メートル先",
+   "key": "後ろ 150メートル先"
+  },
+  {
+   "text": "後ろ、160メートル先",
+   "key": "後ろ 160メートル先"
+  },
+  {
+   "text": "後ろ、170メートル先",
+   "key": "後ろ 170メートル先"
+  },
+  {
+   "text": "後ろ、180メートル先",
+   "key": "後ろ 180メートル先"
+  },
+  {
+   "text": "後ろ、190メートル先",
+   "key": "後ろ 190メートル先"
+  },
+  {
+   "text": "後ろ、200メートル先",
+   "key": "後ろ 200メートル先"
+  },
+  {
+   "text": "後ろ、250メートル先",
+   "key": "後ろ 250メートル先"
+  },
+  {
+   "text": "後ろ、300メートル先",
+   "key": "後ろ 300メートル先"
+  },
+  {
+   "text": "後ろ、350メートル先",
+   "key": "後ろ 350メートル先"
+  },
+  {
+   "text": "後ろ、400メートル先",
+   "key": "後ろ 400メートル先"
+  },
+  {
+   "text": "後ろ、450メートル先",
+   "key": "後ろ 450メートル先"
+  },
+  {
+   "text": "後ろ、500メートル先",
+   "key": "後ろ 500メートル先"
+  },
+  {
+   "text": "後ろ、550メートル先",
+   "key": "後ろ 550メートル先"
+  },
+  {
+   "text": "後ろ、600メートル先",
+   "key": "後ろ 600メートル先"
+  },
+  {
+   "text": "後ろ、650メートル先",
+   "key": "後ろ 650メートル先"
+  },
+  {
+   "text": "後ろ、700メートル先",
+   "key": "後ろ 700メートル先"
+  },
+  {
+   "text": "後ろ、750メートル先",
+   "key": "後ろ 750メートル先"
+  },
+  {
+   "text": "後ろ、800メートル先",
+   "key": "後ろ 800メートル先"
+  },
+  {
+   "text": "後ろ、850メートル先",
+   "key": "後ろ 850メートル先"
+  },
+  {
+   "text": "後ろ、900メートル先",
+   "key": "後ろ 900メートル先"
+  },
+  {
+   "text": "後ろ、950メートル先",
+   "key": "後ろ 950メートル先"
+  },
+  {
+   "text": "後ろ、1000メートル先",
+   "key": "後ろ 1000メートル先"
+  },
+  {
+   "text": "左、10メートル先",
+   "key": "左 10メートル先"
+  },
+  {
+   "text": "左、20メートル先",
+   "key": "左 20メートル先"
+  },
+  {
+   "text": "左、30メートル先",
+   "key": "左 30メートル先"
+  },
+  {
+   "text": "左、40メートル先",
+   "key": "左 40メートル先"
+  },
+  {
+   "text": "左、50メートル先",
+   "key": "左 50メートル先"
+  },
+  {
+   "text": "左、60メートル先",
+   "key": "左 60メートル先"
+  },
+  {
+   "text": "左、70メートル先",
+   "key": "左 70メートル先"
+  },
+  {
+   "text": "左、80メートル先",
+   "key": "左 80メートル先"
+  },
+  {
+   "text": "左、90メートル先",
+   "key": "左 90メートル先"
+  },
+  {
+   "text": "左、100メートル先",
+   "key": "左 100メートル先"
+  },
+  {
+   "text": "左、110メートル先",
+   "key": "左 110メートル先"
+  },
+  {
+   "text": "左、120メートル先",
+   "key": "左 120メートル先"
+  },
+  {
+   "text": "左、130メートル先",
+   "key": "左 130メートル先"
+  },
+  {
+   "text": "左、140メートル先",
+   "key": "左 140メートル先"
+  },
+  {
+   "text": "左、150メートル先",
+   "key": "左 150メートル先"
+  },
+  {
+   "text": "左、160メートル先",
+   "key": "左 160メートル先"
+  },
+  {
+   "text": "左、170メートル先",
+   "key": "左 170メートル先"
+  },
+  {
+   "text": "左、180メートル先",
+   "key": "左 180メートル先"
+  },
+  {
+   "text": "左、190メートル先",
+   "key": "左 190メートル先"
+  },
+  {
+   "text": "左、200メートル先",
+   "key": "左 200メートル先"
+  },
+  {
+   "text": "左、250メートル先",
+   "key": "左 250メートル先"
+  },
+  {
+   "text": "左、300メートル先",
+   "key": "左 300メートル先"
+  },
+  {
+   "text": "左、350メートル先",
+   "key": "左 350メートル先"
+  },
+  {
+   "text": "左、400メートル先",
+   "key": "左 400メートル先"
+  },
+  {
+   "text": "左、450メートル先",
+   "key": "左 450メートル先"
+  },
+  {
+   "text": "左、500メートル先",
+   "key": "左 500メートル先"
+  },
+  {
+   "text": "左、550メートル先",
+   "key": "左 550メートル先"
+  },
+  {
+   "text": "左、600メートル先",
+   "key": "左 600メートル先"
+  },
+  {
+   "text": "左、650メートル先",
+   "key": "左 650メートル先"
+  },
+  {
+   "text": "左、700メートル先",
+   "key": "左 700メートル先"
+  },
+  {
+   "text": "左、750メートル先",
+   "key": "左 750メートル先"
+  },
+  {
+   "text": "左、800メートル先",
+   "key": "左 800メートル先"
+  },
+  {
+   "text": "左、850メートル先",
+   "key": "左 850メートル先"
+  },
+  {
+   "text": "左、900メートル先",
+   "key": "左 900メートル先"
+  },
+  {
+   "text": "左、950メートル先",
+   "key": "左 950メートル先"
+  },
+  {
+   "text": "左、1000メートル先",
+   "key": "左 1000メートル先"
+  },
+  {
+   "text": "1秒後に",
+   "key": "1秒後に"
+  },
+  {
+   "text": "2秒後に",
+   "key": "2秒後に"
+  },
+  {
+   "text": "3秒後に",
+   "key": "3秒後に"
+  },
+  {
+   "text": "4秒後に",
+   "key": "4秒後に"
+  },
+  {
+   "text": "5秒後に",
+   "key": "5秒後に"
+  },
+  {
+   "text": "6秒後に",
+   "key": "6秒後に"
+  },
+  {
+   "text": "7秒後に",
+   "key": "7秒後に"
+  },
+  {
+   "text": "8秒後に",
+   "key": "8秒後に"
+  },
+  {
+   "text": "9秒後に",
+   "key": "9秒後に"
+  },
+  {
+   "text": "10秒後に",
+   "key": "10秒後に"
+  },
+  {
+   "text": "11秒後に",
+   "key": "11秒後に"
+  },
+  {
+   "text": "12秒後に",
+   "key": "12秒後に"
+  },
+  {
+   "text": "13秒後に",
+   "key": "13秒後に"
+  },
+  {
+   "text": "14秒後に",
+   "key": "14秒後に"
+  },
+  {
+   "text": "15秒後に",
+   "key": "15秒後に"
+  },
+  {
+   "text": "16秒後に",
+   "key": "16秒後に"
+  },
+  {
+   "text": "17秒後に",
+   "key": "17秒後に"
+  },
+  {
+   "text": "18秒後に",
+   "key": "18秒後に"
+  },
+  {
+   "text": "19秒後に",
+   "key": "19秒後に"
+  },
+  {
+   "text": "20秒後に",
+   "key": "20秒後に"
+  },
+  {
+   "text": "21秒後に",
+   "key": "21秒後に"
+  },
+  {
+   "text": "22秒後に",
+   "key": "22秒後に"
+  },
+  {
+   "text": "23秒後に",
+   "key": "23秒後に"
+  },
+  {
+   "text": "24秒後に",
+   "key": "24秒後に"
+  },
+  {
+   "text": "25秒後に",
+   "key": "25秒後に"
+  },
+  {
+   "text": "26秒後に",
+   "key": "26秒後に"
+  },
+  {
+   "text": "27秒後に",
+   "key": "27秒後に"
+  },
+  {
+   "text": "28秒後に",
+   "key": "28秒後に"
+  },
+  {
+   "text": "29秒後に",
+   "key": "29秒後に"
+  },
+  {
+   "text": "30秒後に",
+   "key": "30秒後に"
+  },
+  {
+   "text": "残り1分",
+   "key": "残り1分"
+  },
+  {
+   "text": "残り2分",
+   "key": "残り2分"
+  },
+  {
+   "text": "残り3分",
+   "key": "残り3分"
+  },
+  {
+   "text": "残り4分",
+   "key": "残り4分"
+  },
+  {
+   "text": "残り5分",
+   "key": "残り5分"
+  },
+  {
+   "text": "残り6分",
+   "key": "残り6分"
+  },
+  {
+   "text": "残り7分",
+   "key": "残り7分"
+  },
+  {
+   "text": "残り8分",
+   "key": "残り8分"
+  },
+  {
+   "text": "残り9分",
+   "key": "残り9分"
+  },
+  {
+   "text": "残り10分",
+   "key": "残り10分"
+  },
+  {
+   "text": "残り11分",
+   "key": "残り11分"
+  },
+  {
+   "text": "残り12分",
+   "key": "残り12分"
+  },
+  {
+   "text": "残り13分",
+   "key": "残り13分"
+  },
+  {
+   "text": "残り14分",
+   "key": "残り14分"
+  },
+  {
+   "text": "残り15分",
+   "key": "残り15分"
+  },
+  {
+   "text": "残り16分",
+   "key": "残り16分"
+  },
+  {
+   "text": "残り17分",
+   "key": "残り17分"
+  },
+  {
+   "text": "残り18分",
+   "key": "残り18分"
+  },
+  {
+   "text": "残り19分",
+   "key": "残り19分"
+  },
+  {
+   "text": "残り20分",
+   "key": "残り20分"
+  },
+  {
+   "text": "残り21分",
+   "key": "残り21分"
+  },
+  {
+   "text": "残り22分",
+   "key": "残り22分"
+  },
+  {
+   "text": "残り23分",
+   "key": "残り23分"
+  },
+  {
+   "text": "残り24分",
+   "key": "残り24分"
+  },
+  {
+   "text": "残り25分",
+   "key": "残り25分"
+  },
+  {
+   "text": "残り26分",
+   "key": "残り26分"
+  },
+  {
+   "text": "残り27分",
+   "key": "残り27分"
+  },
+  {
+   "text": "残り28分",
+   "key": "残り28分"
+  },
+  {
+   "text": "残り29分",
+   "key": "残り29分"
+  },
+  {
+   "text": "残り30分",
+   "key": "残り30分"
+  },
+  {
+   "text": "残り31分",
+   "key": "残り31分"
+  },
+  {
+   "text": "残り32分",
+   "key": "残り32分"
+  },
+  {
+   "text": "残り33分",
+   "key": "残り33分"
+  },
+  {
+   "text": "残り34分",
+   "key": "残り34分"
+  },
+  {
+   "text": "残り35分",
+   "key": "残り35分"
+  },
+  {
+   "text": "残り36分",
+   "key": "残り36分"
+  },
+  {
+   "text": "残り37分",
+   "key": "残り37分"
+  },
+  {
+   "text": "残り38分",
+   "key": "残り38分"
+  },
+  {
+   "text": "残り39分",
+   "key": "残り39分"
+  },
+  {
+   "text": "残り40分",
+   "key": "残り40分"
+  },
+  {
+   "text": "残り41分",
+   "key": "残り41分"
+  },
+  {
+   "text": "残り42分",
+   "key": "残り42分"
+  },
+  {
+   "text": "残り43分",
+   "key": "残り43分"
+  },
+  {
+   "text": "残り44分",
+   "key": "残り44分"
+  },
+  {
+   "text": "残り45分",
+   "key": "残り45分"
+  },
+  {
+   "text": "残り46分",
+   "key": "残り46分"
+  },
+  {
+   "text": "残り47分",
+   "key": "残り47分"
+  },
+  {
+   "text": "残り48分",
+   "key": "残り48分"
+  },
+  {
+   "text": "残り49分",
+   "key": "残り49分"
+  },
+  {
+   "text": "残り50分",
+   "key": "残り50分"
+  },
+  {
+   "text": "残り51分",
+   "key": "残り51分"
+  },
+  {
+   "text": "残り52分",
+   "key": "残り52分"
+  },
+  {
+   "text": "残り53分",
+   "key": "残り53分"
+  },
+  {
+   "text": "残り54分",
+   "key": "残り54分"
+  },
+  {
+   "text": "残り55分",
+   "key": "残り55分"
+  },
+  {
+   "text": "残り56分",
+   "key": "残り56分"
+  },
+  {
+   "text": "残り57分",
+   "key": "残り57分"
+  },
+  {
+   "text": "残り58分",
+   "key": "残り58分"
+  },
+  {
+   "text": "残り59分",
+   "key": "残り59分"
+  },
+  {
+   "text": "残り60分",
+   "key": "残り60分"
+  }
+ ],
+ "en": [
+  {
+   "text": "Simulation started. Run!",
+   "key": "simulation started run"
+  },
+  {
+   "text": "Go! Keep your pace and listen for warnings.",
+   "key": "go keep your pace and listen for warnings"
+  },
+  {
+   "text": "Paused.",
+   "key": "paused"
+  },
+  {
+   "text": "Auto-paused because you stopped. Start moving to continue.",
+   "key": "auto paused because you stopped start moving to continue"
+  },
+  {
+   "text": "Resuming.",
+   "key": "resuming"
+  },
+  {
+   "text": "Warning! Intersection",
+   "key": "warning intersection"
+  },
+  {
+   "text": "Zombie appears",
+   "key": "zombie appears"
+  },
+  {
+   "text": "Warning! Zombie appearing",
+   "key": "warning zombie appearing"
+  },
+  {
+   "text": "Zombie spawned",
+   "key": "zombie spawned"
+  },
+  {
+   "text": "Zombie approaching,",
+   "key": "zombie approaching"
+  },
+  {
+   "text": "Danger! Zombie",
+   "key": "danger zombie"
+  },
+  {
+   "text": "Speed up now! A zombie is about to catch you.",
+   "key": "speed up now a zombie is about to catch you"
+  },
+  {
+   "text": "You were caught! Run over.",
+   "key": "you were caught run over"
+  },
+  {
+   "text": "Time! You survived!",
+   "key": "time you survived"
+  },
+  {
+   "text": "Run ended.",
+   "key": "run ended"
+  },
+  {
+   "text": "Halfway there.",
+   "key": "halfway there"
+  },
+  {
+   "text": "One minute left! Keep going!",
+   "key": "one minute left keep going"
+  },
+  {
+   "text": "Sound is on.",
+   "key": "sound is on"
+  },
+  {
+   "text": "Zombie behind you, fifty meters. Run faster!",
+   "key": "zombie behind you fifty meters run faster"
+  },
+  {
+   "text": "Zombies frozen!",
+   "key": "zombies frozen"
+  },
+  {
+   "text": "Decoy dropped, zombies are moving away!",
+   "key": "decoy dropped zombies are moving away"
+  },
+  {
+   "text": "One zombie destroyed!",
+   "key": "one zombie destroyed"
+  },
+  {
+   "text": "Boom! Zombies around you destroyed!",
+   "key": "boom zombies around you destroyed"
+  },
+  {
+   "text": "Freeze is over! Zombies are moving again!",
+   "key": "freeze is over zombies are moving again"
+  },
+  {
+   "text": "The decoy wore off. A zombie is chasing you again!",
+   "key": "the decoy wore off a zombie is chasing you again"
+  },
+  {
+   "text": "You have enough points to use an item!",
+   "key": "you have enough points to use an item"
+  },
+  {
+   "text": "ahead, 10 meters away",
+   "key": "ahead 10 meters away"
+  },
+  {
+   "text": "ahead, 20 meters away",
+   "key": "ahead 20 meters away"
+  },
+  {
+   "text": "ahead, 30 meters away",
+   "key": "ahead 30 meters away"
+  },
+  {
+   "text": "ahead, 40 meters away",
+   "key": "ahead 40 meters away"
+  },
+  {
+   "text": "ahead, 50 meters away",
+   "key": "ahead 50 meters away"
+  },
+  {
+   "text": "ahead, 60 meters away",
+   "key": "ahead 60 meters away"
+  },
+  {
+   "text": "ahead, 70 meters away",
+   "key": "ahead 70 meters away"
+  },
+  {
+   "text": "ahead, 80 meters away",
+   "key": "ahead 80 meters away"
+  },
+  {
+   "text": "ahead, 90 meters away",
+   "key": "ahead 90 meters away"
+  },
+  {
+   "text": "ahead, 100 meters away",
+   "key": "ahead 100 meters away"
+  },
+  {
+   "text": "ahead, 110 meters away",
+   "key": "ahead 110 meters away"
+  },
+  {
+   "text": "ahead, 120 meters away",
+   "key": "ahead 120 meters away"
+  },
+  {
+   "text": "ahead, 130 meters away",
+   "key": "ahead 130 meters away"
+  },
+  {
+   "text": "ahead, 140 meters away",
+   "key": "ahead 140 meters away"
+  },
+  {
+   "text": "ahead, 150 meters away",
+   "key": "ahead 150 meters away"
+  },
+  {
+   "text": "ahead, 160 meters away",
+   "key": "ahead 160 meters away"
+  },
+  {
+   "text": "ahead, 170 meters away",
+   "key": "ahead 170 meters away"
+  },
+  {
+   "text": "ahead, 180 meters away",
+   "key": "ahead 180 meters away"
+  },
+  {
+   "text": "ahead, 190 meters away",
+   "key": "ahead 190 meters away"
+  },
+  {
+   "text": "ahead, 200 meters away",
+   "key": "ahead 200 meters away"
+  },
+  {
+   "text": "ahead, 250 meters away",
+   "key": "ahead 250 meters away"
+  },
+  {
+   "text": "ahead, 300 meters away",
+   "key": "ahead 300 meters away"
+  },
+  {
+   "text": "ahead, 350 meters away",
+   "key": "ahead 350 meters away"
+  },
+  {
+   "text": "ahead, 400 meters away",
+   "key": "ahead 400 meters away"
+  },
+  {
+   "text": "ahead, 450 meters away",
+   "key": "ahead 450 meters away"
+  },
+  {
+   "text": "ahead, 500 meters away",
+   "key": "ahead 500 meters away"
+  },
+  {
+   "text": "ahead, 550 meters away",
+   "key": "ahead 550 meters away"
+  },
+  {
+   "text": "ahead, 600 meters away",
+   "key": "ahead 600 meters away"
+  },
+  {
+   "text": "ahead, 650 meters away",
+   "key": "ahead 650 meters away"
+  },
+  {
+   "text": "ahead, 700 meters away",
+   "key": "ahead 700 meters away"
+  },
+  {
+   "text": "ahead, 750 meters away",
+   "key": "ahead 750 meters away"
+  },
+  {
+   "text": "ahead, 800 meters away",
+   "key": "ahead 800 meters away"
+  },
+  {
+   "text": "ahead, 850 meters away",
+   "key": "ahead 850 meters away"
+  },
+  {
+   "text": "ahead, 900 meters away",
+   "key": "ahead 900 meters away"
+  },
+  {
+   "text": "ahead, 950 meters away",
+   "key": "ahead 950 meters away"
+  },
+  {
+   "text": "ahead, 1000 meters away",
+   "key": "ahead 1000 meters away"
+  },
+  {
+   "text": "on your right, 10 meters away",
+   "key": "on your right 10 meters away"
+  },
+  {
+   "text": "on your right, 20 meters away",
+   "key": "on your right 20 meters away"
+  },
+  {
+   "text": "on your right, 30 meters away",
+   "key": "on your right 30 meters away"
+  },
+  {
+   "text": "on your right, 40 meters away",
+   "key": "on your right 40 meters away"
+  },
+  {
+   "text": "on your right, 50 meters away",
+   "key": "on your right 50 meters away"
+  },
+  {
+   "text": "on your right, 60 meters away",
+   "key": "on your right 60 meters away"
+  },
+  {
+   "text": "on your right, 70 meters away",
+   "key": "on your right 70 meters away"
+  },
+  {
+   "text": "on your right, 80 meters away",
+   "key": "on your right 80 meters away"
+  },
+  {
+   "text": "on your right, 90 meters away",
+   "key": "on your right 90 meters away"
+  },
+  {
+   "text": "on your right, 100 meters away",
+   "key": "on your right 100 meters away"
+  },
+  {
+   "text": "on your right, 110 meters away",
+   "key": "on your right 110 meters away"
+  },
+  {
+   "text": "on your right, 120 meters away",
+   "key": "on your right 120 meters away"
+  },
+  {
+   "text": "on your right, 130 meters away",
+   "key": "on your right 130 meters away"
+  },
+  {
+   "text": "on your right, 140 meters away",
+   "key": "on your right 140 meters away"
+  },
+  {
+   "text": "on your right, 150 meters away",
+   "key": "on your right 150 meters away"
+  },
+  {
+   "text": "on your right, 160 meters away",
+   "key": "on your right 160 meters away"
+  },
+  {
+   "text": "on your right, 170 meters away",
+   "key": "on your right 170 meters away"
+  },
+  {
+   "text": "on your right, 180 meters away",
+   "key": "on your right 180 meters away"
+  },
+  {
+   "text": "on your right, 190 meters away",
+   "key": "on your right 190 meters away"
+  },
+  {
+   "text": "on your right, 200 meters away",
+   "key": "on your right 200 meters away"
+  },
+  {
+   "text": "on your right, 250 meters away",
+   "key": "on your right 250 meters away"
+  },
+  {
+   "text": "on your right, 300 meters away",
+   "key": "on your right 300 meters away"
+  },
+  {
+   "text": "on your right, 350 meters away",
+   "key": "on your right 350 meters away"
+  },
+  {
+   "text": "on your right, 400 meters away",
+   "key": "on your right 400 meters away"
+  },
+  {
+   "text": "on your right, 450 meters away",
+   "key": "on your right 450 meters away"
+  },
+  {
+   "text": "on your right, 500 meters away",
+   "key": "on your right 500 meters away"
+  },
+  {
+   "text": "on your right, 550 meters away",
+   "key": "on your right 550 meters away"
+  },
+  {
+   "text": "on your right, 600 meters away",
+   "key": "on your right 600 meters away"
+  },
+  {
+   "text": "on your right, 650 meters away",
+   "key": "on your right 650 meters away"
+  },
+  {
+   "text": "on your right, 700 meters away",
+   "key": "on your right 700 meters away"
+  },
+  {
+   "text": "on your right, 750 meters away",
+   "key": "on your right 750 meters away"
+  },
+  {
+   "text": "on your right, 800 meters away",
+   "key": "on your right 800 meters away"
+  },
+  {
+   "text": "on your right, 850 meters away",
+   "key": "on your right 850 meters away"
+  },
+  {
+   "text": "on your right, 900 meters away",
+   "key": "on your right 900 meters away"
+  },
+  {
+   "text": "on your right, 950 meters away",
+   "key": "on your right 950 meters away"
+  },
+  {
+   "text": "on your right, 1000 meters away",
+   "key": "on your right 1000 meters away"
+  },
+  {
+   "text": "behind you, 10 meters away",
+   "key": "behind you 10 meters away"
+  },
+  {
+   "text": "behind you, 20 meters away",
+   "key": "behind you 20 meters away"
+  },
+  {
+   "text": "behind you, 30 meters away",
+   "key": "behind you 30 meters away"
+  },
+  {
+   "text": "behind you, 40 meters away",
+   "key": "behind you 40 meters away"
+  },
+  {
+   "text": "behind you, 50 meters away",
+   "key": "behind you 50 meters away"
+  },
+  {
+   "text": "behind you, 60 meters away",
+   "key": "behind you 60 meters away"
+  },
+  {
+   "text": "behind you, 70 meters away",
+   "key": "behind you 70 meters away"
+  },
+  {
+   "text": "behind you, 80 meters away",
+   "key": "behind you 80 meters away"
+  },
+  {
+   "text": "behind you, 90 meters away",
+   "key": "behind you 90 meters away"
+  },
+  {
+   "text": "behind you, 100 meters away",
+   "key": "behind you 100 meters away"
+  },
+  {
+   "text": "behind you, 110 meters away",
+   "key": "behind you 110 meters away"
+  },
+  {
+   "text": "behind you, 120 meters away",
+   "key": "behind you 120 meters away"
+  },
+  {
+   "text": "behind you, 130 meters away",
+   "key": "behind you 130 meters away"
+  },
+  {
+   "text": "behind you, 140 meters away",
+   "key": "behind you 140 meters away"
+  },
+  {
+   "text": "behind you, 150 meters away",
+   "key": "behind you 150 meters away"
+  },
+  {
+   "text": "behind you, 160 meters away",
+   "key": "behind you 160 meters away"
+  },
+  {
+   "text": "behind you, 170 meters away",
+   "key": "behind you 170 meters away"
+  },
+  {
+   "text": "behind you, 180 meters away",
+   "key": "behind you 180 meters away"
+  },
+  {
+   "text": "behind you, 190 meters away",
+   "key": "behind you 190 meters away"
+  },
+  {
+   "text": "behind you, 200 meters away",
+   "key": "behind you 200 meters away"
+  },
+  {
+   "text": "behind you, 250 meters away",
+   "key": "behind you 250 meters away"
+  },
+  {
+   "text": "behind you, 300 meters away",
+   "key": "behind you 300 meters away"
+  },
+  {
+   "text": "behind you, 350 meters away",
+   "key": "behind you 350 meters away"
+  },
+  {
+   "text": "behind you, 400 meters away",
+   "key": "behind you 400 meters away"
+  },
+  {
+   "text": "behind you, 450 meters away",
+   "key": "behind you 450 meters away"
+  },
+  {
+   "text": "behind you, 500 meters away",
+   "key": "behind you 500 meters away"
+  },
+  {
+   "text": "behind you, 550 meters away",
+   "key": "behind you 550 meters away"
+  },
+  {
+   "text": "behind you, 600 meters away",
+   "key": "behind you 600 meters away"
+  },
+  {
+   "text": "behind you, 650 meters away",
+   "key": "behind you 650 meters away"
+  },
+  {
+   "text": "behind you, 700 meters away",
+   "key": "behind you 700 meters away"
+  },
+  {
+   "text": "behind you, 750 meters away",
+   "key": "behind you 750 meters away"
+  },
+  {
+   "text": "behind you, 800 meters away",
+   "key": "behind you 800 meters away"
+  },
+  {
+   "text": "behind you, 850 meters away",
+   "key": "behind you 850 meters away"
+  },
+  {
+   "text": "behind you, 900 meters away",
+   "key": "behind you 900 meters away"
+  },
+  {
+   "text": "behind you, 950 meters away",
+   "key": "behind you 950 meters away"
+  },
+  {
+   "text": "behind you, 1000 meters away",
+   "key": "behind you 1000 meters away"
+  },
+  {
+   "text": "on your left, 10 meters away",
+   "key": "on your left 10 meters away"
+  },
+  {
+   "text": "on your left, 20 meters away",
+   "key": "on your left 20 meters away"
+  },
+  {
+   "text": "on your left, 30 meters away",
+   "key": "on your left 30 meters away"
+  },
+  {
+   "text": "on your left, 40 meters away",
+   "key": "on your left 40 meters away"
+  },
+  {
+   "text": "on your left, 50 meters away",
+   "key": "on your left 50 meters away"
+  },
+  {
+   "text": "on your left, 60 meters away",
+   "key": "on your left 60 meters away"
+  },
+  {
+   "text": "on your left, 70 meters away",
+   "key": "on your left 70 meters away"
+  },
+  {
+   "text": "on your left, 80 meters away",
+   "key": "on your left 80 meters away"
+  },
+  {
+   "text": "on your left, 90 meters away",
+   "key": "on your left 90 meters away"
+  },
+  {
+   "text": "on your left, 100 meters away",
+   "key": "on your left 100 meters away"
+  },
+  {
+   "text": "on your left, 110 meters away",
+   "key": "on your left 110 meters away"
+  },
+  {
+   "text": "on your left, 120 meters away",
+   "key": "on your left 120 meters away"
+  },
+  {
+   "text": "on your left, 130 meters away",
+   "key": "on your left 130 meters away"
+  },
+  {
+   "text": "on your left, 140 meters away",
+   "key": "on your left 140 meters away"
+  },
+  {
+   "text": "on your left, 150 meters away",
+   "key": "on your left 150 meters away"
+  },
+  {
+   "text": "on your left, 160 meters away",
+   "key": "on your left 160 meters away"
+  },
+  {
+   "text": "on your left, 170 meters away",
+   "key": "on your left 170 meters away"
+  },
+  {
+   "text": "on your left, 180 meters away",
+   "key": "on your left 180 meters away"
+  },
+  {
+   "text": "on your left, 190 meters away",
+   "key": "on your left 190 meters away"
+  },
+  {
+   "text": "on your left, 200 meters away",
+   "key": "on your left 200 meters away"
+  },
+  {
+   "text": "on your left, 250 meters away",
+   "key": "on your left 250 meters away"
+  },
+  {
+   "text": "on your left, 300 meters away",
+   "key": "on your left 300 meters away"
+  },
+  {
+   "text": "on your left, 350 meters away",
+   "key": "on your left 350 meters away"
+  },
+  {
+   "text": "on your left, 400 meters away",
+   "key": "on your left 400 meters away"
+  },
+  {
+   "text": "on your left, 450 meters away",
+   "key": "on your left 450 meters away"
+  },
+  {
+   "text": "on your left, 500 meters away",
+   "key": "on your left 500 meters away"
+  },
+  {
+   "text": "on your left, 550 meters away",
+   "key": "on your left 550 meters away"
+  },
+  {
+   "text": "on your left, 600 meters away",
+   "key": "on your left 600 meters away"
+  },
+  {
+   "text": "on your left, 650 meters away",
+   "key": "on your left 650 meters away"
+  },
+  {
+   "text": "on your left, 700 meters away",
+   "key": "on your left 700 meters away"
+  },
+  {
+   "text": "on your left, 750 meters away",
+   "key": "on your left 750 meters away"
+  },
+  {
+   "text": "on your left, 800 meters away",
+   "key": "on your left 800 meters away"
+  },
+  {
+   "text": "on your left, 850 meters away",
+   "key": "on your left 850 meters away"
+  },
+  {
+   "text": "on your left, 900 meters away",
+   "key": "on your left 900 meters away"
+  },
+  {
+   "text": "on your left, 950 meters away",
+   "key": "on your left 950 meters away"
+  },
+  {
+   "text": "on your left, 1000 meters away",
+   "key": "on your left 1000 meters away"
+  },
+  {
+   "text": "in 1 second",
+   "key": "in 1 second"
+  },
+  {
+   "text": "in 2 seconds",
+   "key": "in 2 seconds"
+  },
+  {
+   "text": "in 3 seconds",
+   "key": "in 3 seconds"
+  },
+  {
+   "text": "in 4 seconds",
+   "key": "in 4 seconds"
+  },
+  {
+   "text": "in 5 seconds",
+   "key": "in 5 seconds"
+  },
+  {
+   "text": "in 6 seconds",
+   "key": "in 6 seconds"
+  },
+  {
+   "text": "in 7 seconds",
+   "key": "in 7 seconds"
+  },
+  {
+   "text": "in 8 seconds",
+   "key": "in 8 seconds"
+  },
+  {
+   "text": "in 9 seconds",
+   "key": "in 9 seconds"
+  },
+  {
+   "text": "in 10 seconds",
+   "key": "in 10 seconds"
+  },
+  {
+   "text": "in 11 seconds",
+   "key": "in 11 seconds"
+  },
+  {
+   "text": "in 12 seconds",
+   "key": "in 12 seconds"
+  },
+  {
+   "text": "in 13 seconds",
+   "key": "in 13 seconds"
+  },
+  {
+   "text": "in 14 seconds",
+   "key": "in 14 seconds"
+  },
+  {
+   "text": "in 15 seconds",
+   "key": "in 15 seconds"
+  },
+  {
+   "text": "in 16 seconds",
+   "key": "in 16 seconds"
+  },
+  {
+   "text": "in 17 seconds",
+   "key": "in 17 seconds"
+  },
+  {
+   "text": "in 18 seconds",
+   "key": "in 18 seconds"
+  },
+  {
+   "text": "in 19 seconds",
+   "key": "in 19 seconds"
+  },
+  {
+   "text": "in 20 seconds",
+   "key": "in 20 seconds"
+  },
+  {
+   "text": "in 21 seconds",
+   "key": "in 21 seconds"
+  },
+  {
+   "text": "in 22 seconds",
+   "key": "in 22 seconds"
+  },
+  {
+   "text": "in 23 seconds",
+   "key": "in 23 seconds"
+  },
+  {
+   "text": "in 24 seconds",
+   "key": "in 24 seconds"
+  },
+  {
+   "text": "in 25 seconds",
+   "key": "in 25 seconds"
+  },
+  {
+   "text": "in 26 seconds",
+   "key": "in 26 seconds"
+  },
+  {
+   "text": "in 27 seconds",
+   "key": "in 27 seconds"
+  },
+  {
+   "text": "in 28 seconds",
+   "key": "in 28 seconds"
+  },
+  {
+   "text": "in 29 seconds",
+   "key": "in 29 seconds"
+  },
+  {
+   "text": "in 30 seconds",
+   "key": "in 30 seconds"
+  },
+  {
+   "text": "1 minute left",
+   "key": "1 minute left"
+  },
+  {
+   "text": "2 minutes left",
+   "key": "2 minutes left"
+  },
+  {
+   "text": "3 minutes left",
+   "key": "3 minutes left"
+  },
+  {
+   "text": "4 minutes left",
+   "key": "4 minutes left"
+  },
+  {
+   "text": "5 minutes left",
+   "key": "5 minutes left"
+  },
+  {
+   "text": "6 minutes left",
+   "key": "6 minutes left"
+  },
+  {
+   "text": "7 minutes left",
+   "key": "7 minutes left"
+  },
+  {
+   "text": "8 minutes left",
+   "key": "8 minutes left"
+  },
+  {
+   "text": "9 minutes left",
+   "key": "9 minutes left"
+  },
+  {
+   "text": "10 minutes left",
+   "key": "10 minutes left"
+  },
+  {
+   "text": "11 minutes left",
+   "key": "11 minutes left"
+  },
+  {
+   "text": "12 minutes left",
+   "key": "12 minutes left"
+  },
+  {
+   "text": "13 minutes left",
+   "key": "13 minutes left"
+  },
+  {
+   "text": "14 minutes left",
+   "key": "14 minutes left"
+  },
+  {
+   "text": "15 minutes left",
+   "key": "15 minutes left"
+  },
+  {
+   "text": "16 minutes left",
+   "key": "16 minutes left"
+  },
+  {
+   "text": "17 minutes left",
+   "key": "17 minutes left"
+  },
+  {
+   "text": "18 minutes left",
+   "key": "18 minutes left"
+  },
+  {
+   "text": "19 minutes left",
+   "key": "19 minutes left"
+  },
+  {
+   "text": "20 minutes left",
+   "key": "20 minutes left"
+  },
+  {
+   "text": "21 minutes left",
+   "key": "21 minutes left"
+  },
+  {
+   "text": "22 minutes left",
+   "key": "22 minutes left"
+  },
+  {
+   "text": "23 minutes left",
+   "key": "23 minutes left"
+  },
+  {
+   "text": "24 minutes left",
+   "key": "24 minutes left"
+  },
+  {
+   "text": "25 minutes left",
+   "key": "25 minutes left"
+  },
+  {
+   "text": "26 minutes left",
+   "key": "26 minutes left"
+  },
+  {
+   "text": "27 minutes left",
+   "key": "27 minutes left"
+  },
+  {
+   "text": "28 minutes left",
+   "key": "28 minutes left"
+  },
+  {
+   "text": "29 minutes left",
+   "key": "29 minutes left"
+  },
+  {
+   "text": "30 minutes left",
+   "key": "30 minutes left"
+  },
+  {
+   "text": "31 minutes left",
+   "key": "31 minutes left"
+  },
+  {
+   "text": "32 minutes left",
+   "key": "32 minutes left"
+  },
+  {
+   "text": "33 minutes left",
+   "key": "33 minutes left"
+  },
+  {
+   "text": "34 minutes left",
+   "key": "34 minutes left"
+  },
+  {
+   "text": "35 minutes left",
+   "key": "35 minutes left"
+  },
+  {
+   "text": "36 minutes left",
+   "key": "36 minutes left"
+  },
+  {
+   "text": "37 minutes left",
+   "key": "37 minutes left"
+  },
+  {
+   "text": "38 minutes left",
+   "key": "38 minutes left"
+  },
+  {
+   "text": "39 minutes left",
+   "key": "39 minutes left"
+  },
+  {
+   "text": "40 minutes left",
+   "key": "40 minutes left"
+  },
+  {
+   "text": "41 minutes left",
+   "key": "41 minutes left"
+  },
+  {
+   "text": "42 minutes left",
+   "key": "42 minutes left"
+  },
+  {
+   "text": "43 minutes left",
+   "key": "43 minutes left"
+  },
+  {
+   "text": "44 minutes left",
+   "key": "44 minutes left"
+  },
+  {
+   "text": "45 minutes left",
+   "key": "45 minutes left"
+  },
+  {
+   "text": "46 minutes left",
+   "key": "46 minutes left"
+  },
+  {
+   "text": "47 minutes left",
+   "key": "47 minutes left"
+  },
+  {
+   "text": "48 minutes left",
+   "key": "48 minutes left"
+  },
+  {
+   "text": "49 minutes left",
+   "key": "49 minutes left"
+  },
+  {
+   "text": "50 minutes left",
+   "key": "50 minutes left"
+  },
+  {
+   "text": "51 minutes left",
+   "key": "51 minutes left"
+  },
+  {
+   "text": "52 minutes left",
+   "key": "52 minutes left"
+  },
+  {
+   "text": "53 minutes left",
+   "key": "53 minutes left"
+  },
+  {
+   "text": "54 minutes left",
+   "key": "54 minutes left"
+  },
+  {
+   "text": "55 minutes left",
+   "key": "55 minutes left"
+  },
+  {
+   "text": "56 minutes left",
+   "key": "56 minutes left"
+  },
+  {
+   "text": "57 minutes left",
+   "key": "57 minutes left"
+  },
+  {
+   "text": "58 minutes left",
+   "key": "58 minutes left"
+  },
+  {
+   "text": "59 minutes left",
+   "key": "59 minutes left"
+  },
+  {
+   "text": "60 minutes left",
+   "key": "60 minutes left"
+  }
+ ]
+}

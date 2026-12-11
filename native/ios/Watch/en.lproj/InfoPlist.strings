@@ -1,0 +1,6 @@
+/* Chuỗi quyền + tên hiển thị (tiếng Anh). */
+"CFBundleDisplayName" = "Run or Rot";
+"NSLocationWhenInUseUsageDescription" = "Run or Rot uses your location so zombies can chase you along real roads during a solo run on your watch.";
+"NSHealthShareUsageDescription" = "Run or Rot reads your heart rate during a run to show it on the radar.";
+"NSHealthUpdateUsageDescription" = "Run or Rot saves your runs as workouts in Apple Health (you can turn this off in Settings).";
+"NSMotionUsageDescription" = "Run or Rot detects when you stand still to save battery during a run.";

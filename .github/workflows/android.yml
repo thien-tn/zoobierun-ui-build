@@ -1,0 +1,80 @@
+name: Android (native)
+
+on:
+  push:
+    paths:
+      - 'native/**'
+      - 'src/voice_packs.json'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths:
+      - 'native/**'
+      - 'src/voice_packs.json'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+# Mỗi job bên dưới bỏ qua sự kiện pull_request từ nhánh của chính repo này: push lên nhánh đó đã build cùng commit
+# (kết quả push vẫn hiện trong PR). PR từ fork (không có push trong repo này) vẫn chạy.
+
+jobs:
+  build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      # Cache Gradle (dependency + build cache + wrapper); chỉ nhánh mặc định ghi cache, nhánh khác đọc.
+      - uses: gradle/actions/setup-gradle@v4
+      # Unit test mọi module trước khi build: core (JVM) + runtime / phone / Wear OS (Robolectric, MockWebServer).
+      # Test đỏ → CI đỏ, các bước build sau không chạy.
+      - name: Unit tests (core + runtime + phone + Wear OS)
+        run: ./gradlew :core:jvmTest :runtime:testDebugUnitTest :androidApp:testDebugUnitTest :wearApp:testDebugUnitTest --continue --console=plain
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: unit-test-reports
+          path: |
+            native/core/build/reports/tests/
+            native/core/build/test-results/
+            native/runtime/build/reports/tests/
+            native/runtime/build/test-results/
+            native/androidApp/build/reports/tests/
+            native/androidApp/build/test-results/
+            native/wearApp/build/reports/tests/
+            native/wearApp/build/test-results/
+          if-no-files-found: ignore
+      # Repo tạm chỉ để dựng giao diện: chỉ build bản debug (không ký phát hành, không AAB).
+      - name: Build debug APK (phone + Wear OS)
+        run: ./gradlew :androidApp:assembleDebug :wearApp:assembleDebug --console=plain
+      # Lint đầy đủ (androidApp + :runtime): chỉ báo cáo (-PzrLintReportOnly=true), không làm đỏ CI. Lỗi "fatal" vẫn
+      # chặn bản release ở bước trên (lintVitalRelease). Wear OS cũng chạy lint báo cáo.
+      - name: Lint (report only)
+        if: ${{ !cancelled() }}
+        continue-on-error: true # lỗi hạ tầng lint (không phải phát hiện) cũng không làm đỏ CI
+        run: ./gradlew :androidApp:lintDebug :wearApp:lintDebug -PzrLintReportOnly=true --console=plain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-report
+          path: |
+            native/androidApp/build/reports/lint-results-*.html
+            native/androidApp/build/reports/lint-results-*.sarif
+            native/wearApp/build/reports/lint-results-*.html
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: |
+            native/androidApp/build/outputs/apk/debug/*.apk
+            native/wearApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

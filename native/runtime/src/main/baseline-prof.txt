@@ -1,0 +1,11 @@
+# Baseline Profile của :runtime + :core (dùng chung cho điện thoại và đồng hồ; AGP gộp vào app khi build).
+# Vòng chạy game: RunRepository/SessionManager, GPS, Overpass, giọng đọc, lõi mô phỏng. Xem androidApp/src/main/baseline-prof.txt.
+HSPLcom/thientn/zombierun/core/**->**(**)**
+HSPLcom/thientn/zombierun/run/**->**(**)**
+HSPLcom/thientn/zombierun/voice/**->**(**)**
+HSPLcom/thientn/zombierun/net/**->**(**)**
+HSPLcom/thientn/zombierun/platform/**->**(**)**
+HSPLcom/thientn/zombierun/i18n/**->**(**)**
+Lcom/thientn/zombierun/core/**;
+Lcom/thientn/zombierun/run/**;
+Lcom/thientn/zombierun/voice/**;
