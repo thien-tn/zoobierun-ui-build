@@ -384,7 +384,8 @@ fun RunScreen(v: SessionView, mapFailedInitially: Boolean = false) {
                     }
                 }
                 // Radar ẩn với TalkBack: thông tin đã có ở mức đe doạ + zombie gần nhất. Thu gọn: radar nhỏ ở góc.
-                RadarView(
+                // Tạm dừng + khung vật phẩm mở: vùng bản đồ thấp, radar sẽ đè lên thẻ tạm dừng nên ẩn đi.
+                if (!(paused && expanded)) RadarView(
                     v,
                     Modifier.align(Alignment.BottomStart).clearAndSetSemantics { },
                     size = if (expanded) 156.dp else 92.dp,
