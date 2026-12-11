@@ -39,6 +39,11 @@ def demo(which, lang="vi", wait=3, theme=None):
     time.sleep(wait)
 
 
+def tap(x, y):
+    adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(2)
+
+
 def swipe_up():
     """Trang kế tiếp của VerticalPager (màn hình 454x454 của wearos_large_round)."""
     adb("shell", "input", "swipe", "227", "380", "227", "80", "300")
@@ -58,6 +63,9 @@ adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
 # Lần mở đầu tiên còn màn hình splash: chờ đủ lâu rồi mới chụp.
 demo("idle", wait=10)
 shot("w01_idle")
+# Màn hình chờ: trang 2 = tuỳ chọn (chế độ, ngôn ngữ, màu, giọng đọc), trang 3 = lịch sử.
+swipe_up()
+shot("w01b_options")
 demo("running")
 shot("w02_radar_running")
 demo("danger")
@@ -67,6 +75,10 @@ swipe_up()
 shot("w04a_items_danger")
 swipe_up()
 shot("w04_controls")
+# Nút Kết thúc (tròn đỏ bên phải) → hỏi lại; rồi nút Huỷ (bên trái) để về trang điều khiển.
+tap(305, 210)
+shot("w04b_confirm_end")
+tap(157, 276)
 demo("paused")
 shot("w05_paused")
 demo("ended")
@@ -110,6 +122,7 @@ shot("w15_solo_result")
 # OK trên màn hình kết quả → màn hình chờ; vuốt lên → lịch sử.
 demo("idle", wait=4)
 swipe_up()
+swipe_up()
 shot("w16_history")
 
 # --- Cài đặt "Chế độ" (Tự động / Độc lập / Ghép điện thoại) với điện thoại giả ở gần (PhoneProximity override) ---
@@ -119,11 +132,15 @@ adb("shell", "am", "force-stop", PKG)
 time.sleep(1)
 demo("phone_near", wait=6)
 demo("mode_auto", wait=3)
-shot("w20_mode_auto_phone_near")      # chip "Tự động" + dòng "Ghép điện thoại · tiết kiệm pin"
+shot("w20_mode_auto_phone_near")      # dòng "Ghép điện thoại · tiết kiệm pin" dưới nút Bắt đầu
+swipe_up()
+shot("w20b_options_auto")             # ô "Tự động" trên trang tuỳ chọn
 demo("mode_solo", wait=3)
 shot("w21_suggest_paired")            # Độc lập + điện thoại ở gần → thẻ khuyên dùng Ghép
 demo("mode_paired", wait=3)
-shot("w22_mode_paired")               # chip "Ghép ĐT"
+shot("w22_mode_paired")
+swipe_up()
+shot("w22b_options_paired")           # ô "Ghép ĐT" trên trang tuỳ chọn
 demo("press_start", wait=5)
 shot("w23_paired_wait_phone")         # "Bấm Bắt đầu trên điện thoại" (máy ảo không có điện thoại: hướng dẫn tự mở)
 demo("phone_none", wait=2)
