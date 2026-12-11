@@ -1,5 +1,7 @@
 package com.thientn.zombierun.ui
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.text
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -267,6 +269,7 @@ internal fun HomeScreen(prefs: Prefs, onHistory: () -> Unit, onSettings: () -> U
                                 onSelect = { d -> RunRepository.updatePrefs { it.copy(difficulty = d) } },
                                 modifier = Modifier.padding(horizontal = SidePad),
                                 prefix = ::skulls,
+                                iconOnly = true,
                             )
                             Text(
                                 i18n.t(diffDesc(prefs.difficulty)),
@@ -394,12 +397,16 @@ private fun MockToggle(on: Boolean, label: String, onChange: (Boolean) -> Unit) 
             .background(if (on) Warning else SurfaceBg, shape)
             .border(2.dp, Warning, shape)
             .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = 14.dp),
+            // Chỉ còn biểu tượng (nút hẹp, nhường chỗ cho BẮT ĐẦU); nhãn "Giả lập" giữ cho TalkBack và kiểm thử.
+            .semantics {
+                contentDescription = label
+                text = AnnotatedString(label)
+            }
+            .width(64.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.Center,
     ) {
-        Text("🎮", fontSize = 18.sp, modifier = Modifier.clearAndSetSemantics { })
-        Text(label, color = if (on) OnSignal else Warning, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+        Text("🎮", fontSize = 26.sp, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 

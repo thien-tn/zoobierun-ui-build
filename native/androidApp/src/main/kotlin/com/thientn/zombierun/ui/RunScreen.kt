@@ -252,7 +252,11 @@ fun RunScreen(v: SessionView, mapFailedInitially: Boolean = false) {
         }
     }
     val autoExpanded = autoNeed || autoHold
-    val expanded = autoExpanded || userExpanded
+    // Người chạy tự thu gọn trong lúc HUD đang mở tự động: giữ thu gọn cho tới khi hết lý do mở tự động (lần nguy hiểm
+    // sau lại tự mở). Chip mức đe doạ nhỏ trên thanh trên vẫn báo nguy hiểm khi thu gọn.
+    var userCollapsed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(autoExpanded) { if (!autoExpanded) userCollapsed = false }
+    val expanded = (autoExpanded && !userCollapsed) || userExpanded
     val enter = if (anim) expandVertically() + fadeIn() else EnterTransition.None
     val exit = if (anim) shrinkVertically() + fadeOut() else ExitTransition.None
 
@@ -389,8 +393,14 @@ fun RunScreen(v: SessionView, mapFailedInitially: Boolean = false) {
             }
 
             AnimatedVisibility(visible = expanded, enter = enter, exit = exit) {
-                // Nút thu gọn chỉ khi người chạy tự mở (mở tự động thì tự thu gọn khi hết nguy hiểm).
-                ItemBar(r, onCollapse = if (userExpanded && !autoExpanded) ({ userExpanded = false }) else null)
+                // Nút thu gọn luôn có: người chạy thu bảng vật phẩm xuống bất cứ lúc nào (kể cả khi mở tự động).
+                ItemBar(
+                    r,
+                    onCollapse = {
+                        userExpanded = false
+                        userCollapsed = true
+                    },
+                )
             }
 
             Row(
@@ -399,7 +409,12 @@ fun RunScreen(v: SessionView, mapFailedInitially: Boolean = false) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val btnH = if (expanded) 60.dp else 56.dp
-                if (!expanded) ExpPill(r, onOpenItems = { userExpanded = true }, modifier = Modifier.weight(1.15f).height(btnH))
+                if (!expanded) ExpPill(
+                    r,
+                    onOpenItems = {
+                        userExpanded = true
+                        userCollapsed = false
+                    }, modifier = Modifier.weight(1.15f).height(btnH))
                 if (paused) {
                     Button(onClick = { RunRepository.resume() }, modifier = Modifier.weight(1f).height(btnH)) {
                         if (expanded) GlyphIcon(Glyph.PLAY, OnSignal, 18.dp, Modifier.padding(end = 6.dp))

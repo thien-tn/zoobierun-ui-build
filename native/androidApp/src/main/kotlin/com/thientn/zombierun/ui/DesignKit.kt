@@ -1,5 +1,7 @@
 package com.thientn.zombierun.ui
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.text
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -340,6 +342,8 @@ internal fun <T> Segmented(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     prefix: ((T) -> String)? = null,
+    /** true (cần [prefix]): ô chỉ hiện ký hiệu, nhãn chữ chỉ còn cho TalkBack / kiểm thử. */
+    iconOnly: Boolean = false,
 ) {
     val shape = RoundedCornerShape(16.dp)
     Row(
@@ -356,10 +360,24 @@ internal fun <T> Segmented(
                     .clip(inner)
                     .background(if (on) Accent else Color.Transparent, inner)
                     .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(value) })
+                    .then(
+                        if (iconOnly && prefix != null) {
+                            Modifier.semantics {
+                                contentDescription = label
+                                text = AnnotatedString(label)
+                            }
+                        } else {
+                            Modifier
+                        },
+                    )
                     .padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
+                if (iconOnly && prefix != null) {
+                    Text(prefix(value), fontSize = 18.sp, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
+                    return@Row
+                }
                 if (prefix != null) {
                     Text(prefix(value), fontSize = 13.sp, maxLines = 1, modifier = Modifier.padding(end = 4.dp).clearAndSetSemantics { })
                 }
