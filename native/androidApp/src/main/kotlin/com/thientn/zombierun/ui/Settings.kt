@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -58,12 +57,12 @@ import com.thientn.zombierun.voice.VoicePack
 // đoạn giới thiệu. Danh sách giọng chuyển sang màn riêng (VoicesScreen), mở từ hàng "Chọn giọng".
 
 @Composable
-internal fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onVoices: () -> Unit) {
+internal fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onVoices: () -> Unit, onAccount: () -> Unit = {}) {
     BackHandler(onBack = onBack)
     val i18n = LocalI18n.current
     val context = LocalContext.current
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().screenSafeArea().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ScreenHeader(i18n.t(StrKey.settingsTitle), i18n.t(StrKey.back), onBack)
@@ -102,7 +101,9 @@ internal fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onVoices: () -> Un
         BatteryGuide(prefs.lang)
 
         GroupLabel(i18n.t(StrKey.secOther))
-        PanelCard {
+        PanelCard(spacing = 4.dp) {
+            NavRow(Glyph.USER, SyncStr.TITLE.text(prefs.lang), null, onAccount)
+            RowDivider()
             NavRow(Glyph.BOOK, i18n.t(StrKey.replayOnboarding), null) {
                 RunRepository.updatePrefs { it.copy(onboarded = false) }
                 onBack()
@@ -141,7 +142,7 @@ internal fun VoicesScreen(prefs: Prefs, onBack: () -> Unit) {
     val selected = remember(lang, prefs.voicePacks) { selectedVoiceId(context, prefs) }
     val test = rememberVoiceTester()
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().screenSafeArea().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ScreenHeader(i18n.t(StrKey.voicePick), i18n.t(StrKey.back), onBack)
@@ -201,8 +202,12 @@ internal fun VoicesScreen(prefs: Prefs, onBack: () -> Unit) {
                     )
                 }
                 if (available) {
-                    OutlinedButton(onClick = { test(lang, pk.id) }) {
-                        Text("▶ " + i18n.t(StrKey.ob5Test), color = TextMain, maxLines = 1)
+                    // Nút gọn (lề ngang nhỏ, chữ 13 sp) để tên giọng dài ("Ngọc Huyền") không bị cắt trên máy hẹp.
+                    OutlinedButton(
+                        onClick = { test(lang, pk.id) },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text("▶ " + i18n.t(StrKey.ob5Test), color = TextMain, fontSize = 13.sp, maxLines = 1)
                     }
                 }
                 if (on) GlyphIcon(Glyph.CHECK, Accent, 24.dp)

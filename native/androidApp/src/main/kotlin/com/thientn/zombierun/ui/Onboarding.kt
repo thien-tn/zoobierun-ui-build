@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -103,7 +102,7 @@ fun OnboardingScreen(prefs: Prefs) {
     val nextPrimary = s.title != StrKey.ob4Title || locationGranted
 
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().screenSafeArea().padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // Bỏ qua ở góc phải; bước đầu thêm hàng chọn ngôn ngữ chia đều chiều ngang (để chung một hàng với "Bỏ qua" thì
@@ -128,7 +127,8 @@ fun OnboardingScreen(prefs: Prefs) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Hai bước đầu chỉ có tranh + chữ nên tranh cao hơn; các bước sau còn thẻ / nút bên dưới nên tranh thấp lại.
-            HeroCard(s.art, s.icon, if (i < 2) 4f / 3f else 16f / 9f)
+            // Bước xin quyền dài nhất (giải thích + cảnh báo từ chối + nút): tranh thấp hơn nữa để nút không bị khuất.
+            HeroCard(s.art, s.icon, if (i < 2) 4f / 3f else if (s.title == StrKey.ob4Title) 2.3f else 16f / 9f)
             Text(
                 i18n.t(s.title),
                 color = Accent,
