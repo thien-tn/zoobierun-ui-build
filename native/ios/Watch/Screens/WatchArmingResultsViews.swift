@@ -1,5 +1,6 @@
 // Chờ GPS (phiên solo ARMING: độ chính xác / lỗi GPS, nút Huỷ; có mẫu hợp lệ thì WatchSession tự đếm ngược) và màn hình
-// kết quả (Sống sót / Bị bắt / Đã kết thúc, quãng đường, thời gian, pace, OK).
+// kết quả (Sống sót / Bị bắt / Đã kết thúc, quãng đường, thời gian, pace, EXP, OK). Kiểu mới 12/2026: huy hiệu tròn +
+// tiêu đề in hoa theo màu kết quả + ô số liệu 2 cột + nút chính màu nhấn.
 import SwiftUI
 import ZombieCore
 
@@ -15,31 +16,36 @@ struct WatchArmingView: View {
         ZStack {
             WatchRadarView(threat: "none", blips: [], headingUp: false, frozen: false, palette: palette)
                 .ignoresSafeArea()
-                .opacity(0.5)
+                .opacity(0.35)
             VStack(spacing: 4) {
                 if v?.mock == true {
-                    Text(text.mock).font(.system(size: 12)).foregroundColor(palette.warning)
+                    WatchTag(text: text.mock, color: palette.warning)
                 }
+                WatchBadgeIcon(systemName: "location.fill", color: palette.accent, diameter: 36)
                 Text(text.arming)
-                    .font(.system(size: 16, weight: .bold))
+                    .font(WatchFont.bold(15))
                     .foregroundColor(palette.text)
                     .multilineTextAlignment(.center)
                 if let a = acc, a.isFinite {
                     Text(text.format(text.gpsAccuracy, Int(a.rounded())))
-                        .font(.system(size: 13))
+                        .font(WatchFont.semibold(12))
                         .foregroundColor(palette.muted)
+                        .monospacedDigit()
                 }
                 // Kotlin: AppController.gpsMessage(): String?  (lỗi GPS đã dịch, null = không lỗi)
                 if v?.mock != true, let err = session.controller.gpsMessage() {
                     Text(err)
-                        .font(.system(size: 12))
+                        .font(WatchFont.regular(11))
                         .foregroundColor(palette.warning)
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
                 }
-                Button(text.cancel) { session.command(WatchCommand.end) }
-                    .padding(.top, 6)
-                    .accessibilityIdentifier("arming.cancel")
+                WatchOutlineButton(title: text.cancel, icon: "xmark", palette: palette, height: 36) {
+                    session.command(WatchCommand.end)
+                }
+                .frame(maxWidth: 130)
+                .padding(.top, 4)
+                .accessibilityIdentifier("arming.cancel")
             }
             .padding(.horizontal, 10)
         }
@@ -57,37 +63,45 @@ struct WatchResultsView: View {
     var body: some View {
         let o = outcome
         ScrollView {
-            VStack(spacing: 4) {
-                Text(o.0)
-                    .font(.system(size: 20, weight: .bold))
+            VStack(spacing: 6) {
+                WatchBadgeIcon(systemName: o.2, color: o.1, diameter: 40)
+                Text(o.0.uppercased())
+                    .font(WatchFont.extrabold(19))
                     .foregroundColor(o.1)
                     .multilineTextAlignment(.center)
-                stat(text.distance, Fmt.distance(state.dist))
-                stat(text.time, Fmt.clock(state.el))
-                stat(text.pace, Fmt.pace(state.pace))
-                if let rx = state.rx, rx > 0 {
-                    stat("EXP", "+\(rx)")
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                HStack(spacing: 6) {
+                    WatchStatTile(value: Fmt.distance(state.dist), label: text.distance, palette: palette)
+                    WatchStatTile(value: Fmt.clock(state.el), label: text.time, palette: palette)
                 }
-                Button(text.ok, action: onDone)
-                    .buttonStyle(.borderedProminent)
-                    .padding(.top, 6)
+                HStack(spacing: 6) {
+                    WatchStatTile(value: Fmt.pace(state.pace), label: text.pace, palette: palette)
+                    if let rx = state.rx, rx > 0 {
+                        WatchStatTile(value: "+\(rx)", label: "EXP", palette: palette, valueColor: palette.accent)
+                    }
+                }
+                WatchPrimaryButton(title: text.ok, palette: palette, height: 42, action: onDone)
+                    .padding(.top, 2)
                     .accessibilityIdentifier("results.done")
             }
+            .padding(.horizontal, 2)
         }
     }
 
-    /** Tiêu đề + màu: solo theo RunResult; ghép: th == caught → Bị bắt, rem == 0 → Sống sót, còn lại Đã kết thúc. */
-    private var outcome: (String, Color) {
-        if let r = result { return WatchRunRow.outcome(r, text, palette) }
-        if state.th == "caught" { return (text.caught, palette.danger) }
-        if state.rem <= 0 { return (text.survived, palette.accent) }
-        return (text.ended, palette.text)
-    }
-
-    private func stat(_ label: String, _ value: String) -> some View {
-        Text("\(label): \(value)")
-            .font(.system(size: 14))
-            .foregroundColor(palette.text)
-            .lineLimit(1)
+    /**
+     * Tiêu đề + màu + biểu tượng: solo theo RunResult; ghép: th == caught → Bị bắt, rem == 0 → Sống sót, còn lại
+     * Đã kết thúc.
+     */
+    private var outcome: (String, Color, String) {
+        if let r = result {
+            let o = WatchRunRow.outcome(r, text, palette)
+            let icon = r == RunResult.survived ? "checkmark" : (r == RunResult.caught ? "xmark" : "flag.fill")
+            // Đã kết thúc: màu hổ phách như màn "Đã dừng phiên" của điện thoại (dòng lịch sử vẫn dùng màu mờ).
+            return (o.0, r == RunResult.survived || r == RunResult.caught ? o.1 : palette.warning, icon)
+        }
+        if state.th == "caught" { return (text.caught, palette.danger, "xmark") }
+        if state.rem <= 0 { return (text.survived, palette.accent, "checkmark") }
+        return (text.ended, palette.warning, "flag.fill")
     }
 }

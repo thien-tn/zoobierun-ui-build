@@ -26,6 +26,13 @@
 		<string>ja</string>
 		<string>en</string>
 	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>be_vietnam_pro_regular.ttf</string>
+		<string>be_vietnam_pro_semibold.ttf</string>
+		<string>be_vietnam_pro_bold.ttf</string>
+		<string>be_vietnam_pro_extrabold.ttf</string>
+	</array>
 	<key>WKApplication</key>
 	<true/>
 	<key>WKRunsIndependentlyOfCompanionApp</key>
