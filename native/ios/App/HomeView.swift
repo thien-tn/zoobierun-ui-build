@@ -348,7 +348,7 @@ struct PresetCard: View {
                     .clipped()
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(title).font(ZFont.ui(28, .heavy)).foregroundStyle(c.text).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(title).font(ZFont.ui(28, .heavy)).foregroundStyle(c.text).lineLimit(1)
                     Text(desc).font(ZFont.ui(14)).foregroundStyle(c.muted).lineLimit(2)
                     HStack(spacing: 16) {
                         stat(emoji: "🧟", symbol: nil, value: horde)

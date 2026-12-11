@@ -125,17 +125,14 @@ private struct ArmingHero: View {
     let ready: Bool
     let tone: Color
     let size: CGFloat
-    @State private var dim = false
 
     var body: some View {
         let c = model.colors
-        // Đang dò: vòng ngoài "thở" nhẹ. Hệ thống bật Giảm chuyển động hoặc đã sẵn sàng: đứng yên.
-        let pulse = !ready && !UIAccessibility.isReduceMotionEnabled
+        // Vòng tròn đứng yên (không hoạt ảnh lặp: tốn pin và làm XCUITest chờ mãi); đang dò thì huy hiệu là vòng xoay hệ thống.
         ZStack {
             Circle()
                 .stroke(tone, lineWidth: size * 0.045)
                 .padding(size * 0.0225)
-                .opacity(pulse && dim ? 0.35 : 1)
             Circle()
                 .stroke(tone.opacity(0.45), lineWidth: max(1, size * 0.01))
                 .frame(width: size * 0.82, height: size * 0.82)
@@ -152,24 +149,23 @@ private struct ArmingHero: View {
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
-        .onAppear {
-            guard pulse else { return }
-            withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: true)) {
-                dim = true
-            }
-        }
     }
 
     /// Huy hiệu ở đáy vòng tròn: ghim vị trí xám khi đang dò, màu nhấn + dấu tích khi đã có vị trí.
     private func badge(_ c: ThemeColors) -> some View {
         let d = size * 0.24
-        let pin = ready ? c.accent : c.muted
-        return Image(systemName: ready ? "checkmark" : "location.fill")
-            .font(.system(size: d * 0.42, weight: .bold))
-            .foregroundStyle(ready ? c.onAccent : c.bg)
-            .frame(width: d, height: d)
-            .background(pin, in: Circle())
-            .overlay(Circle().stroke(c.bg, lineWidth: 3))
+        return ZStack {
+            Circle().fill(ready ? c.accent : c.surface)
+            if ready {
+                Image(systemName: "checkmark")
+                    .font(.system(size: d * 0.42, weight: .bold))
+                    .foregroundStyle(c.onAccent)
+            } else {
+                ProgressView().tint(c.accent)
+            }
+        }
+        .frame(width: d, height: d)
+        .overlay(Circle().stroke(ready ? c.bg : c.outline, lineWidth: ready ? 3 : 1))
     }
 }
 

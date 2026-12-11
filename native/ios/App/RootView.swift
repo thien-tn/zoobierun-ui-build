@@ -57,7 +57,7 @@ struct RootView: View {
     private var content: some View {
         let ph = model.phase
         if ph == SessionPhase.arming {
-            ArmingView()
+            ArmingView().padding(.top, 1)
         } else if ph == SessionPhase.running || ph == SessionPhase.paused {
             RunScreen()
         } else if ph == SessionPhase.ended {
@@ -67,6 +67,7 @@ struct RootView: View {
                     model.controller.resetToIdle()
                     model.refresh()
                 })
+                .padding(.top, 1)
             } else {
                 Color.clear.onAppear {
                     model.controller.resetToIdle()
@@ -74,9 +75,10 @@ struct RootView: View {
                 }
             }
         } else if !model.prefs.onboarded {
-            OnboardingView()
+            OnboardingView().padding(.top, 1)
         } else {
-            idleContent
+            // Lề trên 1 pt: nội dung cuộn không còn vẽ lấn lên vùng thanh trạng thái / Dynamic Island.
+            idleContent.padding(.top, 1)
         }
     }
 

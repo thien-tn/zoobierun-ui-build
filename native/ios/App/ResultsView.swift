@@ -167,9 +167,20 @@ struct ResultsView: View {
             GridItem(.flexible(), spacing: 8, alignment: .top),
             GridItem(.flexible(), spacing: 8, alignment: .top),
         ]
-        return LazyVGrid(columns: cols, spacing: 8) {
-            ForEach(0..<items.count, id: \.self) { i in
-                StatTile(label: items[i].0, value: items[i].1)
+        // Ô lẻ ở hàng cuối (1 hoặc 2 ô) trải hết chiều ngang thay vì để trống cột.
+        let full = items.count - items.count % 3
+        return VStack(spacing: 8) {
+            LazyVGrid(columns: cols, spacing: 8) {
+                ForEach(0..<full, id: \.self) { i in
+                    StatTile(label: items[i].0, value: items[i].1)
+                }
+            }
+            if full < items.count {
+                HStack(spacing: 8) {
+                    ForEach(full..<items.count, id: \.self) { i in
+                        StatTile(label: items[i].0, value: items[i].1)
+                    }
+                }
             }
         }
     }
