@@ -79,7 +79,7 @@ internal fun Modifier.screenSafeArea(extraTop: Dp = ScreenTopGap): Modifier = co
 }
 
 /** Loại biểu tượng vẽ tay; nét theo màu truyền vào. */
-internal enum class Glyph { BACK, HISTORY, GEAR, BOLT, CHEVRON, CHECK, PAUSE, PLAY, FLAG, CLOSE, SPEAKER, MIC, RADAR, VIBRATE, BOOK }
+internal enum class Glyph { BACK, HISTORY, GEAR, BOLT, CHEVRON, CHECK, PAUSE, PLAY, FLAG, CLOSE, SPEAKER, MIC, RADAR, VIBRATE, BOOK, USER }
 
 @Composable
 internal fun GlyphIcon(glyph: Glyph, color: Color, size: Dp = 24.dp, modifier: Modifier = Modifier) {
@@ -179,6 +179,10 @@ private fun DrawScope.drawGlyph(glyph: Glyph, color: Color) {
             drawLine(color, p(0.06f, 0.44f), p(0.06f, 0.56f), sw, StrokeCap.Round)
             drawLine(color, p(0.81f, 0.36f), p(0.81f, 0.64f), sw, StrokeCap.Round)
             drawLine(color, p(0.94f, 0.44f), p(0.94f, 0.56f), sw, StrokeCap.Round)
+        }
+        Glyph.USER -> {
+            drawCircle(color, radius = w * 0.17f, center = p(0.5f, 0.32f))
+            drawArc(color, 180f, 180f, true, topLeft = p(0.16f, 0.56f), size = Size(w * 0.68f, w * 0.68f))
         }
         Glyph.BOOK -> {
             drawRoundRect(

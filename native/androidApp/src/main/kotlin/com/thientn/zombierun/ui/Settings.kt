@@ -57,7 +57,7 @@ import com.thientn.zombierun.voice.VoicePack
 // đoạn giới thiệu. Danh sách giọng chuyển sang màn riêng (VoicesScreen), mở từ hàng "Chọn giọng".
 
 @Composable
-internal fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onVoices: () -> Unit) {
+internal fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onVoices: () -> Unit, onAccount: () -> Unit = {}) {
     BackHandler(onBack = onBack)
     val i18n = LocalI18n.current
     val context = LocalContext.current
@@ -101,7 +101,9 @@ internal fun SettingsScreen(prefs: Prefs, onBack: () -> Unit, onVoices: () -> Un
         BatteryGuide(prefs.lang)
 
         GroupLabel(i18n.t(StrKey.secOther))
-        PanelCard {
+        PanelCard(spacing = 4.dp) {
+            NavRow(Glyph.USER, SyncStr.TITLE.text(prefs.lang), null, onAccount)
+            RowDivider()
             NavRow(Glyph.BOOK, i18n.t(StrKey.replayOnboarding), null) {
                 RunRepository.updatePrefs { it.copy(onboarded = false) }
                 onBack()

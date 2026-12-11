@@ -38,6 +38,10 @@ import com.thientn.zombierun.core.Zombie
 import com.thientn.zombierun.core.ZombieKind
 import com.thientn.zombierun.run.RunRepository
 import com.thientn.zombierun.theme.ThemeStore
+import com.thientn.zombierun.ui.AccountActions
+import com.thientn.zombierun.ui.AccountError
+import com.thientn.zombierun.ui.AccountScreen
+import com.thientn.zombierun.ui.AccountUi
 import com.thientn.zombierun.ui.ArmingScreen
 import com.thientn.zombierun.ui.Bg
 import com.thientn.zombierun.ui.CountdownOverlay
@@ -112,6 +116,23 @@ class PreviewActivity : ComponentActivity() {
             "results_caught" -> ResultsScreen(record(RunResult.CAUGHT, mock = false), onHome = { finish() }, showAgain = true)
             "results_caught_mock" -> ResultsScreen(record(RunResult.CAUGHT, mock = true), onHome = { finish() }, showAgain = true)
             "results_aborted" -> ResultsScreen(record(RunResult.ABORTED, mock = false), onHome = { finish() }, showAgain = true)
+            "account_signed_out" -> AccountScreen(AccountUi(configured = true), object : AccountActions {}, onBack = { finish() })
+            "account_signed_in", "account_delete" -> AccountScreen(
+                AccountUi(
+                    configured = true,
+                    who = "runner@example.com",
+                    lastSyncAt = System.currentTimeMillis() - 420_000L,
+                    syncRoutes = true,
+                ),
+                object : AccountActions {},
+                onBack = { finish() },
+                confirmDeleteInitially = state == "account_delete",
+            )
+            "account_error" -> AccountScreen(
+                AccountUi(configured = true, who = "runner@example.com", lastSyncAt = System.currentTimeMillis() - 7_200_000L, error = AccountError.NETWORK),
+                object : AccountActions {},
+                onBack = { finish() },
+            )
             else -> finish()
         }
     }
