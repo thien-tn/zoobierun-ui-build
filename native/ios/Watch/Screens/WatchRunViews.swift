@@ -65,7 +65,7 @@ struct WatchRadarPage: View {
                     .foregroundColor(palette.accent)
                     .transition(.opacity)
                 }
-                if let label = phaseLabel(s.ph) {
+                if let label = phaseLabel(s) {
                     WatchTag(text: label, color: palette.warning)
                 }
                 Text(Fmt.clock(s.rem))
