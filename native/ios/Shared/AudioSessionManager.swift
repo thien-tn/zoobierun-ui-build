@@ -35,6 +35,10 @@ final class AudioSessionManager {
         active = false
         currentVoiceMode = nil
         for h in onInterrupted { h() }
+        // Player bị gián đoạn không gọi didFinish (bíp của ToneBank): không ai end() nữa. Đặt lại bộ đếm để lần
+        // begin()/end() sau còn hẹn tắt phiên (nhạc của người chạy to lại); end() đã chặn không cho âm.
+        voiceUsers = 0
+        beepUsers = 0
     }
 
     /// Bắt đầu dùng âm thanh. [voice] = giọng nói (ducking). Trả false nếu không kích hoạt được (đang có cuộc gọi...).

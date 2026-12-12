@@ -112,6 +112,6 @@ object BatteryOptimization {
     private fun appLabel(context: Context): String = try {
         context.applicationInfo.loadLabel(context.packageManager).toString()
     } catch (e: RuntimeException) {
-        "ZoobieRun"
+        "Run or Rot"
     }
 }

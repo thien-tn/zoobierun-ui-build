@@ -170,7 +170,7 @@ internal fun ResultsScreen(rec: RunRecord, onHome: () -> Unit, showAgain: Boolea
                 Button(
                     onClick = {
                         val mock = prefs.mock
-                        withPermissions {
+                        withPermissions(!mock) {
                             RunRepository.resetToIdle()
                             RunService.start(context, mock)
                         }

@@ -43,6 +43,11 @@
 	<array>
 		<string>workout-processing</string>
 	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>audio</string>
+	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Run or Rot uses your location so zombies can chase you along real roads during a solo run on your watch.</string>
 	<key>NSHealthShareUsageDescription</key>

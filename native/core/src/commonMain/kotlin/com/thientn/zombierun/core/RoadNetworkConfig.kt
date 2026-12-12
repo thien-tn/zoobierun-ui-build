@@ -21,6 +21,10 @@ data class RoadConfig(
     val finalHopMaxM: Double = 20.0, // từ mạng lưới, zombie chỉ được rời đường tối đa chừng này để chạm người chơi
     // = CONFIG.zombie.spawnMaxM: load_area phủ cả bán kính sinh zombie (audit #6).
     val zombieSpawnMaxM: Double = ZombieEngineConfig.zombie.spawnMaxM,
+    // Chỉ bản native (bản TS không có): ô tải lỗi chờ retryBaseMs, gấp đôi sau mỗi lần lỗi liên tiếp, tối đa retryMaxMs
+    // rồi mới thử lại (5 s, 10 s, 20 s, 40 s, 60 s...). Chỉ áp dụng khi RoadNetwork.retryNow được đặt.
+    val retryBaseMs: Long = 5_000,
+    val retryMaxMs: Long = 60_000,
 )
 
 object RoadNetworkConfig {

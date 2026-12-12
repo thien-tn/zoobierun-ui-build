@@ -3,6 +3,7 @@ package com.thientn.zombierun.platform
 import android.content.Context
 import android.content.SharedPreferences
 import com.thientn.zombierun.core.KV
+import com.thientn.zombierun.core.RewardsConfig
 import com.thientn.zombierun.core.StoreConfig
 
 /**
@@ -16,6 +17,8 @@ import com.thientn.zombierun.core.StoreConfig
  * Nên tùy chọn ([StoreConfig.prefsKey]) và phiên dở dang ([StoreConfig.sessionKey]) nằm ở file nhỏ riêng
  * ("zr.store.prefs", "zr.store.session"); lịch sử và khoá khác vẫn ở [FILE] ("zr.store", WearRunImportService ghi
  * thẳng vào đó). Dữ liệu cũ trong [FILE] được chuyển sang file mới ở lần đọc/ghi đầu tiên (một lần, có cờ [MIGRATED]).
+ * Ví EXP ([RewardsConfig.walletKey], ghi mỗi lần được EXP khi đang chạy) cũng nằm ở file tùy chọn nhỏ, với cờ chuyển
+ * riêng [MIGRATED_WALLET] (file tùy chọn của bản cài cũ đã có cờ [MIGRATED] từ trước khi ví được chuyển).
  */
 class SharedPrefsKV(
     private val sp: SharedPreferences,
@@ -31,20 +34,24 @@ class SharedPrefsKV(
     /** File chứa khoá [k]; khoá đã chuyển sang file riêng thì bảo đảm đã chuyển dữ liệu cũ. */
     private fun fileFor(k: String): SharedPreferences {
         val f = when (k) {
-            StoreConfig.prefsKey -> prefsSp
+            StoreConfig.prefsKey, RewardsConfig.walletKey -> prefsSp
             StoreConfig.sessionKey -> sessionSp
             else -> return sp
         }
-        if (f === sp || f.getBoolean(MIGRATED, false)) return f
+        val flag = if (k == RewardsConfig.walletKey) MIGRATED_WALLET else MIGRATED
+        if (f === sp || f.getBoolean(flag, false)) return f
         // Chuyển không được (ghi đĩa lỗi): dùng tạm file cũ, lần sau thử lại.
-        return if (migrate(f, k)) f else sp
+        return if (migrate(f, k, flag)) f else sp
     }
 
-    /** Chuyển giá trị cũ của [k] từ [sp] sang [f] (ghi [f] đồng bộ trước rồi mới xoá ở [sp], để không thể mất). */
-    private fun migrate(f: SharedPreferences, k: String): Boolean {
+    /**
+     * Chuyển giá trị cũ của [k] từ [sp] sang [f] (ghi [f] đồng bộ trước rồi mới xoá ở [sp], để không thể mất).
+     * [f] đã có [k] thì giữ nguyên giá trị ở [f] (không đè bằng bản cũ), chỉ đặt cờ.
+     */
+    private fun migrate(f: SharedPreferences, k: String, flag: String): Boolean {
         val old = sp.getString(k, null)
-        val e = f.edit().putBoolean(MIGRATED, true)
-        if (old == null) {
+        val e = f.edit().putBoolean(flag, true)
+        if (old == null || f.contains(k)) {
             e.apply() // không có gì để mất (cài mới): không chặn main thread chờ ghi đĩa
             return true
         }
@@ -67,5 +74,6 @@ class SharedPrefsKV(
         /** File chính (lịch sử chạy). WearRunImportService ghi lịch sử thẳng vào file này. */
         const val FILE = "zr.store"
         private const val MIGRATED = "_migrated"
+        private const val MIGRATED_WALLET = "_migrated.wallet"
     }
 }

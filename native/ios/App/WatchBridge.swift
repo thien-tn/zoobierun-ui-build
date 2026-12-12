@@ -72,7 +72,8 @@ final class WatchBridge {
         if phase != lastPhase {
             let wasIdle = lastPhase == SessionPhase.idle || lastPhase == SessionPhase.ended
             lastPhase = phase
-            if wasIdle && phase == SessionPhase.arming {
+            // ARMING: phiên mới; PAUSED / RUNNING ngay từ idle: khôi phục phiên dở dang (không qua ARMING).
+            if wasIdle && (phase == SessionPhase.arming || phase == SessionPhase.paused || phase == SessionPhase.running) {
                 startWatchAppIfWanted()
             }
         }

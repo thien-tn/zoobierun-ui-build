@@ -20,6 +20,11 @@ enum class AppStr(val vi: String, val ja: String, val en: String) {
         "おおよその位置情報のみです。距離の精度が下がります。",
         "Only approximate location: distance will be less accurate.",
     ),
+    COARSE_BLOCKED(
+        "Chỉ có vị trí gần đúng nên không bắt đầu được phiên GPS thật. Hãy bật \"Vị trí chính xác\" trong Cài đặt hệ thống › Ứng dụng › Run or Rot › Quyền › Vị trí (chạm vào thẻ này để mở), hoặc bật Giả lập.",
+        "おおよその位置情報のみのため、実際のGPSランを開始できません。システム設定 › アプリ › Run or Rot › 権限 › 位置情報 で「正確な位置情報」をオンにするか（このカードをタップで開きます）、シミュレーションをオンにしてください。",
+        "Only approximate location is allowed, so a real GPS run cannot start. Turn on \"Use precise location\" in system Settings › Apps › Run or Rot › Permissions › Location (tap this card to open), or switch on simulation.",
+    ),
     LOCATION_NEEDED(
         "Cần quyền vị trí để zombie đuổi theo bạn trên đường thật. Hãy cấp quyền trong Cài đặt hệ thống.",
         "ゾンビが実際の道であなたを追うには位置情報の許可が必要です。システム設定で許可してください。",

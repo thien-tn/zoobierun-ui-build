@@ -1,5 +1,6 @@
 package com.thientn.zombierun.platform
 
+import com.thientn.zombierun.core.RewardsConfig
 import com.thientn.zombierun.core.StoreConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,7 +27,9 @@ class SharedPrefsKVTest {
         assertEquals("{\"lang\":\"ja\"}", prefs.data[StoreConfig.prefsKey])
         assertEquals("{\"id\":\"s\"}", session.data[StoreConfig.sessionKey])
         assertEquals("[]", main.data[StoreConfig.runsKey])
-        assertEquals("12", main.data["zr.exp"])
+        // Ví EXP nằm ở file tùy chọn nhỏ (không ghi lại file lịch sử mỗi lần được EXP).
+        assertEquals("12", prefs.data["zr.exp"])
+        assertFalse(main.data.containsKey("zr.exp"))
         assertFalse(main.data.containsKey(StoreConfig.prefsKey))
         assertFalse(main.data.containsKey(StoreConfig.sessionKey))
         assertEquals("12", kv.getItem("zr.exp"))
@@ -65,6 +68,47 @@ class SharedPrefsKVTest {
         journal.clear()
         assertEquals("P", kv().getItem(StoreConfig.prefsKey))
         assertTrue(journal.toString(), journal.isEmpty())
+    }
+
+    @Test
+    fun walletIsMigratedToPrefsFileEvenWhenPrefsAlreadyMigrated() {
+        // Bản cài cũ: file tùy chọn đã có cờ _migrated, ví vẫn ở file chính.
+        assertEquals("zr.exp", RewardsConfig.walletKey)
+        prefs.data["_migrated"] = true
+        prefs.data[StoreConfig.prefsKey] = "P"
+        main.data[RewardsConfig.walletKey] = "37"
+        main.data[StoreConfig.runsKey] = "R"
+        val kv = kv()
+        assertEquals("37", kv.getItem(RewardsConfig.walletKey))
+        assertEquals("37", prefs.data[RewardsConfig.walletKey])
+        assertFalse(main.data.containsKey(RewardsConfig.walletKey))
+        assertEquals("R", main.data[StoreConfig.runsKey])
+        assertEquals("P", kv.getItem(StoreConfig.prefsKey))
+        val iCommit = journal.indexOfFirst { it.startsWith("commit zr.store.prefs ") && "+${RewardsConfig.walletKey}" in it }
+        val iRemove = journal.indexOfFirst { it.startsWith("apply zr.store ") && "-${RewardsConfig.walletKey}" in it }
+        assertTrue(journal.toString(), iCommit in 0 until iRemove)
+        // Ghi tiếp vào file nhỏ; chạy lại không chuyển lần nữa (giá trị lạ ở file cũ không đè).
+        kv.setItem(RewardsConfig.walletKey, "38")
+        assertEquals("38", prefs.data[RewardsConfig.walletKey])
+        main.data[RewardsConfig.walletKey] = "1"
+        journal.clear()
+        assertEquals("38", kv().getItem(RewardsConfig.walletKey))
+        assertTrue(journal.toString(), journal.isEmpty())
+    }
+
+    @Test
+    fun walletMigrationFailedCommitKeepsOldFile() {
+        main.data[RewardsConfig.walletKey] = "5"
+        prefs.failCommit = true
+        val kv = kv()
+        assertEquals("5", kv.getItem(RewardsConfig.walletKey))
+        kv.setItem(RewardsConfig.walletKey, "6")
+        assertEquals("6", main.data[RewardsConfig.walletKey])
+        assertFalse(prefs.data.containsKey(RewardsConfig.walletKey))
+        prefs.failCommit = false
+        assertEquals("6", kv.getItem(RewardsConfig.walletKey))
+        assertEquals("6", prefs.data[RewardsConfig.walletKey])
+        assertFalse(main.data.containsKey(RewardsConfig.walletKey))
     }
 
     @Test

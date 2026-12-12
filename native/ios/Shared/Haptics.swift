@@ -142,6 +142,20 @@ final class ToneBank: NSObject, AVAudioPlayerDelegate {
     private let sampleRate: Int = 22_050
     private let gain: Double = 0.25
 
+    override init() {
+        super.init()
+        // Bị gián đoạn (cuộc gọi, Siri): AVAudioPlayer không gọi didFinish; bỏ các player đang dở, AudioSessionManager
+        // tự đặt lại bộ đếm người dùng sau khi gọi các handler này.
+        AudioSessionManager.shared.onInterrupted.append { [weak self] in
+            guard let self = self else { return }
+            for p in self.players {
+                p.delegate = nil
+                p.stop()
+            }
+            self.players.removeAll()
+        }
+    }
+
     func play(freq: Int, ms: Int) {
         let key = "\(freq)-\(ms)"
         let data: Data

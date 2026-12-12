@@ -39,7 +39,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Run or Rot dùng vị trí của bạn khi đang chạy để zombie đuổi theo trên đường thật. Vị trí chỉ xử lý trên máy.</string>
+	<string>Run or Rot dùng vị trí của bạn khi đang chạy để zombie đuổi theo trên đường thật. Chỉ khu vực gần đúng được gửi tới dịch vụ bản đồ và dữ liệu đường; lộ trình của bạn chỉ lưu trên máy.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Run or Rot dùng dữ liệu chuyển động để biết khi bạn đứng yên và hạ GPS, giúp tiết kiệm pin.</string>
 	<key>NSHealthShareUsageDescription</key>

@@ -1,6 +1,6 @@
 /* Info.plist の文字列（日本語） */
 "CFBundleDisplayName" = "Run or Rot";
-"NSLocationWhenInUseUsageDescription" = "ラン中に位置情報を使い、実際の道でゾンビがあなたを追いかけます。位置情報は端末内でのみ処理されます。";
+"NSLocationWhenInUseUsageDescription" = "ラン中に位置情報を使い、実際の道でゾンビがあなたを追いかけます。地図と道路データのサービスにはおおよそのエリアだけを送信し、走ったルートは端末内にのみ保存されます。";
 "NSMotionUsageDescription" = "モーションデータで立ち止まっていることを検知し、GPS を抑えて電池を節約します。";
 "NSHealthShareUsageDescription" = "Apple Watch でランニングのワークアウトを開始し、レーダー、警告の振動、心拍数を表示します。";
 "NSHealthUpdateUsageDescription" = "Apple Watch でこの設定をオンにすると、ランをヘルスケアに保存します。";

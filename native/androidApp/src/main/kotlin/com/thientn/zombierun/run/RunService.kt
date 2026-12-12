@@ -607,9 +607,9 @@ class RunService : Service() {
         CHANNEL("Cảnh báo phiên chạy", "ランの通知", "Run alerts"),
         TITLE("Phiên chạy bị gián đoạn", "ランが中断されました", "Run interrupted"),
         BODY(
-            "Hệ thống đã dừng ZoobieRun. Phiên đã được lưu: chạm để mở và chọn Tiếp tục. Xem hướng dẫn pin trong Cài đặt để tránh lặp lại.",
-            "システムが ZoobieRun を停止しました。ランは保存済みです。タップして開き、「再開」を選んでください。再発防止は設定のバッテリーガイドを参照。",
-            "The system stopped ZoobieRun. Your run is saved: tap to open and choose Continue. See the battery guide in Settings to prevent this.",
+            "Hệ thống đã dừng Run or Rot. Phiên đã được lưu: chạm để mở và chọn Tiếp tục. Xem hướng dẫn pin trong Cài đặt để tránh lặp lại.",
+            "システムが Run or Rot を停止しました。ランは保存済みです。タップして開き、「再開」を選んでください。再発防止は設定のバッテリーガイドを参照。",
+            "The system stopped Run or Rot. Your run is saved: tap to open and choose Continue. See the battery guide in Settings to prevent this.",
         ),
         ;
 

@@ -207,7 +207,7 @@ internal fun HomeScreen(prefs: Prefs, onHistory: () -> Unit, onSettings: () -> U
                                             Text(i18n.t(StrKey.resumeNo), color = TextMain)
                                         }
                                         Button(
-                                            onClick = { withPermissions { RunService.resumeSaved(context) } },
+                                            onClick = { withPermissions(saved?.mock != true) { RunService.resumeSaved(context) } },
                                             modifier = Modifier.weight(1f),
                                         ) { Text(i18n.t(StrKey.resumeYes), fontWeight = FontWeight.Bold) }
                                     }
@@ -278,7 +278,19 @@ internal fun HomeScreen(prefs: Prefs, onHistory: () -> Unit, onSettings: () -> U
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = SidePad + 4.dp),
                             )
-                            message?.let { WarnCard(it, Modifier.padding(horizontal = SidePad)) }
+                            // Thông báo ở đây luôn là về quyền vị trí: chạm vào thẻ để mở cài đặt quyền của app.
+                            message?.let {
+                                WarnCard(
+                                    it,
+                                    Modifier.padding(horizontal = SidePad).clickable(onClickLabel = i18n.app(AppStr.OB_SETTINGS)) {
+                                        val intent = android.content.Intent(
+                                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            android.net.Uri.fromParts("package", context.packageName, null),
+                                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        runCatching { context.startActivity(intent) }
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -293,7 +305,7 @@ internal fun HomeScreen(prefs: Prefs, onHistory: () -> Unit, onSettings: () -> U
                 Button(
                     onClick = {
                         val mock = prefs.mock
-                        withPermissions { RunService.start(context, mock) }
+                        withPermissions(!mock) { RunService.start(context, mock) }
                     },
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.weight(1f).height(64.dp),

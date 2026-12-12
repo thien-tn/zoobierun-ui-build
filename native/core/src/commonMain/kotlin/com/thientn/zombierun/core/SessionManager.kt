@@ -51,7 +51,10 @@ class SessionManager(
         onUpdate: () -> Unit = {},
         onLog: (Map<String, Any?>) -> Unit = {},
         onEvent: ((SessionEvent) -> Unit)? = null,
-    ) : this(engine, audio, store, i18n, now, roadNetwork::load_area, scope, locationSource, cfg, engineOpts, onUpdate, onLog, onEvent)
+    ) : this(engine, audio, store, i18n, now, roadNetwork::load_area, scope, locationSource, cfg, engineOpts, onUpdate, onLog, onEvent) {
+        // Ô đường tải lỗi chờ (backoff) theo đồng hồ của phiên thay vì bị gọi lại mỗi mẫu GPS.
+        if (roadNetwork.retryNow == null) roadNetwork.retryNow = now
+    }
 
     private class Stats(var closeCalls: Int = 0, var zombiesSeen: Int = 0, var maxSpeedMps: Double = 0.0) {
         fun freeze() = RunStats(closeCalls, zombiesSeen, maxSpeedMps)
@@ -349,8 +352,9 @@ class SessionManager(
             defeated = if (cfg.rewards) defeated else null,
         )
         result = rec
-        store.append_run(rec)
-        store.clear_session()
+        // Chỉ xoá snapshot khi bản ghi đã vào lịch sử; ghi lỗi thì giữ snapshot để lần mở app sau còn khôi phục / lưu
+        // lại được (archive_snapshot bỏ qua nếu lịch sử đã có id này nên không tạo bản ghi trùng).
+        if (store.append_run(rec)) store.clear_session() else log("ev" to "run_save_failed", "id" to id)
         log("ev" to "session_end", "id" to id, "result" to res.name.lowercase(), "distanceM" to rec.distanceM, "durationS" to rec.durationS)
         // Bỏ mọi câu báo còn chờ / đang đọc dở ("zombie xuất hiện bên phải...") trước câu kết thúc: phiên đã hết, không
         // để câu báo zombie phát sau khi đã sang màn Kết quả.
@@ -375,12 +379,31 @@ class SessionManager(
 
     /** Khi mở lại app: có phiên dở dang hợp lệ thì khôi phục ở trạng thái tạm dừng (W2). */
     fun try_resume(): SessionSnapshot? {
+        // Đang có phiên (chờ GPS / chạy / tạm dừng) thì không khôi phục đè lên.
+        if (phase != SessionPhase.IDLE && phase != SessionPhase.ENDED) return null
         val snap = store.resume_session() ?: return null
         if (!engine.restore_engine_state(snap.engine)) {
             log("ev" to "resume_rejected", "reason" to "engine_state_invalid")
             store.clear_session()
             return null
         }
+        try {
+            restore_from(snap)
+        } catch (e: Exception) {
+            // Snapshot hỏng theo cách valid_snapshot không bắt được: bỏ nó, về trạng thái sạch thay vì văng app mỗi lần mở.
+            log("ev" to "resume_rejected", "reason" to "restore_failed")
+            store.clear_session()
+            stop_loop()
+            tracker_stop()
+            reset_state()
+            return null
+        }
+        log("ev" to "session_restored", "id" to id, "elapsedS" to elapsedS)
+        onUpdate()
+        return snap
+    }
+
+    private fun restore_from(snap: SessionSnapshot) {
         reset_state()
         id = snap.id
         mock = snap.mock
@@ -393,8 +416,9 @@ class SessionManager(
         track = TrackLog(snap.track)
         val s = snap.stats
         if (s != null) {
-            stats = Stats(s.closeCalls, s.zombiesSeen, s.maxSpeedMps)
-            dangerBy = ArrayList(List(s.closeCalls) { "" }) // id không cần cho thống kê
+            val closeCalls = s.closeCalls.coerceIn(0, 10_000) // snapshot hỏng: số âm / khổng lồ làm List(n) ném hoặc hết bộ nhớ
+            stats = Stats(closeCalls, s.zombiesSeen, s.maxSpeedMps)
+            dangerBy = ArrayList(List(closeCalls) { "" }) // id không cần cho thống kê
         }
         val r = snap.rewards
         if (r != null) {
@@ -420,9 +444,6 @@ class SessionManager(
         wasFrozen = cfg.rewards && engine.freeze_left_s(elapsedS) > 0
         if (mock) tracker_start_mock(fix?.pos() ?: cfg.defaultCenter) else tracker_start_real()
         start_loop()
-        log("ev" to "session_restored", "id" to id, "elapsedS" to elapsedS)
-        onUpdate()
-        return snap
     }
 
     fun discard_saved() {
@@ -761,6 +782,9 @@ class SessionManager(
         } else {
             walletV = wallet() + gained
             store.write_exp_wallet(walletV)
+            // Ví ghi ngay còn snapshot (runExp / quãng đường) cũ tới persistIntervalS: app chết giữa chừng rồi khôi phục
+            // sẽ cộng lại EXP này. Lưu snapshot luôn (1 lần / 100 m) để hai bên khớp nhau.
+            persist_now()
         }
         emit(SessionEvent.ExpGained(runExp, wallet()))
         if (exp_ready_crossed(before, spendable())) say(Alert.INFO, i18n.t(StrKey.vExpReady), "exp_ready")

@@ -27,7 +27,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Không WAKE_LOCK: Data Layer tự đánh thức app khi có tin nhắn, Health Services tự gom mẫu khi màn hình tắt. -->
+    <!-- Không WAKE_LOCK: Data Layer tự đánh thức app khi có tin nhắn, nhịp tim (MeasureClient, không gom mẫu) chỉ đo khi màn hình sáng + app hiển thị. -->
 
     <application
         android:allowBackup="false"
