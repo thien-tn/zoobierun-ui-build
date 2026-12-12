@@ -38,20 +38,25 @@ final class FakeClocks: NSObject, Clocks {
 }
 
 final class FakeLogger: NSObject, ZombieCore.Logger {
-    private(set) var lines: [String] = []
-    func log(tag: String, msg: String) { lines.append("\(tag): \(msg)") }
+    private let lock = NSLock()
+    private var buf: [String] = []
+    var lines: [String] { lock.withLock { buf } }
+    func log(tag: String, msg: String) { lock.withLock { buf.append("\(tag): \(msg)") } }
 }
 
+/// FileStore trong bộ nhớ. Có khoá: cache dữ liệu đường được đọc / ghi ở luồng nền (AppController.roadParseContext)
+/// trong khi lịch sử chạy đọc / ghi ở main; Dictionary của Swift không an toàn đa luồng.
 final class MemoryFileStore: NSObject, FileStore {
+    private let lock = NSLock()
     private var files: [String: (text: String, ms: Int64)] = [:]
-    func read(name: String) -> String? { files[name]?.text }
+    func read(name: String) -> String? { lock.withLock { files[name]?.text } }
     func write(name: String, text: String) -> Bool {
-        files[name] = (text, Int64(Date().timeIntervalSince1970 * 1000))
+        lock.withLock { files[name] = (text, Int64(Date().timeIntervalSince1970 * 1000)) }
         return true
     }
-    func modifiedMs(name: String) -> Int64 { files[name]?.ms ?? -1 }
-    func delete(name: String) { files[name] = nil }
-    func list() -> [String] { Array(files.keys) }
+    func modifiedMs(name: String) -> Int64 { lock.withLock { files[name]?.ms ?? -1 } }
+    func delete(name: String) { lock.withLock { files[name] = nil } }
+    func list() -> [String] { lock.withLock { Array(files.keys) } }
 }
 
 /// Overpass giả, không mạng thật. Mặc định tải được "vùng không có con đường nào" (app chỉ vào ván khi đã tải được
