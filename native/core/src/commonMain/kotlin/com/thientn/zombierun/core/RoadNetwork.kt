@@ -130,6 +130,35 @@ private fun crossing_kind(t: JsonObject?): CrossKind? {
 
 private class Way(val refs: JsonArray, val tags: JsonObject?)
 
+private val FOOT_ALLOWED = setOf("yes", "designated", "permissive")
+private val NO_ENTRY = setOf("no", "private")
+
+/** Số nhỏ nhất trong giá trị kiểu "-2", "1;2", "-4;-5", "0,1" (thẻ layer / level của OSM); null nếu không đọc được. */
+private fun min_level(v: String?): Double? = v?.split(';', ',')?.mapNotNull { it.trim().toDoubleOrNull() }?.minOrNull()
+
+/**
+ * Way có đi bộ được và nhìn thấy trên bản đồ không. Bỏ: cấm vào / đường riêng (trừ khi cho phép đi bộ), cấm đi bộ,
+ * lối trong nhà (ga, trung tâm thương mại: indoor, thang cuốn, tầng âm), hầm sâu / lối ngầm. Giữ: gầm chui ngắn
+ * (tunnel ở layer -1 không có level), lối xuyên nhà (building_passage), cầu.
+ */
+internal fun way_walkable(t: JsonObject?): Boolean {
+    if (t == null) return true
+    val foot = tag(t, "foot")
+    if (foot in NO_ENTRY) return false
+    if (tag(t, "access") in NO_ENTRY && foot !in FOOT_ALLOWED) return false
+    val indoor = tag(t, "indoor")
+    if (indoor != null && indoor != "no") return false
+    if (tag(t, "conveying").let { it != null && it != "no" }) return false
+    if (tag(t, "location") == "underground") return false
+    val level = min_level(tag(t, "level"))
+    if (level != null && level < 0) return false
+    val layer = min_level(tag(t, "layer"))
+    if (layer != null && layer <= -2) return false
+    val tunnel = tag(t, "tunnel")
+    if (tunnel != null && tunnel != "no" && tunnel != "building_passage" && tag(t, "level") != null) return false
+    return true
+}
+
 /** Parse chuỗi phản hồi Overpass. Ném SerializationException nếu không phải JSON. */
 fun parse_overpass_json(text: String): JsonElement = Json.parseToJsonElement(text)
 
@@ -159,6 +188,7 @@ fun build_graph(overpassJson: JsonElement?, cfg: RoadConfig = RoadNetworkConfig.
     val majorRe = Regex(cfg.majorRegex)
     val onCrossingWay = HashSet<String>()
     for (w in ways) {
+        if (cfg.walkableFilter && !way_walkable(w.tags)) continue
         val major = majorRe.containsMatchIn(tag(w.tags, "highway") ?: "")
         val isCrossingWay = tag(w.tags, "footway") == "crossing" || tag(w.tags, "cycleway") == "crossing"
         var prev: String? = null
@@ -346,6 +376,17 @@ private fun js_max(a: Double, b: Double) = max(a, b)
 private fun js_min(a: Double, b: Double) = min(a, b)
 
 internal const val SAME_POINT_M = 1.0
+
+/** Mọi đoạn đường cách p không quá maxDistM (mỗi đoạn một điểm chiếu). */
+internal fun edge_points_within(graph: RoadGraph, p: LatLng, maxDistM: Double): List<EdgePoint> =
+    graph.road_index().edge_points_within(p, maxDistM)
+
+/** Nhãn thành phần liên thông chứa nút (hai nút cùng nhãn = có đường nối, chưa xét luật qua đường lớn). */
+internal fun component_of(graph: RoadGraph, nodeId: String): Int = graph.road_index().component_of(nodeId)
+
+/** A* giữa hai điểm đã biết nằm trên đoạn đường nào (không bám lại theo hình học). */
+internal fun shortest_path_between(graph: RoadGraph, se: EdgePoint, ge: EdgePoint): List<LatLng>? =
+    graph.road_index().shortest_path(se, ge)
 
 /**
  * Mô hình người đi bộ: ở mỗi nút, các nhánh đường xếp theo góc chia mặt đất thành các "góc phố" (sector i nằm

@@ -517,6 +517,51 @@ class SessionScenariosTest {
 
     // ------------------------------------------------------------ bản đồ đường
     @Test
+    fun arming_reports_road_state_and_retry_reloads_at_once() {
+        var outcome = LoadOutcome(ok = false, offline = true)
+        var calls = 0
+        val h = H(loadArea = {
+            calls++
+            outcome
+        })
+        h.sm.start_session(mock = false)
+        assertTrue(h.view().roadReady.not())
+        assertFalse(h.view().roadOffline, "chưa có mẫu GPS: chưa tải, chưa lỗi")
+        h.fake.onFix!!(h.raw())
+        assertEquals(SessionPhase.ARMING, h.view().phase)
+        assertEquals(1, calls)
+        assertFalse(h.sm.roads_ready())
+        assertFalse(h.view().roadReady)
+        assertTrue(h.view().roadOffline, "tải lỗi: màn hình chuẩn bị báo lỗi + nút thử lại")
+        // Mẫu GPS tiếp theo đến ngay: chưa tự thử lại (chờ roadRetryMs), không dội máy chủ.
+        h.clock += 1000
+        h.fake.onFix!!(h.raw())
+        assertEquals(1, calls)
+        // Người dùng bấm Thử lại: tải ngay; vẫn lỗi thì vẫn báo lỗi.
+        h.sm.retry_roads()
+        assertEquals(2, calls)
+        assertTrue(h.view().roadOffline)
+        // Hết khoảng chờ: mẫu GPS kế tiếp tự thử lại; lần này được.
+        outcome = LoadOutcome(ok = true, offline = false)
+        h.clock += SessionConfig().roadRetryMs + 1
+        h.fake.onFix!!(h.raw())
+        assertEquals(3, calls)
+        assertTrue(h.sm.roads_ready())
+        assertTrue(h.view().roadReady)
+        assertFalse(h.view().roadOffline)
+        h.sm.retry_roads() // đã có dữ liệu: không tải lại
+        assertEquals(3, calls)
+    }
+
+    @Test
+    fun sessions_without_a_road_loader_are_always_road_ready() {
+        val h = H(loadArea = null)
+        h.sm.start_session(mock = false)
+        assertTrue(h.view().roadReady)
+        assertTrue(h.sm.roads_ready())
+    }
+
+    @Test
     fun road_loader_failure_and_exception_mark_offline_then_recover() {
         var outcome = LoadOutcome(ok = false, offline = true)
         var throwIt = false
@@ -569,13 +614,25 @@ class SessionScenariosTest {
     }
 
     @Test
-    fun no_road_data_after_wait_falls_back_to_offline_chase() {
-        val h = H(hordeSize = 1, loadArea = { LoadOutcome(ok = false, offline = true) }, engine = ZombieEngine(graphProvider = { RoadGraph() }), graph = null)
-        h.startReal(h.game(horde = 1))
-        h.drive(SessionConfig().roadWaitS - 1)
-        assertTrue(h.view().zombies.isEmpty() && h.view().pending.isEmpty(), "còn trong thời gian chờ")
-        h.drive(20.0)
-        assertTrue(h.view().zombies.isNotEmpty() || h.view().pending.isNotEmpty(), "hết thời gian chờ: chế độ dự phòng offline")
+    fun no_road_data_zombies_follow_the_runners_own_trail() {
+        val engine = ZombieEngine(graphProvider = { RoadGraph() })
+        val h = H(hordeSize = 2, loadArea = { LoadOutcome(ok = false, offline = true) }, engine = engine, graph = null)
+        h.startReal(h.game(horde = 2))
+        h.drive(SessionConfig().roadWaitS + 20)
+        assertTrue(h.view().zombies.isEmpty() && h.view().pending.isEmpty(), "đứng yên, không có đường và chưa có vệt chạy: không sinh zombie ngoài đường")
+        var t = 0.0
+        var seen = false
+        while (t < 240 && h.sm.get_phase() == SessionPhase.RUNNING) {
+            h.drive(1.0, speed = 3.0)
+            t += 1.0
+            val trail = engine.trail_points() + h.pos
+            for (z in h.view().zombies) {
+                seen = true
+                val d = (1 until trail.size).minOf { i -> haversine_distance(z.pos, move_toward(trail[i - 1], trail[i], minOf(haversine_distance(trail[i - 1], trail[i]), haversine_distance(trail[i - 1], z.pos)))) }
+                assertTrue(d <= 1.0, "t=$t zombie ${z.id} cách vệt chạy $d m")
+            }
+        }
+        assertTrue(seen, "chạy đủ xa thì zombie xuất hiện phía sau, trên vệt đã chạy")
     }
 
     @Test

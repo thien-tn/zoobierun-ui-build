@@ -15,16 +15,16 @@ import org.maplibre.android.style.types.Formatted
 
 /**
  * Nguồn bản đồ chọn trong Cài đặt (prefs.mapSource, cùng id với MAP_SOURCES của src/config.ts).
- * "auto" / id lạ → OpenFreeMap dark (mặc định, giống PWA). Chỉ dùng style vector không cần key.
+ * "auto" / id lạ → OpenFreeMap sáng (Liberty), bản đồ chính của app. Chỉ dùng style vector không cần key.
  */
 enum class MapSourceOpt(val id: String, val url: String, val label: AppStr) {
-    OFM_DARK("ofm_dark", "https://tiles.openfreemap.org/styles/dark", AppStr.MAP_OFM_DARK),
     OFM_LIBERTY("ofm_liberty", "https://tiles.openfreemap.org/styles/liberty", AppStr.MAP_OFM_LIBERTY),
+    OFM_DARK("ofm_dark", "https://tiles.openfreemap.org/styles/dark", AppStr.MAP_OFM_DARK),
     CARTO_DARK("carto_dark", "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json", AppStr.MAP_CARTO_DARK),
     ;
 
     companion object {
-        fun of(id: String?): MapSourceOpt = entries.firstOrNull { it.id == id } ?: OFM_DARK
+        fun of(id: String?): MapSourceOpt = entries.firstOrNull { it.id == id } ?: OFM_LIBERTY
     }
 }
 

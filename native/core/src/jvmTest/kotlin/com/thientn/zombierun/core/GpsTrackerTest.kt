@@ -11,7 +11,7 @@ class GpsTrackerTest {
         var t = 0L
         var fixes = 0
         val src = FakeLocationSource()
-        val tr = GpsTracker(onFix = { fixes++ }, now = { t }, locationSource = src)
+        val tr = GpsTracker(onFix = { fixes++ }, now = { t }, locationSource = src, firstFixAccuracyM = 0.0)
         tr.start_real()
         val send = { acc: Double -> src.send(RawFix(35.68, 139.76, acc, t)) }
         t = 1000
@@ -24,6 +24,51 @@ class GpsTrackerTest {
         assertEquals(1, fixes)
         assertEquals(GpsStatus.OK, tr.status())
         assertEquals(LocationRequestSpec(true, Config.gps.timeoutMs, Config.gps.maximumAgeMs), src.lastSpec)
+    }
+
+    @Test
+    fun first_fix_is_accepted_at_once_even_when_somewhat_weak() {
+        var t = 0L
+        val fixes = mutableListOf<SmoothedFix>()
+        val src = FakeLocationSource()
+        val tr = GpsTracker(onFix = { fixes.add(it) }, now = { t }, locationSource = src)
+        tr.start_real()
+        t = 500
+        src.send(RawFix(35.68, 139.76, 900.0, t)) // quá yếu: chưa biết người chơi ở đâu
+        assertEquals(0, fixes.size)
+        assertEquals(GpsStatus.WEAK, tr.status())
+        t = 1000
+        src.send(RawFix(35.68, 139.76, 150.0, t)) // hơi yếu: vào ván được ngay, không chờ relaxAfterS
+        assertEquals(1, fixes.size)
+        assertEquals(GpsStatus.OK, tr.status())
+        t = 2000
+        src.send(RawFix(35.68003, 139.76, 140.0, t)) // vẫn yếu: vị trí tiếp tục được cập nhật
+        assertEquals(2, fixes.size)
+    }
+
+    @Test
+    fun good_fix_after_a_weak_one_replaces_the_position_and_reports_a_reseed() {
+        var t = 0L
+        val fixes = mutableListOf<SmoothedFix>()
+        var reseeds = 0
+        val src = FakeLocationSource()
+        val tr = GpsTracker(onFix = { fixes.add(it) }, now = { t }, locationSource = src, onReseed = { reseeds++ })
+        tr.start_real()
+        val weak = LatLng(35.68, 139.76)
+        val truth = destination_point(weak, 90.0, 120.0) // vị trí thật cách mẫu yếu 120 m
+        t = 1000
+        src.send(RawFix(weak.lat, weak.lng, 150.0, t))
+        t = 2000
+        src.send(RawFix(truth.lat, truth.lng, 8.0, t)) // 120 m trong 1 s: cổng tốc độ cũ sẽ loại
+        assertEquals(2, fixes.size)
+        assertEquals(1, reseeds)
+        assertEquals(true, haversine_distance(truth, fixes.last().pos()) < 0.5)
+        assertEquals(8.0, fixes.last().accuracy)
+        // Đã có vị trí tốt: mẫu yếu sau đó bị loại như trước, không đặt lại nữa.
+        t = 3000
+        src.send(RawFix(weak.lat, weak.lng, 150.0, t))
+        assertEquals(2, fixes.size)
+        assertEquals(1, reseeds)
     }
 
     @Test

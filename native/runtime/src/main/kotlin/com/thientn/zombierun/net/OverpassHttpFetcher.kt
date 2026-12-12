@@ -44,9 +44,11 @@ class OverpassHttpFetcher(
     private val onLog: (String) -> Unit = {},
 ) : OverpassFetcher {
     private val lock = Any()
-    private var failures = 0
-    private var blockedUntil = 0L
-    private var lastErrorStatus = 0
+
+    /** Backoff theo TỪNG máy chủ (url): máy này quá tải không được chặn lần thử ngay sau đó sang máy dự phòng. */
+    private class Backoff(var failures: Int = 0, var blockedUntil: Long = 0L, var lastErrorStatus: Int = 0)
+
+    private val backoffs = HashMap<String, Backoff>()
 
     override suspend fun fetch(request: OverpassRequest): OverpassResponse {
         val file = cacheFile(request)
@@ -62,10 +64,11 @@ class OverpassHttpFetcher(
         val hasStale = (age ?: Long.MAX_VALUE) < staleMaxMs
         val stale: suspend () -> String? = { if (hasStale) withContext(Dispatchers.IO) { readCache(file, staleMaxMs) } else null }
 
+        val bo = synchronized(lock) { backoffs.getOrPut(request.url) { Backoff() } }
         val blockedStatus = synchronized(lock) {
-            if (now() < blockedUntil) {
-                onLog("overpass backoff: bỏ qua đến ${blockedUntil - now()} ms nữa")
-                lastErrorStatus
+            if (now() < bo.blockedUntil) {
+                onLog("overpass backoff: bỏ qua đến ${bo.blockedUntil - now()} ms nữa")
+                bo.lastErrorStatus
             } else {
                 null
             }
@@ -83,11 +86,11 @@ class OverpassHttpFetcher(
         }
         if (result.status == 429 || result.status >= 500) {
             synchronized(lock) {
-                failures++
-                lastErrorStatus = result.status
-                val exp = (INITIAL_BACKOFF_MS shl (failures - 1).coerceAtMost(16)).coerceAtMost(maxBackoffMs)
+                bo.failures++
+                bo.lastErrorStatus = result.status
+                val exp = (INITIAL_BACKOFF_MS shl (bo.failures - 1).coerceAtMost(16)).coerceAtMost(maxBackoffMs)
                 val wait = maxOf(exp, (result.retryAfterS ?: 0L) * 1000).coerceAtMost(maxBackoffMs)
-                blockedUntil = now() + wait
+                bo.blockedUntil = now() + wait
                 onLog("overpass HTTP ${result.status}: chờ $wait ms")
             }
             stale()?.let { return staleResponse(it) }
@@ -98,8 +101,8 @@ class OverpassHttpFetcher(
             return OverpassResponse(ok = false, status = result.status) { "" }
         }
         synchronized(lock) {
-            failures = 0
-            blockedUntil = 0
+            bo.failures = 0
+            bo.blockedUntil = 0
         }
         val body = result.body
         if (overpass_body_cacheable(body)) {
@@ -125,10 +128,14 @@ class OverpassHttpFetcher(
         try {
             conn.requestMethod = request.method
             // Có bản cache cũ: bỏ cuộc sớm (trước withTimeout của core) để còn kịp trả bản cũ.
-            conn.connectTimeout = if (shortTimeouts) minOf(timeout, SHORT_CONNECT_TIMEOUT_MS) else timeout
+            // Kết nối: tối đa CONNECT_TIMEOUT_MS (máy chủ chết thì bỏ sớm để còn thử máy dự phòng); đọc: theo hạn của core.
+            conn.connectTimeout = minOf(timeout, if (shortTimeouts) SHORT_CONNECT_TIMEOUT_MS else CONNECT_TIMEOUT_MS)
             conn.readTimeout = if (shortTimeouts) timeout / 2 else timeout
             conn.useCaches = false
             conn.setRequestProperty("Accept", "application/json")
+            // BẮT BUỘC: với User-Agent mặc định của Android ("Dalvik/..."), overpass-api.de trả HTTP 200 +
+            // {"error": "...permanently banned..."} và overpass.private.coffee trả 429 (đo 2026-12-12).
+            conn.setRequestProperty("User-Agent", USER_AGENT)
             for ((k, v) in request.headers) conn.setRequestProperty(k, v)
             if (request.method.equals("POST", ignoreCase = true)) {
                 val bytes = request.body.toByteArray(Charsets.UTF_8)
@@ -205,6 +212,8 @@ class OverpassHttpFetcher(
         const val MAX_BACKOFF_MS: Long = 60_000
         const val STALE_MAX_MS: Long = 30L * 24 * 60 * 60 * 1000
         const val SHORT_CONNECT_TIMEOUT_MS: Int = 5_000
+        const val CONNECT_TIMEOUT_MS: Int = 10_000
+        const val USER_AGENT: String = "ZombieRun-Android/2"
         private const val TMP_MAX_AGE_MS: Long = 60 * 60 * 1000
     }
 }

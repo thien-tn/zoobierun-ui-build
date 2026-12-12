@@ -1,0 +1,37 @@
+# Chẩn đoán: gọi từng máy chủ Overpass mà app dùng (chính + dự phòng) bằng ĐÚNG câu truy vấn của app cho một ô lưới,
+# in mã HTTP, kích thước, số way / node, có "remark" không. Chạy khi sửa file này hoặc bấm tay. Không ghi gì vào repo.
+name: Overpass probe
+on:
+  push:
+    paths: ['.github/workflows/overpass-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Query each server with the app's query
+        run: |
+          set -u
+          RE='^(trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|service|pedestrian|footway|path|track|cycleway|steps)$'
+          curl -sS -m 20 https://overpass-api.de/api/status || true
+          curl -sS -m 20 -H 'User-Agent: ZombieRun-Android/1.0' https://overpass.private.coffee/api/status || true
+          for bbox in "35.65,139.7,35.66,139.71" "35.62,139.72,35.63,139.73"; do
+            q="[out:json][timeout:12];(way[\"highway\"~\"$RE\"]($bbox););(._;>;);out body;"
+            for url in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter; do
+              for ua in "Dalvik/2.1.0 (Linux; U; Android 14; Pixel 7 Build/UQ1A)" "Dalvik/2.1.0 (Linux; U; Android 15; SM-S921Q Build/AP3A.240905.015)" "ZombieRun-Android/1.0" "ZombieRun-iOS/1.0"; do
+                start=$(date +%s.%N)
+                code=$(curl -sS -m 40 -o body.json -D headers.txt -w '%{http_code}' -H "User-Agent: $ua" -H 'Accept: application/json' -H 'Content-Type: application/x-www-form-urlencoded' --data-urlencode "data=$q" "$url" || echo 000)
+                end=$(date +%s.%N)
+                size=$(stat -c %s body.json 2>/dev/null || echo 0)
+                ways=$(grep -c '"type": *"way"' body.json || true)
+                nodes=$(grep -c '"type": *"node"' body.json || true)
+                remark=$(grep -o '"remark"[^}]*' body.json | head -c 200 || true)
+                printf 'PROBE bbox=%s url=%s ua=%.40s http=%s size=%s ways=%s nodes=%s secs=%.1f remark=[%s]\n' "$bbox" "$url" "$ua" "$code" "$size" "$ways" "$nodes" "$(echo "$end - $start" | bc)" "$remark"
+                if [ "$code" != 200 ] || [ "$ways" = 0 ]; then echo "--- head of body:"; head -c 400 body.json; echo; echo '--- text:'; sed -e 's/<[^>]*>//g' body.json | grep -v '^ *$' | head -c 900; echo; grep -i '^content-type\|^retry-after' headers.txt || true; fi
+                sleep 3
+              done
+            done
+          done

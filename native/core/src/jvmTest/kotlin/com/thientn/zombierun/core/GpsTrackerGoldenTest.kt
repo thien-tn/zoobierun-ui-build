@@ -81,6 +81,7 @@ class GpsTrackerGoldenTest {
                 now = { t },
                 onStatus = { events.add(Ev.Status(it)) },
                 onLog = { events.add(Ev.Log(it)) },
+                firstFixAccuracyM = 0.0, // bản web không có luật "mẫu đầu tiên hơi yếu"
             )
             val ops = sc["ops"].jsonArray
             val exp = sc["steps"].jsonArray

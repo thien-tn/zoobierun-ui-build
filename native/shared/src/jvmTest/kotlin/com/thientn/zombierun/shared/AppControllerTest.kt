@@ -119,12 +119,41 @@ class AppControllerTest {
     }
 
     @Test
+    fun runDoesNotStartUntilRoadDataLoadsAndRetryRecovers() = runTest {
+        val h = Harness(this)
+        val c = h.controller
+        h.http.handler = { Triple(0, null, "offline") }
+        // Giả lập cũng phải chờ dữ liệu đường: không tự đếm ngược khi tải lỗi.
+        c.startSession(mock = true, mockStart = DemoScenarios.START)
+        advance(20_000)
+        var v = c.view!!
+        assertEquals(SessionPhase.ARMING, v.phase)
+        assertTrue(v.fix != null)
+        assertTrue(!v.roadReady)
+        assertTrue(v.roadOffline)
+        c.startCountdown() // bấm Bắt đầu cũng không vào ván
+        advance(4_000)
+        assertNull(c.countdown)
+        assertEquals(SessionPhase.ARMING, c.view!!.phase)
+        // Có mạng lại + bấm Thử lại → tải được → giả lập tự đếm ngược và vào ván.
+        h.http.handler = { Triple(200, """{"elements":[]}""", null) }
+        c.retryRoads()
+        advance(20_000)
+        v = c.view!!
+        assertTrue(v.roadReady)
+        assertTrue(!v.roadOffline)
+        assertEquals(SessionPhase.RUNNING, v.phase)
+    }
+
+    @Test
     fun userPauseLimitEndsRunAndPolicyUsesPausedLow() = runTest {
         val h = Harness(this, RuntimeProfile.WATCH)
         val c = h.controller
         c.startSession(mock = false, mockStart = null)
         h.fix(21.0285, 105.8542)
         assertTrue(c.view!!.fix != null)
+        advance(100) // dữ liệu đường tải xong (FakeHttp trả ngay)
+        assertTrue(c.view!!.roadReady)
         c.startCountdown()
         advance(3_100)
         assertEquals(SessionPhase.RUNNING, c.view!!.phase)
@@ -148,6 +177,8 @@ class AppControllerTest {
         c.updatePrefs(c.prefs.copy(autoPause = true))
         c.startSession(mock = false, mockStart = null)
         h.fix(21.0285, 105.8542)
+        advance(100) // dữ liệu đường tải xong (FakeHttp trả ngay)
+        assertTrue(c.view!!.roadReady)
         c.startCountdown()
         advance(3_100)
         c.setScreenOn(false)

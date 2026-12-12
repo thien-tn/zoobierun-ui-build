@@ -1,0 +1,49 @@
+# Tải dữ liệu OSM thật (Overpass, đúng câu truy vấn của app) làm fixture test cho luật "zombie chỉ đi trên đường".
+# Chạy khi sửa native/tools/osm-fixture/RUN (hoặc bấm tay). Kết quả được commit vào
+# native/core/src/jvmTest/resources/osm/ của chính nhánh đó. Dữ liệu © OpenStreetMap contributors (ODbL).
+name: OSM fixtures (Overpass)
+on:
+  push:
+    paths: ['native/tools/osm-fixture/RUN']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch cells
+        run: |
+          set -u
+          mkdir -p out
+          RE='^(trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|service|pedestrian|footway|path|track|cycleway|steps)$'
+          while read -r name bbox; do
+            [ -z "$name" ] && continue
+            q="[out:json][timeout:60];(way[\"highway\"~\"$RE\"]($bbox););(._;>;);out body;"
+            ok=0
+            for url in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter; do
+              for try in 1 2 3; do
+                code=$(curl -sS -m 120 -o "out/$name.json" -w '%{http_code}' -H 'User-Agent: osm-fixture-ci' --data-urlencode "data=$q" "$url" || echo 000)
+                echo "$name $url try=$try http=$code size=$(stat -c %s out/$name.json 2>/dev/null || echo 0)"
+                if [ "$code" = 200 ] && grep -q '"elements"' "out/$name.json" && ! grep -q '"remark"' "out/$name.json"; then ok=1; break 2; fi
+                sleep 15
+              done
+            done
+            [ "$ok" = 1 ] || { echo "FAILED $name"; rm -f "out/$name.json"; }
+            sleep 5
+          done < native/tools/osm-fixture/cells.txt
+          ls -la out
+          gzip -9 out/*.json
+      - name: Commit fixtures
+        run: |
+          d=native/core/src/jvmTest/resources/osm
+          mkdir -p "$d"
+          cp out/*.json.gz "$d/"
+          printf 'Road data fetched from the Overpass API by .github/workflows/osm-fixture.yml (cells in native/tools/osm-fixture/cells.txt).\n(c) OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright\n' > "$d/README.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$d"
+          git commit -m "Test fixtures: real OSM road cells (Overpass) [skip ci]" || exit 0
+          git push

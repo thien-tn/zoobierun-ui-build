@@ -16,6 +16,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -48,6 +49,13 @@ class RoadNetwork(
     private var baseGraph: RoadGraph = empty_graph() // từ set_graph (mock/test)
     private var merged: RoadGraph = empty_graph()
     private var generation = 0 // tăng mỗi lần init: kết quả fetch của phiên cũ bị bỏ
+
+    /** Máy chủ Overpass đang dùng: chỉ số trong [url] + mirrors; xoay sang máy kế tiếp sau mỗi lần tải ô thất bại. */
+    private var serverIdx = 0
+    private val servers: List<String> = listOf(overpass.url) + overpass.mirrors
+    private fun next_server() {
+        serverIdx = (serverIdx + 1) % servers.size
+    }
 
     /**
      * Nơi parse JSON Overpass và dựng đồ thị của một ô (hàm thuần, không đụng trạng thái chung). Mặc định
@@ -100,7 +108,23 @@ class RoadNetwork(
         }
     }
 
+    /**
+     * Tải một ô: thử máy chủ đang dùng, lỗi thì thử NGAY các máy chủ còn lại (mỗi máy một lần). Các máy chủ Overpass
+     * công cộng hỏng theo nhiều kiểu khác nhau (quá tải, HTTP 200 kèm trang lỗi, chặn theo User-Agent...), nên một máy
+     * lỗi không được làm cả lượt tải thất bại khi máy kia còn chạy.
+     */
     private suspend fun fetch_cell(key: String, i: Int, j: Int): LoadOutcome {
+        val gen = generation
+        val start = serverIdx
+        var last = LoadOutcome(ok = false, offline = true)
+        for (k in servers.indices) {
+            last = fetch_cell_from(servers[(start + k) % servers.size], key, i, j)
+            if (last.ok || gen != generation || fetchFn == null) break
+        }
+        return last
+    }
+
+    private suspend fun fetch_cell_from(url: String, key: String, i: Int, j: Int): LoadOutcome {
         val f = fetchFn
         if (f == null) {
             onLog(RoadLog.OverpassError(key, "no_fetch"))
@@ -112,7 +136,7 @@ class RoadNetwork(
             val r = withTimeout(overpass.timeoutMs) {
                 val res = f.fetch(
                     OverpassRequest(
-                        url = overpass.url,
+                        url = url,
                         method = "POST",
                         body = "data=" + encode_uri_component(build_query(i, j, road, overpass)),
                         headers = mapOf("Content-Type" to "application/x-www-form-urlencoded"),
@@ -123,6 +147,15 @@ class RoadNetwork(
             // JSON `null` cũng bị coi là lỗi http như bản TS (r.json === null)
             if (r.json == null || r.json is JsonNull) {
                 onLog(RoadLog.OverpassError(key, "http", status = r.status))
+                return LoadOutcome(ok = false, offline = false)
+            }
+            // Phản hồi 200 nhưng KHÔNG phải kết quả Overpass (không có mảng "elements"): vd overpass-api.de trả
+            // {"error": "Your queries are permanently banned..."} cho User-Agent mặc định của Android. Trước đây thân
+            // này được coi là "ô đã tải, không có con đường nào" → app tưởng có dữ liệu đường, zombie không bao giờ
+            // có đường để xuất hiện. Phải là lỗi để thử máy chủ khác / báo người dùng.
+            if (overpass.requireElements && (r.json as? JsonObject)?.get("elements") !is JsonArray) {
+                val msg = ((r.json as? JsonObject)?.get("error") as? JsonPrimitive)?.content?.take(160)
+                onLog(RoadLog.OverpassError(key, "bad_body", status = r.status, message = msg))
                 return LoadOutcome(ok = false, offline = false)
             }
             val g = r.graph ?: build_graph(r.json, road)
@@ -197,6 +230,7 @@ class RoadNetwork(
                 jobs.add(p)
             }
             val results = jobs.awaitAll()
+            if (results.any { !it.ok }) next_server() // một lần cho cả lượt tải (các ô tải song song cùng một máy chủ)
             evict(needed)
             return LoadOutcome(ok = results.all { it.ok }, offline = results.any { it.offline })
         } catch (e: CancellationException) {

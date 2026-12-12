@@ -99,6 +99,11 @@ data class SessionView(
     val roadOffline: Boolean,
     /** EXP + vật phẩm (bản native). */
     val rewards: RewardsView = RewardsView.EMPTY,
+    /**
+     * Đã có dữ liệu đường quanh người chạy (SessionManager.roads_ready). Ở pha ARMING: false + roadOffline = tải lỗi
+     * (báo lỗi + nút thử lại), false + !roadOffline = đang tải. App không cho bắt đầu ván khi false.
+     */
+    val roadReady: Boolean = true,
 )
 
 /** CONFIG.run (src/config.ts). */
@@ -154,6 +159,8 @@ data class SessionConfig(
      * Hết thời gian mà vẫn không có dữ liệu → chế độ dự phòng offline như cũ. 0 = không chờ (như bản web).
      */
     val roadWaitS: Double = 20.0,
+    /** Màn hình chuẩn bị: sau một lần tải dữ liệu đường lỗi, tự thử lại sau chừng này (người dùng bấm Thử lại thì ngay). */
+    val roadRetryMs: Long = 8_000,
 )
 
 /** Ghi đè thông số zombie_engine (bản TS: SessionDeps.engineOpts), cho test cố định rng/đồ thị. */

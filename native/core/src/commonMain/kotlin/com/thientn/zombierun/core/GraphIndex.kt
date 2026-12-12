@@ -253,6 +253,64 @@ internal class RoadGraphIndex(graph: RoadGraph) {
         return EdgePoint(nodes[edgeA[best]].id, nodes[edgeB[best]].id, bestQ!!, bestD)
     }
 
+    /** Mọi đoạn đường cách p không quá maxDistM (mỗi đoạn một điểm chiếu), không theo thứ tự nào. */
+    fun edge_points_within(p: LatLng, maxDistM: Double): List<EdgePoint> {
+        val kx = cos((p.lat * PI) / 180)
+        val out = ArrayList<EdgePoint>()
+        val seen = HashSet<Int>()
+        fun consider(e: Int) {
+            if (!seen.add(e)) return
+            val n = nodes[edgeA[e]]
+            val m = nodes[edgeB[e]]
+            val ax = n.pos.lng * kx
+            val ay = n.pos.lat
+            val dx = m.pos.lng * kx - ax
+            val dy = m.pos.lat - ay
+            val len2 = dx * dx + dy * dy
+            var t = if (len2 > 0) ((p.lng * kx - ax) * dx + (p.lat - ay) * dy) / len2 else 0.0
+            t = max(0.0, min(1.0, t))
+            val q = LatLng(n.pos.lat + t * (m.pos.lat - n.pos.lat), n.pos.lng + t * (m.pos.lng - n.pos.lng))
+            val d = haversine_distance(p, q)
+            if (d <= maxDistM) out.add(EdgePoint(n.id, m.id, q, d))
+        }
+        if (spatial && accepts(p)) {
+            rings(p, { maxDistM }) { c -> for (k in edgeStart[c] until edgeStart[c + 1]) consider(edgeItems[k]) }
+        } else {
+            for (e in edgeA.indices) consider(e)
+        }
+        return out
+    }
+
+    private var comp: IntArray? = null
+
+    /** Nhãn thành phần liên thông của nút (bỏ qua luật qua đường); -1 nếu nút không có trong đồ thị. */
+    fun component_of(id: String): Int {
+        val i = idOf[id] ?: return -1
+        val c = comp ?: build_components().also { comp = it }
+        return c[i]
+    }
+
+    private fun build_components(): IntArray {
+        val parent = IntArray(nodeCount) { it }
+        fun find(x: Int): Int {
+            var r = x
+            while (parent[r] != r) r = parent[r]
+            var y = x
+            while (parent[y] != r) {
+                val nx = parent[y]
+                parent[y] = r
+                y = nx
+            }
+            return r
+        }
+        for (e in edgeA.indices) {
+            val a = find(edgeA[e])
+            val b = find(edgeB[e])
+            if (a != b) parent[a] = b
+        }
+        return IntArray(nodeCount) { find(it) }
+    }
+
     /**
      * Nút bậc >= minDegree cách p không quá radius, gọi out(nút, khoảng cách) theo thứ tự chèn (như vòng lặp gốc).
      */

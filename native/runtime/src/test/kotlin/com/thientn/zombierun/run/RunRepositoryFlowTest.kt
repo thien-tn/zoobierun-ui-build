@@ -7,6 +7,7 @@ import com.thientn.zombierun.core.ItemResult
 import com.thientn.zombierun.core.Lang
 import com.thientn.zombierun.core.LatLng
 import com.thientn.zombierun.core.OverpassFetcher
+import com.thientn.zombierun.core.OverpassResponse
 import com.thientn.zombierun.core.RunRecord
 import com.thientn.zombierun.core.RunResult
 import com.thientn.zombierun.core.SessionEvent
@@ -103,7 +104,11 @@ class RunRepositoryFlowTest {
         )
 
         // ---------------------------------------------------------- init
-        repo.overpassFetcherOverride = OverpassFetcher { throw IOException("offline (test)") }
+        var roadsDown = true
+        repo.overpassFetcherOverride = OverpassFetcher {
+            if (roadsDown) throw IOException("offline (test)")
+            OverpassResponse(ok = true, status = 200) { """{"elements":[]}""" } // vùng không có con đường nào
+        }
         assertEquals(ItemResult.NOT_RUNNING, repo.useItem(ItemKind.FREEZE)) // trước init: không crash
         repo.init(app)
         repo.init(app) // gọi lại: không làm gì
@@ -135,7 +140,18 @@ class RunRepositoryFlowTest {
         assertEquals(SessionPhase.ARMING, repo.view.value!!.phase)
         assertTrue(repo.view.value!!.mock)
         assertEquals(LocationMode.REALTIME, repo.locationMode)
-        assertNotNull("Mock GPS tự đếm ngược khi đã có mẫu", repo.countdown.value)
+        // Không tải được dữ liệu đường: báo lỗi ở màn hình chuẩn bị, KHÔNG vào ván (kể cả khi bấm Bắt đầu).
+        waitUntil("báo lỗi dữ liệu đường") { repo.view.value!!.let { !it.roadReady && it.roadOffline } }
+        assertNull(repo.countdown.value)
+        repo.startCountdown()
+        idle(Duration.ofSeconds(4))
+        assertNull(repo.countdown.value)
+        assertEquals(SessionPhase.ARMING, repo.view.value!!.phase)
+        // Có mạng lại + bấm Thử lại → tải được → Mock GPS tự đếm ngược.
+        roadsDown = false
+        repo.retryRoads()
+        waitUntil("đếm ngược sau khi có dữ liệu đường") { repo.countdown.value != null }
+        assertTrue(repo.view.value!!.roadReady)
         idle(Duration.ofMillis(3_100))
         assertEquals(SessionPhase.RUNNING, repo.view.value!!.phase)
         idle(Duration.ofSeconds(1))
@@ -145,10 +161,15 @@ class RunRepositoryFlowTest {
 
         // ---------------------------------------------------------- vật phẩm khi đang chạy
         assertEquals(ItemResult.NOT_ENOUGH_EXP, repo.useItem(ItemKind.FREEZE)) // ví 3 < 5
-        // Chạy mô phỏng tới khi có zombie / cảnh báo sắp xuất hiện (đường offline: điểm sinh dự phòng).
+        // Chạy mô phỏng tới khi có zombie / cảnh báo sắp xuất hiện. Đường offline + luật chặt: zombie chỉ xuất hiện trên
+        // vệt người chạy đã đi (phía sau ≥ spawnMinM), nên người chạy giả lập phải thật sự di chuyển. Mock GPS chỉ bước
+        // khi có nhịp đồng hồ (RunService, không chạy trong test), nên test tự gõ nhịp 1 s/bước: mỗi nhịp người chạy đi
+        // 3 m và mô phỏng tiến 1 s.
+        repo.mockMoveTo(com.thientn.zombierun.core.destination_point(start, 0.0, 2_000.0))
+        val t0 = repo.clock()
         var target = false
-        for (i in 0 until 240) {
-            repo.session.sim_tick(0.5)
+        for (i in 0 until 400) {
+            repo.session.tick(t0 + (i + 1) * 1_000L)
             idle()
             val v = repo.view.value!!
             assertEquals("ván không được kết thúc sớm ở bước $i", SessionPhase.RUNNING, v.phase)
@@ -158,8 +179,11 @@ class RunRepositoryFlowTest {
             }
         }
         assertTrue("có zombie để đóng băng", target)
-        assertTrue(repo.view.value!!.roadOffline)
-        repo.session.set_wallet(12)
+        // Người chạy giả lập đã đi được một đoạn nên có EXP giả lập (tiêu trước, không vào ví bền): đặt ví sao cho sau
+        // khi mua FREEZE (5) ví bền còn đúng 7.
+        val mockExp = repo.view.value!!.rewards.runExp
+        assertTrue("EXP giả lập phải nhỏ hơn giá FREEZE: $mockExp", mockExp < ItemKind.FREEZE.cost)
+        repo.session.set_wallet(12 - mockExp)
         assertEquals(ItemResult.OK, repo.useItem(ItemKind.FREEZE))
         idle()
         assertEquals(7, repo.wallet.value)

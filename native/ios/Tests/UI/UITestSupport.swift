@@ -21,7 +21,8 @@ class ZRUITestCase: XCTestCase {
     func launch(demo: String? = nil, skipOnboarding: Bool = true, lang: String = "vi",
                 theme: String? = nil, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        var args: [String] = ["-zr_lang", lang]
+        // -zr_roads stub: Overpass giả (không phụ thuộc mạng); app chỉ vào ván khi đã tải được dữ liệu đường.
+        var args: [String] = ["-zr_lang", lang, "-zr_roads", "stub"]
         if skipOnboarding { args += ["-zr_skip_onboarding", "YES"] }
         if let demo { args += ["-zr_demo", demo] }
         if let theme { args += ["-zr_theme", theme] }

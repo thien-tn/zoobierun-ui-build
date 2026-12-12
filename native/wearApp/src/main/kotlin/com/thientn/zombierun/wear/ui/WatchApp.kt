@@ -573,8 +573,31 @@ private fun ArmingScreen(t: WearText, onCommand: (WatchCommand) -> Unit) {
             }
             GlyphIcon(Glyph.PIN, Accent, 20.dp)
             Spacer(Modifier.height(2.dp))
-            Label(t.arming, TextMain, 15.sp, weight = FontWeight.Bold, align = TextAlign.Center)
-            if (acc != null && acc.isFinite()) {
+            // Đã có GPS nhưng chưa có dữ liệu đường: không vào ván; tải lỗi thì báo + nút thử lại (dịch vụ cũng tự thử lại).
+            val roadWait = v != null && v.fix != null && !v.roadReady
+            val roadFailed = roadWait && v?.roadOffline == true
+            Label(
+                if (roadFailed) t.roadFailed else if (roadWait) t.roadLoading else t.arming,
+                if (roadFailed) Warning else TextMain,
+                if (roadWait) 13.sp else 15.sp,
+                weight = FontWeight.Bold,
+                align = TextAlign.Center,
+                maxLines = 3,
+            )
+            if (roadFailed) {
+                Spacer(Modifier.height(4.dp))
+                Label(
+                    t.retry,
+                    OnSignal,
+                    13.sp,
+                    modifier = Modifier
+                        .background(Accent, PillShape)
+                        .clickable { RunRepository.retryRoads() }
+                        .padding(horizontal = 14.dp, vertical = 5.dp),
+                    weight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            } else if (acc != null && acc.isFinite()) {
                 Label(String.format(Locale.US, t.gpsAccuracy, acc.roundToInt()), Muted, 12.sp, maxLines = 1)
             }
             val err = v?.takeIf { !it.mock && it.gps != GpsStatus.WAITING && it.gps != GpsStatus.OK }

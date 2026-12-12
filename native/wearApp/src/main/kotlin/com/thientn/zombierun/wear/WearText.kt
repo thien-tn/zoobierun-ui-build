@@ -64,6 +64,9 @@ class WearText private constructor(
     val frozen: String,
     val mockExp: String,
     val noRoads: String,
+    val roadLoading: String,
+    val roadFailed: String,
+    val retry: String,
 ) {
     companion object {
         private val VI = WearText(
@@ -124,6 +127,9 @@ class WearText private constructor(
             frozen = "Đóng băng %d s",
             mockExp = "giả lập",
             noRoads = "Không có dữ liệu đường",
+            roadLoading = "Đang tải dữ liệu đường…",
+            roadFailed = "Không tải được dữ liệu đường",
+            retry = "Thử lại",
         )
         private val JA = WearText(
             arming = "GPS待機中…",
@@ -183,6 +189,9 @@ class WearText private constructor(
             frozen = "凍結中 %d 秒",
             mockExp = "疑似",
             noRoads = "道路データなし",
+            roadLoading = "道路データ読み込み中…",
+            roadFailed = "道路データを読み込めません",
+            retry = "再試行",
         )
         private val EN = WearText(
             arming = "Waiting for GPS…",
@@ -242,6 +251,9 @@ class WearText private constructor(
             frozen = "Frozen %d s",
             mockExp = "mock",
             noRoads = "No street data",
+            roadLoading = "Loading street data…",
+            roadFailed = "Couldn't load street data",
+            retry = "Retry",
         )
 
         /** Ngôn ngữ của locale đồng hồ (vi / ja, còn lại en). */

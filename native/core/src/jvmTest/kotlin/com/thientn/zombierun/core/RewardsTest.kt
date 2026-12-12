@@ -22,8 +22,8 @@ class RewardsTest {
     private fun us(pos: LatLng, t: Double) = UserState(SmoothedFix(pos.lat, pos.lng, 5.0, (t * 1000).toLong(), 0.0, 0.0), false, t)
 
     /** Động cơ có đúng một zombie tại pos (không sinh thêm), đồng hồ ở t0. */
-    private fun one_zombie(pos: LatLng, graph: RoadGraph = grid, speedKmh: Double = 4.5, t0: Double = 100.0): ZombieEngine {
-        val e = ZombieEngine()
+    private fun one_zombie(pos: LatLng, graph: RoadGraph = grid, speedKmh: Double = 4.5, t0: Double = 100.0, legacy: Boolean = false): ZombieEngine {
+        val e = if (legacy) LegacyZombieEngine() else ZombieEngine()
         e.init_engine(rng = ZombieMulberry32(1), graph = graph, hordeSize = 1, baseSpeedKmh = speedKmh)
         val s = e.get_engine_state().copy(
             clockS = t0,
@@ -134,12 +134,13 @@ class RewardsTest {
 
     @Test
     fun decoy_offline_goes_straight_away_and_ignores_far_zombies() {
+        // Luật cũ của bản web. App native (luật chặt): lùi theo vệt chạy hoặc đứng yên — xem StrictRoadsRealOsmTest.
         val start = destination_point(center, 90.0, 150.0)
-        val e = one_zombie(start, graph = RoadGraph())
+        val e = one_zombie(start, graph = RoadGraph(), legacy = true)
         val target = destination_point(start, bearing(center, start), 200.0)
         assertEquals(listOf("z1"), e.lure_zombies(center, 400.0, 200.0, 190.0))
         assertEquals(listOf(target), e.current_zombies().single().path)
-        val far = one_zombie(destination_point(center, 90.0, 450.0), graph = RoadGraph())
+        val far = one_zombie(destination_point(center, 90.0, 450.0), graph = RoadGraph(), legacy = true)
         assertTrue(far.lure_zombies(center, 400.0, 200.0, 190.0).isEmpty())
     }
 
