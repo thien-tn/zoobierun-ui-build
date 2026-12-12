@@ -82,6 +82,11 @@ final class WorkoutManager {
         }
     }
 
+    #if DEBUG
+    /** Chỉ để chụp màn hình (DemoLaunch watch_health_denied): hiện thẻ thiếu quyền Sức khoẻ trên màn hình chờ. */
+    func demoSetDenied() { authDenied = true }
+    #endif
+
     /**
      * Chạy độc lập cần workout để giữ GPS và game chạy khi hạ cổ tay. Hỏi quyền nếu chưa hỏi, rồi trả true chỉ khi
      * được phép ghi workout. Bị từ chối → authDenied = true (màn hình chính hiện hướng dẫn bật lại quyền).

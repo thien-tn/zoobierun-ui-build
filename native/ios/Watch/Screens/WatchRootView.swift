@@ -70,18 +70,20 @@ struct WatchToastView: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 13))
+            .font(WatchFont.semibold(12))
             .foregroundColor(palette.text)
             .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(palette.surface.opacity(0.9)))
+            .lineLimit(3)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(WatchCardBackground(palette: palette, radius: 14))
+            .padding(.horizontal, 6)
             .padding(.bottom, 6)
     }
 }
 
-/** 3, 2, 1, rồi "Chạy!". */
+/** 3, 2, 1 trong vòng tròn màu nhấn (như điện thoại), rồi "Chạy!". */
 struct WatchCountdownView: View {
     let n: Int
     let text: WatchText
@@ -89,10 +91,23 @@ struct WatchCountdownView: View {
 
     var body: some View {
         ZStack {
-            palette.bg.opacity(0.85).ignoresSafeArea()
-            Text(n > 0 ? "\(n)" : text.go)
-                .font(.system(size: n > 0 ? 72 : 36, weight: .heavy, design: .rounded))
+            palette.bg.opacity(0.97).ignoresSafeArea()
+            Circle()
+                .strokeBorder(palette.accent.opacity(n > 0 ? 0.35 : 1), lineWidth: 6)
+                .frame(width: 132, height: 132)
+            if n > 0 {
+                Circle()
+                    .trim(from: 0, to: CGFloat(min(n, 3)) / 3)
+                    .stroke(palette.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .frame(width: 126, height: 126)
+            }
+            Text(n > 0 ? "\(n)" : text.go.uppercased())
+                .font(WatchFont.extrabold(n > 0 ? 68 : 28))
                 .foregroundColor(n > 0 ? palette.text : palette.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(maxWidth: 110)
         }
     }
 }
@@ -105,21 +120,27 @@ struct WatchPromptView: View {
     let onAnswer: (Bool) -> Void
 
     var body: some View {
+        let wait = prompt == .waitPhone
         ScrollView {
-            VStack(spacing: 8) {
-                Text(prompt == .waitPhone ? text.waitPhoneTitle : text.noPhoneTitle)
-                    .font(.headline)
-                    .foregroundColor(palette.accent)
+            VStack(spacing: 6) {
+                WatchBadgeIcon(systemName: wait ? "iphone" : "iphone.slash",
+                               color: wait ? palette.accent : palette.warning, diameter: 32)
+                Text(wait ? text.waitPhoneTitle : text.noPhoneTitle)
+                    .font(WatchFont.bold(15))
+                    .foregroundColor(wait ? palette.accent : palette.warning)
                     .multilineTextAlignment(.center)
-                Text(prompt == .waitPhone ? text.waitPhoneBody : text.noPhoneBody)
-                    .font(.system(size: 14))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(wait ? text.waitPhoneBody : text.noPhoneBody)
+                    .font(WatchFont.regular(12))
                     .foregroundColor(palette.text)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 if prompt == .noPhone {
-                    Button(text.runSolo) { onAnswer(true) }
-                        .buttonStyle(.borderedProminent)
+                    WatchPrimaryButton(title: text.runSolo, icon: "figure.run", palette: palette, height: 40,
+                                       size: 14) { onAnswer(true) }
+                        .padding(.top, 2)
                 }
-                Button(text.cancel) { onAnswer(false) }
+                WatchOutlineButton(title: text.cancel, palette: palette) { onAnswer(false) }
             }
             .padding(.horizontal, 4)
         }
