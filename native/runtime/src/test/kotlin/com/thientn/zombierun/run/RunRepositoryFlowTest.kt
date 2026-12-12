@@ -145,11 +145,13 @@ class RunRepositoryFlowTest {
 
         // ---------------------------------------------------------- vật phẩm khi đang chạy
         assertEquals(ItemResult.NOT_ENOUGH_EXP, repo.useItem(ItemKind.FREEZE)) // ví 3 < 5
-        // Chạy mô phỏng tới khi có zombie / cảnh báo sắp xuất hiện (đường offline: điểm sinh dự phòng).
+        // Chạy mô phỏng tới khi có zombie / cảnh báo sắp xuất hiện. Đường offline + luật chặt: zombie chỉ xuất hiện trên
+        // vệt người chạy đã đi (phía sau ≥ spawnMinM), nên người chạy giả lập phải thật sự di chuyển.
+        repo.mockMoveTo(com.thientn.zombierun.core.destination_point(start, 0.0, 2_000.0))
         var target = false
-        for (i in 0 until 240) {
+        for (i in 0 until 600) {
             repo.session.sim_tick(0.5)
-            idle()
+            idle(Duration.ofMillis(500))
             val v = repo.view.value!!
             assertEquals("ván không được kết thúc sớm ở bước $i", SessionPhase.RUNNING, v.phase)
             if (v.zombies.isNotEmpty() || v.pending.isNotEmpty()) {
