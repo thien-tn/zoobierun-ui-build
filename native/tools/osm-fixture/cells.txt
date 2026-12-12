@@ -1,0 +1,4 @@
+tokyo_shibuya 35.65,139.70,35.66,139.71
+tokyo_setagaya 35.64,139.65,35.65,139.66
+tokyo_riverside 35.61,139.62,35.62,139.63
+hanoi_hoankiem 21.02,105.85,21.03,105.86
