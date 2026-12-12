@@ -16,8 +16,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -255,29 +253,19 @@ private fun IdlePager(prefs: Prefs, hasSpeaker: Boolean, actions: WatchActions) 
 
 private const val IDLE_PAGES = 3
 
-/** Tranh minh hoạ (cùng bộ với thẻ chế độ của điện thoại) ở nửa trên, mờ dần xuống nền. */
+/**
+ * Tranh minh hoạ (cùng bộ với thẻ chế độ của điện thoại) ở nửa trên. Độ mờ dần xuống nền nằm sẵn trong kênh alpha của
+ * ảnh: không phủ lớp gradient (Brush) lên trên, vì lớp đó làm máy ảo Wear OS của CI tắt đột ngột.
+ */
 @Composable
 private fun HeroArt(modifier: Modifier) {
-    Box(modifier.fillMaxWidth().fillMaxHeight(0.5f)) {
-        Image(
-            painter = painterResource(R.drawable.wear_hero),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            alignment = Alignment.TopCenter,
-            contentScale = ContentScale.Crop,
-        )
-        val bg = Bg
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to bg.copy(alpha = 0.35f),
-                    0.45f to bg.copy(alpha = 0.45f),
-                    0.8f to bg.copy(alpha = 0.92f),
-                    1f to bg,
-                ),
-            ),
-        )
-    }
+    Image(
+        painter = painterResource(R.drawable.wear_hero),
+        contentDescription = null,
+        modifier = modifier.fillMaxWidth(),
+        alignment = Alignment.TopCenter,
+        contentScale = ContentScale.FillWidth,
+    )
 }
 
 @Composable
