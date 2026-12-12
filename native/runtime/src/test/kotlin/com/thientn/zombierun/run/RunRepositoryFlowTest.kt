@@ -164,7 +164,11 @@ class RunRepositoryFlowTest {
         }
         assertTrue("có zombie để đóng băng", target)
         assertTrue(repo.view.value!!.roadOffline)
-        repo.session.set_wallet(12)
+        // Người chạy giả lập đã đi được một đoạn nên có EXP giả lập (tiêu trước, không vào ví bền): đặt ví sao cho sau
+        // khi mua FREEZE (5) ví bền còn đúng 7.
+        val mockExp = repo.view.value!!.rewards.runExp
+        assertTrue("EXP giả lập phải nhỏ hơn giá FREEZE: $mockExp", mockExp < ItemKind.FREEZE.cost)
+        repo.session.set_wallet(12 - mockExp)
         assertEquals(ItemResult.OK, repo.useItem(ItemKind.FREEZE))
         idle()
         assertEquals(7, repo.wallet.value)
