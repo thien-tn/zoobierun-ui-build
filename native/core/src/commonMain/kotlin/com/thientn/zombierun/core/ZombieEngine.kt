@@ -190,6 +190,12 @@ class ZombieEngine(
      * tới điểm nối rồi theo vệt chạy tới người chạy. Xét theo thành phần để một đoạn đường cô lập / khác tầng nằm cạnh
      * người chạy (sân trên cao, lối đã bị lọc) không làm zombie mất lối.
      */
+    private var stalkAtS = -1.0
+    private var stalkGraph: RoadGraph? = null
+    private var stalkNodes = -1
+    private var stalkUser: LatLng? = null
+    private var stalkNear: List<EdgePoint> = emptyList()
+
     private fun anchors_for(g: RoadGraph, comp: Int): List<Anchor> {
         if (anchorsAtS != st.clockS || anchorsSize != trail.size || anchorsGraph !== g || anchorsNodes != g.nodes.size) {
             anchorCache.clear()
@@ -247,7 +253,8 @@ class ZombieEngine(
     private fun strict_route(g: RoadGraph, from: LatLng, user: LatLng): List<LatLng>? {
         if (g.nodes.isEmpty()) return null
         val se = nearest_edge_point(g, from, road.trailJoinM) ?: return null
-        for (a in anchors_for(g, component_of(g, se.a))) {
+        val comp = component_of(g, se.a)
+        for (a in anchors_for(g, comp)) {
             val p = shortest_path_between(g, se, a.ge) ?: continue
             val out = ArrayList<LatLng>(p.size + trail.size - a.idx + 1)
             for (q in p) push_point(out, q)
@@ -255,7 +262,31 @@ class ZombieEngine(
             push_point(out, user)
             return out
         }
-        return null
+        // Người chạy đang ở ngoài đường và chưa từng đi sát một đoạn đường nào của thành phần này (đứng trong nhà, sân,
+        // công viên chưa có lối trên bản đồ): zombie đi đường tới điểm trên đường gần người chạy nhất rồi ĐỨNG CHỜ ở đó,
+        // không băng qua chỗ không phải đường. Người chạy ra tới sát đường (≤ trailJoinM) là có điểm nối và bị đuổi tiếp.
+        val ge = stalk_point(g, comp, user) ?: return null
+        val p = shortest_path_between(g, se, ge) ?: return null
+        val out = ArrayList<LatLng>(p.size)
+        for (q in p) push_point(out, q)
+        return out
+    }
+
+    /**
+     * Điểm "rình": điểm trên đường (thuộc thành phần comp) gần người chạy nhất, trong maxSnapM. Bỏ qua nếu thành phần này
+     * xa người chạy hơn hẳn mạng lưới gần nhất (đảo đường cô lập ở xa không được dùng làm chỗ rình).
+     */
+    private fun stalk_point(g: RoadGraph, comp: Int, user: LatLng): EdgePoint? {
+        if (stalkAtS != st.clockS || stalkGraph !== g || stalkNodes != g.nodes.size || stalkUser != user) {
+            stalkAtS = st.clockS
+            stalkGraph = g
+            stalkNodes = g.nodes.size
+            stalkUser = user
+            stalkNear = edge_points_within(g, user, road.maxSnapM)
+        }
+        val best = stalkNear.minByOrNull { it.distM } ?: return null
+        val mine = stalkNear.filter { component_of(g, it.a) == comp }.minByOrNull { it.distM } ?: return null
+        return if (mine.distM <= best.distM + road.trailJoinM) mine else null
     }
 
     private fun push_point(out: ArrayList<LatLng>, p: LatLng) {
