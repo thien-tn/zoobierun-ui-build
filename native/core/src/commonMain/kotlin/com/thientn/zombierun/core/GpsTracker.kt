@@ -55,6 +55,10 @@ class GpsTracker(
     var locationSource: LocationSource? = null,
     private val onStatus: ((GpsStatus) -> Unit)? = null,
     private val onLog: (Map<String, Any?>) -> Unit = {},
+    /** Vị trí vừa được ĐẶT LẠI theo một mẫu tốt (bước nhảy không phải quãng đường chạy); gọi ngay trước onFix. */
+    private val onReseed: (() -> Unit)? = null,
+    /** Xem GpsConfig.firstFixAccuracyM; 0 = hành vi bản web (test đối chiếu với TS). */
+    firstFixAccuracyM: Double = Config.gps.firstFixAccuracyM,
 ) {
     private var prev: SmoothedFix? = null
     private var status: GpsStatus = GpsStatus.IDLE
@@ -72,6 +76,8 @@ class GpsTracker(
     private var reportedSpeed: Double? = null
     private var reportedAt: Long = 0
     private val relaxedCfg = Config.gps.copy(maxAccuracyM = Config.gps.relaxedAccuracyM)
+    private val firstCfg: GpsConfig? =
+        if (firstFixAccuracyM > Config.gps.maxAccuracyM) Config.gps.copy(maxAccuracyM = firstFixAccuracyM) else null
 
     private fun setStatus(s: GpsStatus) {
         if (s == status) return
@@ -85,8 +91,29 @@ class GpsTracker(
         rawAccuracy = if (raw.accuracy.isFinite()) raw.accuracy else rawAccuracy
         note_reported_speed(raw)
         // Lâu không có mẫu đạt chuẩn → nới ngưỡng accuracy (EMA đã tự giảm trọng số mẫu kém)
-        val relaxed = status != GpsStatus.MOCK && now() - lastGoodAt > Config.gps.relaxAfterS * 1000
-        val out = smooth_position(raw, prev, if (relaxed) relaxedCfg else Config.gps)
+        val real = status != GpsStatus.MOCK
+        val relaxed = real && now() - lastGoodAt > Config.gps.relaxAfterS * 1000
+        val before = prev
+        var out = when {
+            // Chưa có vị trí nào, hoặc vị trí đang giữ vẫn là mẫu yếu: nhận cả mẫu hơi yếu (không chờ relaxAfterS) để
+            // vào ván nhanh và vị trí vẫn được cập nhật trong lúc chờ mẫu tốt.
+            real && firstCfg != null && (before == null || before.accuracy > Config.gps.maxAccuracyM) ->
+                smooth_position(raw, before, firstCfg)
+            else -> smooth_position(raw, before, if (relaxed) relaxedCfg else Config.gps)
+        }
+        // Vị trí đang giữ là mẫu yếu (sai số > maxAccuracyM), nay có mẫu tốt nằm trong vùng sai số của nó: đặt lại
+        // theo mẫu tốt thay vì làm mượt (cổng tốc độ sẽ loại bước nhảy này và giữ vị trí sai hàng chục giây).
+        if (real && firstCfg != null && before != null && before.accuracy > Config.gps.maxAccuracyM &&
+            raw.accuracy.isFinite() && raw.accuracy <= Config.gps.maxAccuracyM && raw.timestamp > before.timestamp &&
+            haversine_distance(before.pos(), LatLng(raw.lat, raw.lng)) <= before.accuracy + raw.accuracy
+        ) {
+            val seeded = smooth_position(raw, null, Config.gps)
+            if (seeded != null) {
+                out = seeded
+                onLog(linkedMapOf("ev" to "gps_reseed", "accuracy" to js_round(raw.accuracy)))
+                onReseed?.invoke()
+            }
+        }
         if (out == null) {
             rejectedCount++
             onLog(linkedMapOf("ev" to "gps_rejected", "accuracy" to js_round(raw.accuracy)))

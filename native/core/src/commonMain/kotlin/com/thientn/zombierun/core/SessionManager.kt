@@ -123,6 +123,7 @@ class SessionManager(
             onUpdate()
         },
         onLog = { e -> log(e) },
+        onReseed = { skipNextDistance = true },
     )
 
     private fun log(e: Map<String, Any?>) {
