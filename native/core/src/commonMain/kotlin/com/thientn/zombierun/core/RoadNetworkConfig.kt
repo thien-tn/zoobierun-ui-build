@@ -2,13 +2,19 @@
 package com.thientn.zombierun.core
 
 data class OverpassConfig(
-    val url: String = "https://overpass-api.de/api/interpreter",
     /**
-     * Máy chủ Overpass dự phòng (cùng API). Máy chủ chính hay trả 429 / 502 / 504 khi quá tải; mỗi lần một ô tải
-     * thất bại, lần thử kế tiếp chuyển sang máy chủ kế tiếp trong danh sách [url] + [mirrors] (xoay vòng).
+     * Máy chủ Overpass thử trước. Đo ngày 2026-12-12 (workflow overpass-probe): overpass.private.coffee trả lời ~1 s
+     * nhưng có lúc trả HTTP 200 kèm trang lỗi; overpass-api.de ổn định hơn nhưng mất 30–40 s mỗi ô khi đông và CHẶN hẳn
+     * User-Agent mặc định của Android ("Dalvik/...": HTTP 200 + {"error": "...permanently banned..."}). Vì vậy: thử
+     * máy nhanh trước, lỗi thì thử ngay máy kia (RoadNetwork.fetch_cell), và app phải gửi User-Agent riêng.
      */
-    val mirrors: List<String> = listOf("https://overpass.private.coffee/api/interpreter"),
-    val timeoutMs: Long = 12_000,
+    val url: String = "https://overpass.private.coffee/api/interpreter",
+    /** Các máy chủ Overpass còn lại (cùng API), thử lần lượt khi máy trước lỗi. */
+    val mirrors: List<String> = listOf("https://overpass-api.de/api/interpreter"),
+    /** Hạn cho MỘT lần gọi một máy chủ (cũng là [timeout:N] của truy vấn). Bản web: 12 s. */
+    val timeoutMs: Long = 45_000,
+    /** Chỉ nhận phản hồi có mảng "elements" (false = như bản web: mọi JSON khác null đều coi là ô đã tải). */
+    val requireElements: Boolean = true,
     // Loại đường đi bộ/chạy được (trunk có vỉa hè; motorway bị loại).
     val highwayRegex: String =
         "^(trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|service|pedestrian|footway|path|track|cycleway|steps)$",

@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -124,22 +125,59 @@ class OffRoadRulesTest {
     }
 
     @Test
-    fun failed_cell_load_switches_to_the_mirror_server() = runTest {
+    fun failed_server_falls_over_to_the_next_one_within_the_same_load() = runTest {
         val pts = (0..12).map { 21.035 to 105.855 + it * 0.0005 }
         val urls = mutableListOf<String>()
         val net = RoadNetwork(scope = backgroundScope)
-        val main = RoadNetworkConfig.overpass.url
+        val first = RoadNetworkConfig.overpass.url
         net.init_road_network({ req ->
             urls.add(req.url)
-            if (req.url == main) OverpassResponse(false, 504) { "" } else OverpassResponse(true, 200) { osm(pts).toString() }
+            if (req.url == first) OverpassResponse(false, 504) { "" } else OverpassResponse(true, 200) { osm(pts).toString() }
         })
         val c = LatLng(21.035, 105.855)
-        assertEquals(LoadOutcome(ok = false, offline = false), net.load_area(c))
-        assertTrue(urls.all { it == main }, "lần đầu dùng máy chủ chính")
-        val n = urls.size
-        net.load_area(c)
-        assertTrue(urls.drop(n).isNotEmpty() && urls.drop(n).any { it in RoadNetworkConfig.overpass.mirrors }, "lần thử lại dùng máy chủ dự phòng")
+        assertEquals(LoadOutcome(ok = true, offline = false), net.load_area(c), "máy đầu lỗi: thử ngay máy kế tiếp")
+        assertTrue(first in urls && urls.any { it in RoadNetworkConfig.overpass.mirrors })
         assertEquals(13, net.get_graph().nodes.size)
+    }
+
+    /**
+     * Lỗi thật trên máy Android (2026-12-12): overpass-api.de trả HTTP 200 + {"error": "...permanently banned..."} cho
+     * User-Agent mặc định. Thân này KHÔNG được coi là "ô đã tải, không có đường": phải là lỗi (thử máy khác, rồi báo
+     * người dùng), nếu không app vào ván với đồ thị rỗng và không bao giờ có zombie.
+     */
+    @Test
+    fun http_200_without_elements_is_a_failed_load_not_an_empty_area() = runTest {
+        val pts = (0..12).map { 21.035 to 105.855 + it * 0.0005 }
+        val banned = """{"error": "Your queries are permanently banned from overpass-api.de. Please install your own Overpass API."}"""
+        val html = "<?xml version=\"1.0\"?><html><body><p><strong>Error</strong>: runtime error: open64: 2 No such file or directory</p></body></html>"
+        val logs = mutableListOf<RoadLog>()
+        val urls = mutableListOf<String>()
+        var bodies: (String) -> String = { banned }
+        val net = RoadNetwork(scope = backgroundScope)
+        net.init_road_network({ req ->
+            urls.add(req.url)
+            OverpassResponse(true, 200) { bodies(req.url) }
+        }) { logs.add(it) }
+        val c = LatLng(21.035, 105.855)
+        // Mọi máy chủ đều trả thân "bị cấm".
+        val r1 = net.load_area(c)
+        assertFalse(r1.ok)
+        assertTrue(logs.any { it is RoadLog.OverpassError && it.reason == "bad_body" && it.message?.contains("banned") == true })
+        assertEquals(0, net.get_graph().nodes.size)
+        assertEquals((listOf(RoadNetworkConfig.overpass.url) + RoadNetworkConfig.overpass.mirrors).toSet(), urls.toSet(), "đã thử mọi máy chủ")
+        // Trang lỗi HTML (HTTP 200) cũng là lỗi.
+        bodies = { html }
+        assertFalse(net.load_area(c).ok)
+        assertEquals(0, net.get_graph().nodes.size)
+        // Một máy trả trang lỗi, máy kia trả dữ liệu thật → tải được.
+        val good = RoadNetworkConfig.overpass.mirrors.first()
+        bodies = { url -> if (url == good) osm(pts).toString() else html }
+        assertEquals(LoadOutcome(ok = true, offline = false), net.load_area(c))
+        assertEquals(13, net.get_graph().nodes.size)
+        // Vùng thật sự không có đường (mảng elements rỗng) vẫn là tải được.
+        val net2 = RoadNetwork(scope = backgroundScope)
+        net2.init_road_network({ OverpassResponse(true, 200) { """{"version":0.6,"elements":[]}""" } })
+        assertEquals(LoadOutcome(ok = true, offline = false), net2.load_area(c))
     }
 
     /** Mô phỏng dài trên "thành phố" tổng hợp: người chạy đi ngẫu nhiên trên đường và cắt ngang các dãy nhà, có vật phẩm. */

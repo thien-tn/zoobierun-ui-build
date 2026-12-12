@@ -48,9 +48,10 @@ class OverpassCachedFetcher(
     constructor(files: FileStore, http: HttpPort, clocks: Clocks, logger: Logger?) :
         this(files, http, clocks, logger, RoadNetworkConfig.overpass, CACHE_TTL_MS, MAX_BACKOFF_MS, STALE_MAX_MS)
 
-    private var failures = 0
-    private var blockedUntil = 0L
-    private var lastErrorStatus = 0
+    /** Backoff theo TỪNG máy chủ (url): máy này quá tải không được chặn lần thử ngay sau đó sang máy dự phòng. */
+    private class Backoff(var failures: Int = 0, var blockedUntil: Long = 0L, var lastErrorStatus: Int = 0)
+
+    private val backoffs = HashMap<String, Backoff>()
 
     private fun log(msg: String) {
         logger?.log(TAG, msg)
@@ -69,10 +70,11 @@ class OverpassCachedFetcher(
         val hasStale = age != null && age < staleMaxMs
         val stale: suspend () -> String? = { if (hasStale) withContext(ioContext) { files.read(name) } else null }
 
-        if (clocks.wallMs() < blockedUntil) {
-            log("overpass backoff: bỏ qua đến ${blockedUntil - clocks.wallMs()} ms nữa")
+        val bo = backoffs.getOrPut(request.url) { Backoff() }
+        if (clocks.wallMs() < bo.blockedUntil) {
+            log("overpass backoff: bỏ qua đến ${bo.blockedUntil - clocks.wallMs()} ms nữa")
             stale()?.let { return staleResponse(it) }
-            return OverpassResponse(ok = false, status = lastErrorStatus) { "" }
+            return OverpassResponse(ok = false, status = bo.lastErrorStatus) { "" }
         }
 
         val timeout = if (hasStale) config.timeoutMs / 2 else config.timeoutMs
@@ -82,11 +84,11 @@ class OverpassCachedFetcher(
             throw HttpNetworkException(result.error ?: "network")
         }
         if (result.status == 429 || result.status >= 500) {
-            failures++
-            lastErrorStatus = result.status
-            val exp = (INITIAL_BACKOFF_MS shl (failures - 1).coerceAtMost(16)).coerceAtMost(maxBackoffMs)
+            bo.failures++
+            bo.lastErrorStatus = result.status
+            val exp = (INITIAL_BACKOFF_MS shl (bo.failures - 1).coerceAtMost(16)).coerceAtMost(maxBackoffMs)
             val wait = maxOf(exp, result.retryAfterS.coerceAtLeast(0) * 1000).coerceAtMost(maxBackoffMs)
-            blockedUntil = clocks.wallMs() + wait
+            bo.blockedUntil = clocks.wallMs() + wait
             log("overpass HTTP ${result.status}: chờ $wait ms")
             stale()?.let { return staleResponse(it) }
             return OverpassResponse(ok = false, status = result.status) { "" }
@@ -96,8 +98,8 @@ class OverpassCachedFetcher(
             stale()?.let { return staleResponse(it) }
             return OverpassResponse(ok = false, status = result.status) { "" }
         }
-        failures = 0
-        blockedUntil = 0
+        bo.failures = 0
+        bo.blockedUntil = 0
         if (overpass_body_cacheable(body)) {
             writeCache(name, body)
         } else {

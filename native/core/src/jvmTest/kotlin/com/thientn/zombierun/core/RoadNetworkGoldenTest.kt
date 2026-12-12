@@ -156,7 +156,7 @@ class RoadNetworkGoldenTest {
         val logs = mutableListOf<RoadLog>()
         val bboxRe = Regex("""]\(([^,]+),([^,]+),[^)]*\)""")
         val fetcher = OverpassFetcher { req ->
-            assertEquals(RoadNetworkConfig.overpass.url, req.url)
+            assertEquals(LEGACY_OVERPASS.url, req.url)
             assertEquals("POST", req.method)
             val q = java.net.URLDecoder.decode(req.body.removePrefix("data="), Charsets.UTF_8)
             bodies.add(q)
@@ -171,7 +171,7 @@ class RoadNetworkGoldenTest {
                 else -> OverpassResponse(true, 200) { cellJson(i, j) }
             }
         }
-        val net = RoadNetwork(scope = backgroundScope, overpass = OverpassConfig(mirrors = emptyList())) // bản TS chỉ có một máy chủ
+        val net = RoadNetwork(scope = backgroundScope, overpass = LEGACY_OVERPASS) // bản TS chỉ có một máy chủ
         net.init_road_network(fetcher) { logs.add(it) }
         val steps = g["load"]["steps"].jsonArray
         steps.forEachIndexed { k, s ->

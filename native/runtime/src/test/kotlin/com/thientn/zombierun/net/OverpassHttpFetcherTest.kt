@@ -91,6 +91,8 @@ class OverpassHttpFetcherTest {
         assertEquals(request().body, rec.body.readUtf8())
         assertEquals("application/x-www-form-urlencoded", rec.getHeader("Content-Type"))
         assertEquals("application/json", rec.getHeader("Accept"))
+        // Overpass chặn User-Agent mặc định của Android: luôn phải gửi tên riêng.
+        assertEquals(OverpassHttpFetcher.USER_AGENT, rec.getHeader("User-Agent"))
         assertEquals(1, cacheFiles().size)
     }
 
