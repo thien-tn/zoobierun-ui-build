@@ -569,13 +569,25 @@ class SessionScenariosTest {
     }
 
     @Test
-    fun no_road_data_after_wait_falls_back_to_offline_chase() {
-        val h = H(hordeSize = 1, loadArea = { LoadOutcome(ok = false, offline = true) }, engine = ZombieEngine(graphProvider = { RoadGraph() }), graph = null)
-        h.startReal(h.game(horde = 1))
-        h.drive(SessionConfig().roadWaitS - 1)
-        assertTrue(h.view().zombies.isEmpty() && h.view().pending.isEmpty(), "còn trong thời gian chờ")
-        h.drive(20.0)
-        assertTrue(h.view().zombies.isNotEmpty() || h.view().pending.isNotEmpty(), "hết thời gian chờ: chế độ dự phòng offline")
+    fun no_road_data_zombies_follow_the_runners_own_trail() {
+        val engine = ZombieEngine(graphProvider = { RoadGraph() })
+        val h = H(hordeSize = 2, loadArea = { LoadOutcome(ok = false, offline = true) }, engine = engine, graph = null)
+        h.startReal(h.game(horde = 2))
+        h.drive(SessionConfig().roadWaitS + 20)
+        assertTrue(h.view().zombies.isEmpty() && h.view().pending.isEmpty(), "đứng yên, không có đường và chưa có vệt chạy: không sinh zombie ngoài đường")
+        var t = 0.0
+        var seen = false
+        while (t < 240 && h.sm.get_phase() == SessionPhase.RUNNING) {
+            h.drive(1.0, speed = 3.0)
+            t += 1.0
+            val trail = engine.trail_points() + h.pos
+            for (z in h.view().zombies) {
+                seen = true
+                val d = (1 until trail.size).minOf { i -> haversine_distance(z.pos, move_toward(trail[i - 1], trail[i], minOf(haversine_distance(trail[i - 1], trail[i]), haversine_distance(trail[i - 1], z.pos)))) }
+                assertTrue(d <= 1.0, "t=$t zombie ${z.id} cách vệt chạy $d m")
+            }
+        }
+        assertTrue(seen, "chạy đủ xa thì zombie xuất hiện phía sau, trên vệt đã chạy")
     }
 
     @Test

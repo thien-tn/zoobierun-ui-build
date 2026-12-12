@@ -302,7 +302,7 @@ class CoreEdgeCasesTest {
     // ------------------------------------------------------------ ZombieEngine
     @Test
     fun engine_restore_rejects_non_object_and_set_graph_is_used() {
-        val e = ZombieEngine()
+        val e = LegacyZombieEngine()
         e.init_engine(rng = ZombieMulberry32(1), graph = ZombieFixtures.grid(), hordeSize = 0)
         val before = e.get_engine_state()
         assertFalse(e.restore_engine_state(JsonNull))

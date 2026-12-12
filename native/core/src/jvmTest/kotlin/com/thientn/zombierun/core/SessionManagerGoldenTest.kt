@@ -205,7 +205,7 @@ class SessionManagerGoldenTest {
         var clock = g["t0"].jsonPrimitive.long
         val now = { clock }
         val kv = MemoryKV()
-        val engine = ZombieEngine()
+        val engine = LegacyZombieEngine()
         val audio = AudioCoach(ManualScheduler(clock))
         val store = Store(kv, now)
         val geo = FakeLocationSource()

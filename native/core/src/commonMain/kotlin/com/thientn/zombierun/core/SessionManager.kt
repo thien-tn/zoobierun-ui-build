@@ -408,6 +408,8 @@ class SessionManager(
         } else {
             expBaseM = distanceM // snapshot cũ: không tính EXP cho quãng đường đã chạy trước đó
         }
+        // Vệt chạy (luật chặt: zombie ngoài đường chỉ đi theo vệt người chạy) không nằm trong snapshot động cơ.
+        engine.seed_trail(snap.track.map { LatLng(it.lat, it.lng) } + listOfNotNull(snap.lastFix?.pos()))
         val eng = engine.get_engine_state()
         zombies = eng.zombies
         pending = eng.pending

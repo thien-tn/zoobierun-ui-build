@@ -49,6 +49,13 @@ class RoadNetwork(
     private var merged: RoadGraph = empty_graph()
     private var generation = 0 // tăng mỗi lần init: kết quả fetch của phiên cũ bị bỏ
 
+    /** Máy chủ Overpass đang dùng: chỉ số trong [url] + mirrors; xoay sang máy kế tiếp sau mỗi lần tải ô thất bại. */
+    private var serverIdx = 0
+    private fun server_url(): String = if (serverIdx == 0) overpass.url else overpass.mirrors[serverIdx - 1]
+    private fun next_server() {
+        serverIdx = (serverIdx + 1) % (overpass.mirrors.size + 1)
+    }
+
     /**
      * Nơi parse JSON Overpass và dựng đồ thị của một ô (hàm thuần, không đụng trạng thái chung). Mặc định
      * (EmptyCoroutineContext) = luồng gọi load_area như bản TS (test tất định). App đặt Dispatchers.Default để phản hồi
@@ -112,7 +119,7 @@ class RoadNetwork(
             val r = withTimeout(overpass.timeoutMs) {
                 val res = f.fetch(
                     OverpassRequest(
-                        url = overpass.url,
+                        url = server_url(),
                         method = "POST",
                         body = "data=" + encode_uri_component(build_query(i, j, road, overpass)),
                         headers = mapOf("Content-Type" to "application/x-www-form-urlencoded"),
@@ -197,6 +204,7 @@ class RoadNetwork(
                 jobs.add(p)
             }
             val results = jobs.awaitAll()
+            if (results.any { !it.ok }) next_server() // một lần cho cả lượt tải (các ô tải song song cùng một máy chủ)
             evict(needed)
             return LoadOutcome(ok = results.all { it.ok }, offline = results.any { it.offline })
         } catch (e: CancellationException) {

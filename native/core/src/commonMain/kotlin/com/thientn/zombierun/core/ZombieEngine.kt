@@ -46,6 +46,9 @@ class ZombieEngine(
         private var head = 0
         private var view: List<LatLng>? = null
 
+        /** Điểm mốc vừa đi qua (đầu kia của đoạn đang đi); null khi chưa đi qua điểm nào. Không lưu snapshot. */
+        var prev: LatLng? = null
+
         fun set_path(p: List<LatLng>) {
             route = p
             head = 0
@@ -56,6 +59,7 @@ class ZombieEngine(
         fun path_first() = route[head]
         fun path_last() = route[route.size - 1]
         fun path_pop() {
+            prev = route[head]
             head++
             view = null
         }
@@ -96,6 +100,19 @@ class ZombieEngine(
 
     /** Zombie vừa lập đường thất bại (không có lối đi hợp lệ): chờ tới lần lập lại kế tiếp. Không lưu snapshot. */
     private var noRoute = HashSet<String>()
+
+    /**
+     * Vệt đường người chạy đã đi (điểm cách nhau ≥ trailStepM, cũ → mới). Luật chặt: ngoài mạng lưới đường, zombie chỉ
+     * được đi theo vệt này. Không nằm trong snapshot của động cơ: SessionManager nạp lại từ track khi khôi phục ván.
+     */
+    private val trail = ArrayList<LatLng>()
+    private val strict = road.strictRoads
+    private val strictCfg = road.copy(maxSnapM = road.trailJoinM)
+    private var anchorsAtS = Double.NaN
+    private var anchorsSize = -1
+    private var anchorsGraph: RoadGraph? = null
+    private var anchorsNodes = -1
+    private val anchorCache = HashMap<Int, List<Anchor>>()
 
     /** Dữ liệu đường đang được tải (xem set_roads_pending). Không lưu snapshot. */
     private var roadsPending = false
@@ -139,6 +156,7 @@ class ZombieEngine(
         st = fresh_state(hordeSize ?: cfg.hordeSize, baseSpeedKmh ?: cfg.baseSpeedKmh, difficulty ?: Difficulty.HARD)
         noRoute = HashSet()
         decoyEnded.clear()
+        trail.clear()
     }
 
     /** Tiện ích: khởi tạo theo thông số ván chơi (như engine_opts ở session_manager.ts). */
@@ -147,6 +165,118 @@ class ZombieEngine(
 
     fun set_engine_graph(g: RoadGraph) {
         explicitGraph = g
+    }
+
+    /** Nạp lại vệt chạy (khôi phục ván dở): các điểm người chạy đã đi qua, cũ → mới. */
+    fun seed_trail(points: List<LatLng>) {
+        trail.clear()
+        for (p in points) add_trail(p)
+    }
+
+    /** Vệt chạy hiện có (bản sao; dùng cho test / gỡ lỗi). */
+    fun trail_points(): List<LatLng> = trail.toList()
+
+    private fun add_trail(p: LatLng) {
+        if (trail.isNotEmpty() && haversine_distance(trail[trail.size - 1], p) < road.trailStepM) return
+        trail.add(p)
+        if (trail.size > road.trailMaxPoints) trail.subList(0, trail.size - road.trailMaxPoints * 3 / 4).clear()
+    }
+
+    private class Anchor(val idx: Int, val ge: EdgePoint)
+
+    /**
+     * "Điểm nối" cho một thành phần liên thông của mạng lưới: các điểm vệt chạy mới nhất nằm sát (≤ trailJoinM) một đoạn
+     * đường THUỘC thành phần đó, mới → cũ, tối đa ANCHOR_COUNT điểm cách nhau ≥ ANCHOR_GAP_M dọc vệt. Zombie đi đường
+     * tới điểm nối rồi theo vệt chạy tới người chạy. Xét theo thành phần để một đoạn đường cô lập / khác tầng nằm cạnh
+     * người chạy (sân trên cao, lối đã bị lọc) không làm zombie mất lối.
+     */
+    private fun anchors_for(g: RoadGraph, comp: Int): List<Anchor> {
+        if (anchorsAtS != st.clockS || anchorsSize != trail.size || anchorsGraph !== g || anchorsNodes != g.nodes.size) {
+            anchorCache.clear()
+            anchorsAtS = st.clockS
+            anchorsSize = trail.size
+            anchorsGraph = g
+            anchorsNodes = g.nodes.size
+        }
+        return anchorCache.getOrPut(comp) {
+            val out = ArrayList<Anchor>(ANCHOR_COUNT)
+            var i = trail.size - 1
+            val stop = max(0, trail.size - ANCHOR_SCAN)
+            var sinceLast = Double.POSITIVE_INFINITY
+            while (i >= stop && out.size < ANCHOR_COUNT) {
+                if (sinceLast >= ANCHOR_GAP_M) {
+                    val ge = edge_points_within(g, trail[i], road.trailJoinM)
+                        .filter { component_of(g, it.a) == comp }
+                        .minByOrNull { it.distM }
+                    if (ge != null) {
+                        out.add(Anchor(i, ge))
+                        sinceLast = 0.0
+                    }
+                }
+                if (i > 0) sinceLast += haversine_distance(trail[i], trail[i - 1])
+                i--
+            }
+            out
+        }
+    }
+
+    /** Đoạn vệt chạy gần p nhất (trong maxM): trả chỉ số điểm CUỐI của đoạn (đi tiếp từ đó), -1 nếu không có. */
+    private fun trail_segment_near(p: LatLng, maxM: Double): Int {
+        if (trail.isEmpty()) return -1
+        if (trail.size == 1) return if (haversine_distance(p, trail[0]) <= maxM) 0 else -1
+        var minD = Double.POSITIVE_INFINITY
+        for (i in 1 until trail.size) minD = min(minD, segment_distance(p, trail[i - 1], trail[i]))
+        if (minD > maxM) return -1
+        // Nhiều đoạn gần như nhau (vệt tự cắt / chạy lại đường cũ) → lấy đoạn mới nhất: gần người chạy hơn dọc vệt.
+        val limit = min(maxM, minD + TRAIL_TIE_M)
+        for (i in trail.size - 1 downTo 1) if (segment_distance(p, trail[i - 1], trail[i]) <= limit) return i
+        return -1
+    }
+
+    private fun segment_distance(p: LatLng, a: LatLng, b: LatLng): Double {
+        val kx = kotlin.math.cos(p.lat * kotlin.math.PI / 180)
+        val ax = a.lng * kx
+        val dx = b.lng * kx - ax
+        val dy = b.lat - a.lat
+        val len2 = dx * dx + dy * dy
+        val t = if (len2 > 0) (((p.lng * kx - ax) * dx + (p.lat - a.lat) * dy) / len2).coerceIn(0.0, 1.0) else 0.0
+        return haversine_distance(p, LatLng(a.lat + t * (b.lat - a.lat), a.lng + t * (b.lng - a.lng)))
+    }
+
+    /** Luật chặt: lối đi hợp lệ từ một điểm trên đường tới người chạy (đường → điểm nối → vệt chạy), null nếu không có. */
+    private fun strict_route(g: RoadGraph, from: LatLng, user: LatLng): List<LatLng>? {
+        if (g.nodes.isEmpty()) return null
+        val se = nearest_edge_point(g, from, road.trailJoinM) ?: return null
+        for (a in anchors_for(g, component_of(g, se.a))) {
+            val p = shortest_path_between(g, se, a.ge) ?: continue
+            val out = ArrayList<LatLng>(p.size + trail.size - a.idx + 1)
+            for (q in p) push_point(out, q)
+            for (i in a.idx until trail.size) push_point(out, trail[i])
+            push_point(out, user)
+            return out
+        }
+        return null
+    }
+
+    private fun push_point(out: ArrayList<LatLng>, p: LatLng) {
+        if (out.isEmpty() || haversine_distance(out[out.size - 1], p) > POINT_EPS_M) out.add(p)
+    }
+
+    private fun reachable(g: RoadGraph, from: LatLng, user: LatLng): Boolean =
+        if (strict) strict_route(g, from, user) != null else shortest_path(g, from, user, road) != null
+
+    /** Luật chặt, không có lối đi trên đường: điểm sinh nằm trên vệt chạy, phía sau người chạy [spawnMinM, spawnMaxM] dọc vệt. */
+    private fun trail_spawn(user: LatLng): SpawnPoint? {
+        val cands = ArrayList<Int>()
+        var along = 0.0
+        var i = trail.size - 1
+        while (i > 0 && along <= cfg.spawnMaxM) {
+            along += haversine_distance(trail[i], trail[i - 1])
+            i--
+            if (along >= cfg.spawnMinM && along <= cfg.spawnMaxM && haversine_distance(trail[i], user) >= cfg.spawnMinM / 2) cands.add(i)
+        }
+        if (cands.isEmpty()) return null
+        return SpawnPoint(trail[cands[rnd_index(cands.size)]], null)
     }
 
     /**
@@ -275,7 +405,7 @@ class ZombieEngine(
                 val group = cands.filterTo(mutableListOf()) { bearing_to_direction(heading, it.bearingDeg) in dirs }
                 while (group.isNotEmpty()) {
                     val c = group.removeAt(rnd_index(group.size))
-                    if (shortest_path(g, c.pos, user, road) != null) return SpawnPoint(c.pos, c.id)
+                    if (reachable(g, c.pos, user)) return SpawnPoint(c.pos, c.id)
                 }
             }
         }
@@ -290,12 +420,14 @@ class ZombieEngine(
             var k = 0
             while (k < SPAWN_NODE_TRIES && nodes.isNotEmpty()) {
                 val n = nodes.removeAt(rnd_index(nodes.size))
-                if (shortest_path(g, n.pos, user, road) != null) return SpawnPoint(n.pos, n.id)
+                if (reachable(g, n.pos, user)) return SpawnPoint(n.pos, n.id)
                 k++
             }
-            return null
+            // Có đường nhưng không lối nào tới được người chạy (vd đang ở giữa công viên): luật chặt → sinh trên vệt chạy.
+            return if (strict) trail_spawn(user) else null
         }
         if (roadsPending) return null // dữ liệu đường đang tải: chờ, không sinh ngoài đường
+        if (strict) return trail_spawn(user) // không có dữ liệu đường: zombie đuổi theo đúng vệt người chạy đã đi
         val dist = spawnMinM + rng() * (spawnMaxM - spawnMinM)
         val brg = (heading + lo + rng() * (hi - lo)) % 360
         return SpawnPoint(destination_point(user, brg, dist), null)
@@ -308,6 +440,10 @@ class ZombieEngine(
      * còn đường quanh zombie → đứng chờ; không có dữ liệu đường (offline) → snapped=false, đuổi thẳng.
      */
     private fun plan_path(z: MZombie, user: LatLng) {
+        if (strict) {
+            plan_path_strict(z, user)
+            return
+        }
         val p = shortest_path(graph(), z.pos, user, road)
         if (p != null) {
             z.snapped = true
@@ -327,6 +463,92 @@ class ZombieEngine(
         z.snapped = onRoads
     }
 
+    /**
+     * Luật chặt: (1) đang ở trên đường → đi đường tới điểm nối rồi theo vệt chạy; (2) đang ở trên vệt chạy → đi tiếp
+     * theo vệt; (3) không có lối nào → đứng chờ tại chỗ. Không bao giờ đi thẳng tới người chạy.
+     */
+    private fun plan_path_strict(z: MZombie, user: LatLng) {
+        val g = graph()
+        val onEdge = g.nodes.isNotEmpty() && nearest_edge_point(g, z.pos, SAME_POINT_M) != null
+        if (!onEdge && !z.path_empty()) {
+            // Đang ở ngoài đường (trên vệt chạy hoặc trên đoạn nối): đi tiếp tới điểm mốc đang hướng tới rồi mới tính
+            // tiếp từ đó. Nếu lập lại từ vị trí hiện tại, zombie sẽ quay về mép đường mỗi lần lập đường và không bao
+            // giờ đi hết đoạn nối.
+            val t = z.path_first()
+            val ti = trail_segment_near(t, road.trailStepM)
+            val rest: List<LatLng>? = if (ti >= 0) trail.subList(ti, trail.size) + user else strict_route(g, t, user)
+            if (rest != null) {
+                val out = ArrayList<LatLng>(rest.size + 1)
+                out.add(t)
+                for (q in rest) push_point(out, q)
+                z.snapped = ti < 0
+                z.set_path(out)
+                noRoute.remove(z.id)
+                return
+            }
+        }
+        if (g.nodes.isNotEmpty()) {
+            val p = route_from_segment(g, z, user) ?: strict_route(g, z.pos, user)
+            if (p != null) {
+                z.snapped = true
+                z.set_path(p)
+                noRoute.remove(z.id)
+                return
+            }
+        }
+        val ti = trail_segment_near(z.pos, road.trailJoinM)
+        if (ti >= 0) {
+            val out = ArrayList<LatLng>(trail.size - ti + 1)
+            for (i in ti until trail.size) push_point(out, trail[i])
+            push_point(out, user)
+            z.snapped = false
+            z.set_path(out)
+            noRoute.remove(z.id)
+            return
+        }
+        if (roadsPending && !z.path_empty()) {
+            noRoute.add(z.id) // dữ liệu đường đang tải: đi hết đường cũ rồi chờ
+            return
+        }
+        z.set_path(emptyList())
+        noRoute.add(z.id)
+    }
+
+    private fun is_node(g: RoadGraph, p: LatLng): Boolean = nearest_node(g, p, SAME_POINT_M) != null
+
+    private fun path_len(from: LatLng, p: List<LatLng>): Double {
+        var d = 0.0
+        var a = from
+        for (b in p) {
+            d += haversine_distance(a, b)
+            a = b
+        }
+        return d
+    }
+
+    /**
+     * Zombie đang ở giữa một đoạn đường P→T (hai nút nó vừa rời và đang tới): lập đường từ chính hai đầu đoạn đó thay vì
+     * "bám" lại theo hình học. Bám theo hình học có thể nhảy sang một đường khác tầng chạy ngang qua (cầu vượt, cầu đi
+     * bộ, đường dưới gầm cầu) dù hai đường không nối nhau. null = không xác định được đoạn đang đi.
+     */
+    private fun route_from_segment(g: RoadGraph, z: MZombie, user: LatLng): List<LatLng>? {
+        val p = z.prev ?: return null
+        if (z.path_empty()) return null
+        val t = z.path_first()
+        if (haversine_distance(p, t) <= SAME_POINT_M || !is_node(g, p) || !is_node(g, t)) return null
+        if (segment_distance(z.pos, p, t) > SAME_POINT_M) return null
+        val viaT = strict_route(g, t, user)
+        val viaP = strict_route(g, p, user)
+        if (viaT == null && viaP == null) return null
+        val costT = if (viaT != null) path_len(z.pos, viaT) else Double.POSITIVE_INFINITY
+        val costP = if (viaP != null) path_len(z.pos, viaP) else Double.POSITIVE_INFINITY
+        if (costP < costT) {
+            z.prev = t // quay đầu: đoạn đang đi giờ là T→P
+            return viaP
+        }
+        return viaT
+    }
+
     private fun move_zombie(z: MZombie, user: LatLng, dt: Double, now: Double) {
         if (st.decoys.isNotEmpty()) {
             val d = st.decoys[z.id]
@@ -341,6 +563,7 @@ class ZombieEngine(
         while (remaining > 0) {
             val target: LatLng = when {
                 !z.path_empty() -> z.path_first()
+                strict -> break // luật chặt: hết đường thì chờ lập đường mới, không bao giờ đi thẳng
                 // Hết đường: chỉ rời đường một đoạn ngắn (sai số GPS) để chạm người chơi; offline thì đuổi thẳng.
                 !z.snapped || haversine_distance(z.pos, user) <= road.finalHopMaxM -> user
                 else -> break
@@ -458,6 +681,11 @@ class ZombieEngine(
                 z.set_path(path)
                 z.snapped = true
                 target = z.path_last()
+            } else if (strict) {
+                // Luật chặt: không có lối ra xa trên đường → lùi theo vệt chạy (ra xa người chạy); không có thì đứng yên.
+                val back = trail_back_path(z.pos, awayM)
+                z.set_path(back ?: emptyList())
+                target = if (back != null) z.path_last() else z.pos
             } else if (has_roads_near(z.pos, road.maxSnapM)) {
                 // Có đường nhưng không có lối ra xa (ngõ cụt...): đứng yên tại chỗ tới hết hạn, KHÔNG rời đường.
                 z.set_path(emptyList())
@@ -471,6 +699,23 @@ class ZombieEngine(
             out.add(z.id)
         }
         return out
+    }
+
+    /** Lùi theo vệt chạy (về phía điểm cũ) chừng [awayM] kể từ đoạn vệt gần [from] nhất; null nếu không ở trên vệt. */
+    private fun trail_back_path(from: LatLng, awayM: Double): List<LatLng>? {
+        val ti = trail_segment_near(from, road.trailJoinM)
+        if (ti <= 0) return null
+        val out = ArrayList<LatLng>()
+        var acc = 0.0
+        var prev = from
+        var i = ti - 1
+        while (i >= 0 && acc < awayM) {
+            acc += haversine_distance(prev, trail[i])
+            push_point(out, trail[i])
+            prev = trail[i]
+            i--
+        }
+        return out.ifEmpty { null }
     }
 
     /** Đường trên mạng lưới tới nút dụ tốt nhất (gần điểm lý tưởng nhất, ở phía xa người chạy), null nếu không có. */
@@ -488,7 +733,7 @@ class ZombieEngine(
         }
         cands.sortBy { it.score }
         for (c in cands.take(DECOY_PATH_TRIES)) {
-            val p = shortest_path(g, from, c.pos, road)
+            val p = shortest_path(g, from, c.pos, if (strict) strictCfg else road)
             if (!p.isNullOrEmpty()) return p
         }
         return null
@@ -503,6 +748,7 @@ class ZombieEngine(
         val now = if (user_state.elapsedS.isFinite()) user_state.elapsedS else st.clockS + step
         st.clockS = now
         val user = LatLng(user_state.fix.lat, user_state.fix.lng)
+        if (strict) add_trail(user)
         val fh = user_state.fix.headingDeg
         if (fh != null && fh.isFinite()) st.lastHeading = fh
         val heading = st.lastHeading ?: 0.0
@@ -606,6 +852,11 @@ class ZombieEngine(
         private val EMPTY_GRAPH = RoadGraph()
         private const val SPAWN_NODE_TRIES = 8
         private const val SPAWN_RETRY_S = 2.0
+        private const val ANCHOR_COUNT = 3
+        private const val ANCHOR_GAP_M = 30.0
+        private const val ANCHOR_SCAN = 800
+        private const val TRAIL_TIE_M = 1.0
+        private const val POINT_EPS_M = 0.05
 
         // DECOY: điểm lý tưởng = awayM × hệ số theo hướng ra xa; nút ứng viên trong [awayM, awayM × MAX] và lệch ≤ góc này.
         private const val DECOY_IDEAL_FACTOR = 1.25

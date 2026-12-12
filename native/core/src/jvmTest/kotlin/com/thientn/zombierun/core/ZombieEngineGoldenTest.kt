@@ -188,7 +188,7 @@ class ZombieEngineGoldenTest {
                     },
                 )
             }
-            var engine = ZombieEngine()
+            var engine = LegacyZombieEngine()
             engine.init_engine(
                 rng = rng,
                 graph = graph,
@@ -216,10 +216,10 @@ class ZombieEngineGoldenTest {
                         val tsJson = run["tsState"].str()!!
                         assertState(Json.parseToJsonElement(tsJson), engine.get_engine_state(), "$w.tsState")
                         val mine = engine.get_engine_state()
-                        val probe = ZombieEngine()
+                        val probe = LegacyZombieEngine()
                         assertTrue(probe.restore_engine_state(engine.get_engine_state_json()), "$w: restore JSON Kotlin")
                         assertEquals(mine, probe.get_engine_state(), "$w: round-trip JSON Kotlin")
-                        val e2 = ZombieEngine()
+                        val e2 = LegacyZombieEngine()
                         e2.init_engine(rng = rng, graph = graph, onLog = onLog)
                         assertTrue(e2.restore_engine_state(tsJson), "$w: restore JSON TS")
                         engine = e2

@@ -123,6 +123,25 @@ class OffRoadRulesTest {
         assertEquals(done, calls) // đã tải xong: không gọi lại
     }
 
+    @Test
+    fun failed_cell_load_switches_to_the_mirror_server() = runTest {
+        val pts = (0..12).map { 21.035 to 105.855 + it * 0.0005 }
+        val urls = mutableListOf<String>()
+        val net = RoadNetwork(scope = backgroundScope)
+        val main = RoadNetworkConfig.overpass.url
+        net.init_road_network({ req ->
+            urls.add(req.url)
+            if (req.url == main) OverpassResponse(false, 504) { "" } else OverpassResponse(true, 200) { osm(pts).toString() }
+        })
+        val c = LatLng(21.035, 105.855)
+        assertEquals(LoadOutcome(ok = false, offline = false), net.load_area(c))
+        assertTrue(urls.all { it == main }, "lần đầu dùng máy chủ chính")
+        val n = urls.size
+        net.load_area(c)
+        assertTrue(urls.drop(n).isNotEmpty() && urls.drop(n).any { it in RoadNetworkConfig.overpass.mirrors }, "lần thử lại dùng máy chủ dự phòng")
+        assertEquals(13, net.get_graph().nodes.size)
+    }
+
     /** Mô phỏng dài trên "thành phố" tổng hợp: người chạy đi ngẫu nhiên trên đường và cắt ngang các dãy nhà, có vật phẩm. */
     @Test
     fun zombies_never_leave_roads_while_road_data_is_loaded() {

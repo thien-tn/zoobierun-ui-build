@@ -26,7 +26,7 @@ class ZombieEngineTest {
     private val DT = ZombieEngineConfig.sim.tickMs / 1000.0
     private val grid = ZombieFixtures.grid()
     private val C = ZombieFixtures.center()
-    private var e = ZombieEngine()
+    private var e = LegacyZombieEngine()
 
     private fun us(pos: LatLng, t: Double, speed: Double = 0.0, heading: Double? = 0.0, paused: Boolean = false) =
         UserState(SmoothedFix(pos.lat, pos.lng, 5.0, (t * 1000).toLong(), speed, heading), paused, t)
@@ -227,7 +227,7 @@ class ZombieEngineTest {
         val rsCopy = ZombieMulberry32(0).also { it.state = rs.state }
         val a = run(40.0, 120.0, 1.5) { path(it) }.map { it.r }
 
-        e = ZombieEngine()
+        e = LegacyZombieEngine()
         e.init_engine(rng = rsCopy, graph = grid, hordeSize = 4)
         assertTrue(e.restore_engine_state(snap))
         val b = run(40.0, 120.0, 1.5) { path(it) }.map { it.r }
@@ -368,7 +368,7 @@ class ZombieEngineTest {
         val before = e.get_engine_state()
         assertTrue(before.zombies.size + before.pending.size > 0)
         // "crash": engine mới, rng khác
-        e = ZombieEngine(graphProvider = { grid })
+        e = LegacyZombieEngine(graphProvider = { grid })
         e.init_engine(rng = ZombieMulberry32(99))
         assertTrue(e.restore_engine_state(saved))
         assertEquals(before, e.get_engine_state())
@@ -419,7 +419,7 @@ class ZombieEngineTest {
             val zs = (1..40).map { i ->
                 Zombie("z$i", kinds[i % 3], far[(rnd() * far.size).toInt()].pos, emptyList(), true, 0.0)
             }
-            e = ZombieEngine()
+            e = LegacyZombieEngine()
             e.init_engine(rng = rnd, graph = g, hordeSize = 40)
             val s0 = e.get_engine_state()
             assertTrue(

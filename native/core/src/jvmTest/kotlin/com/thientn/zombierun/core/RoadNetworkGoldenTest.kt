@@ -171,7 +171,7 @@ class RoadNetworkGoldenTest {
                 else -> OverpassResponse(true, 200) { cellJson(i, j) }
             }
         }
-        val net = RoadNetwork(scope = backgroundScope)
+        val net = RoadNetwork(scope = backgroundScope, overpass = OverpassConfig(mirrors = emptyList())) // bản TS chỉ có một máy chủ
         net.init_road_network(fetcher) { logs.add(it) }
         val steps = g["load"]["steps"].jsonArray
         steps.forEachIndexed { k, s ->
