@@ -79,10 +79,11 @@ struct RunScreen: View {
                 }
                 if mapFailed {
                     Text(model.text(AppStr.mapFailed))
-                        .font(.caption)
+                        .font(ZFont.ui(13))
                         .foregroundStyle(c.warning)
-                        .padding(8)
-                        .background(ThemeColors.panel, in: RoundedRectangle(cornerRadius: 10))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .hudPanel(radius: 14, ring: c.warning)
                 }
                 middle(v, expanded: expanded, paused: paused)
                 if expanded {
@@ -94,10 +95,14 @@ struct RunScreen: View {
             .padding(12)
 
             if confirmEnd {
-                OverlayDialog(message: model.t(StrKey.endconfirm)) {
+                OverlayDialog(
+                    message: model.t(StrKey.endconfirm),
+                    detail: "\(Formatters.duration(v.elapsedS)) · \(Formatters.distance(v.distanceM))",
+                    symbol: "flag.fill"
+                ) {
                     OutlineButton(title: model.t(StrKey.endno)) { confirmEnd = false }
                         .accessibilityIdentifier("end.cancel")
-                    FilledButton(title: model.t(StrKey.endyes), color: c.danger, height: 52) {
+                    FilledButton(title: model.t(StrKey.endyes), color: c.danger, height: 56) {
                         confirmEnd = false
                         model.controller.finish()
                         model.refresh()
@@ -150,11 +155,11 @@ struct RunScreen: View {
                 }
                 if roadNote {
                     Text(model.t(StrKey.roadoffline))
-                        .font(.caption)
+                        .font(ZFont.ui(13))
                         .foregroundStyle(c.warning)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(ThemeColors.panel, in: RoundedRectangle(cornerRadius: 10))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .hudPanel(radius: 14, ring: c.warning)
                 }
                 Spacer()
             }
@@ -162,29 +167,7 @@ struct RunScreen: View {
             .allowsHitTesting(false)
 
             if paused {
-                // Mất quyền vị trí giữa phiên (PauseReason.PERMISSION): báo lý do + nút mở Cài đặt, như thông báo
-                // "Cấp quyền" của RunService Android.
-                let lostLocation = v.pauseReason?.id == "permission"
-                VStack(spacing: 6) {
-                    Text(model.t(v.pauseReason?.id == "auto" ? StrKey.autopaused : StrKey.paused))
-                        .font(.system(size: 22, weight: .heavy))
-                        .foregroundStyle(c.warning)
-                        .multilineTextAlignment(.center)
-                    Text("\(Formatters.duration(v.elapsedS)) · \(Formatters.distance(v.distanceM))")
-                        .foregroundStyle(c.text)
-                    if lostLocation {
-                        Text(model.text(AppStr.locationLost))
-                            .font(.callout)
-                            .foregroundStyle(c.text)
-                            .multilineTextAlignment(.center)
-                        OutlineButton(title: model.text(AppStr.locationGrant)) { RunStarter.openSettings() }
-                            .accessibilityIdentifier("run.grantLocation")
-                    }
-                }
-                .padding(20)
-                .background(ThemeColors.panel, in: RoundedRectangle(cornerRadius: 16))
-                .padding(.horizontal, 24)
-                .allowsHitTesting(lostLocation)
+                pauseCard(v)
             }
 
             VStack {
@@ -202,41 +185,94 @@ struct RunScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    /// Khung tạm dừng giữa màn hình: biểu tượng tạm dừng, tiêu đề, thời gian · quãng đường. Mất quyền vị trí giữa
+    /// phiên (PauseReason.PERMISSION): thêm lý do + nút mở Cài đặt, như thông báo "Cấp quyền" của RunService Android.
+    private func pauseCard(_ v: SessionView) -> some View {
+        let c = model.colors
+        let lostLocation = v.pauseReason?.id == "permission"
+        return VStack(spacing: 8) {
+            Image(systemName: lostLocation ? "location.slash.fill" : "pause.fill")
+                .font(.system(size: 22, weight: .heavy))
+                .foregroundStyle(c.onAccent)
+                .frame(width: 52, height: 52)
+                .background(c.warning, in: Circle())
+                .accessibilityHidden(true)
+            Text(model.t(v.pauseReason?.id == "auto" ? StrKey.autopaused : StrKey.paused))
+                .font(ZFont.ui(24, .heavy))
+                .foregroundStyle(c.warning)
+                .multilineTextAlignment(.center)
+            Text("\(Formatters.duration(v.elapsedS)) · \(Formatters.distance(v.distanceM))")
+                .font(ZFont.digits(20, .bold))
+                .foregroundStyle(c.text)
+            if lostLocation {
+                Text(model.text(AppStr.locationLost))
+                    .font(ZFont.ui(15))
+                    .foregroundStyle(c.text)
+                    .multilineTextAlignment(.center)
+                OutlineButton(title: model.text(AppStr.locationGrant), symbol: "location.fill") {
+                    RunStarter.openSettings()
+                }
+                .accessibilityIdentifier("run.grantLocation")
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 22)
+        .frame(maxWidth: .infinity)
+        .hudPanel(radius: 24)
+        .padding(.horizontal, 16)
+        .allowsHitTesting(lostLocation)
+    }
+
     private func bottomRow(_ v: SessionView, expanded: Bool, paused: Bool) -> some View {
         let c = model.colors
-        let h: CGFloat = expanded ? 60 : 56
+        let h: CGFloat = 60
         return HStack(spacing: 10) {
             if !expanded {
                 // Rộng cố định: trước đây layoutPriority(1) làm nút Tiếp tục bị ép còn rộng 0 khi tạm dừng.
                 ExpPill(rewards: v.rewards, onOpen: { toggleHud(expanded: false) })
-                    .frame(width: 112, height: h)
+                    .frame(width: 124, height: h)
             }
             if paused {
-                FilledButton(title: model.t(StrKey.resume), height: h) {
+                FilledButton(title: model.t(StrKey.resume), height: h, symbol: expanded ? "play.fill" : nil) {
                     model.controller.resume()
                     model.refresh()
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("run.resume")
             } else {
-                Button {
-                    model.controller.pause()
-                    model.refresh()
-                } label: {
-                    Text(model.t(StrKey.pause))
-                        .font(.title3.weight(.bold))
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, minHeight: h)
-                        .foregroundStyle(c.text)
-                        .background(ThemeColors.panel, in: RoundedRectangle(cornerRadius: 28))
-                        .overlay(RoundedRectangle(cornerRadius: 28).stroke(c.outline, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("run.pause")
+                pauseButton(height: h, withSymbol: expanded)
             }
             FilledButton(title: model.t(StrKey.end), color: c.danger, height: h) { confirmEnd = true }
                 .accessibilityIdentifier("run.end")
         }
+    }
+
+    /// Nút Tạm dừng: nền khung HUD, viền mảnh (biểu tượng chỉ hiện khi hàng nút đủ rộng, tức HUD mở rộng).
+    private func pauseButton(height: CGFloat, withSymbol: Bool) -> some View {
+        let c = model.colors
+        let shape = RoundedRectangle(cornerRadius: ZShape.button, style: .continuous)
+        return Button {
+            model.controller.pause()
+            model.refresh()
+        } label: {
+            HStack(spacing: 8) {
+                if withSymbol {
+                    Image(systemName: "pause.fill").font(.system(size: 16, weight: .bold)).accessibilityHidden(true)
+                }
+                Text(model.t(StrKey.pause))
+                    .font(ZFont.ui(18, .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .foregroundStyle(c.text)
+            .background(ThemeColors.panel, in: shape)
+            .overlay(shape.stroke(c.outline, lineWidth: 1))
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("run.pause")
     }
 
     /// Tắt hoạt ảnh khi hệ thống bật Giảm chuyển động.

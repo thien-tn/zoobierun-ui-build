@@ -32,6 +32,8 @@ struct RootView: View {
                 .allowsHitTesting(false)
             }
         }
+        // Phông mặc định của app (Be Vietnam Pro) cho mọi chữ không đặt phông riêng.
+        .font(ZFont.ui(16))
         // Chữ lớn (prefs.largeText): tối thiểu xLarge, vẫn theo cỡ chữ hệ thống nếu lớn hơn.
         .dynamicTypeSize(model.prefs.largeText ? DynamicTypeSize.xLarge ... DynamicTypeSize.accessibility5
                                                  : DynamicTypeSize.xSmall ... DynamicTypeSize.accessibility5)
@@ -55,7 +57,7 @@ struct RootView: View {
     private var content: some View {
         let ph = model.phase
         if ph == SessionPhase.arming {
-            ArmingView()
+            ArmingView().padding(.top, 1)
         } else if ph == SessionPhase.running || ph == SessionPhase.paused {
             RunScreen()
         } else if ph == SessionPhase.ended {
@@ -65,6 +67,7 @@ struct RootView: View {
                     model.controller.resetToIdle()
                     model.refresh()
                 })
+                .padding(.top, 1)
             } else {
                 Color.clear.onAppear {
                     model.controller.resetToIdle()
@@ -72,9 +75,10 @@ struct RootView: View {
                 }
             }
         } else if !model.prefs.onboarded {
-            OnboardingView()
+            OnboardingView().padding(.top, 1)
         } else {
-            idleContent
+            // Lề trên 1 pt: nội dung cuộn không còn vẽ lấn lên vùng thanh trạng thái / Dynamic Island.
+            idleContent.padding(.top, 1)
         }
     }
 
@@ -104,12 +108,12 @@ struct ToastText: View {
 
     var body: some View {
         Text(text)
-            .font(.subheadline)
+            .font(ZFont.ui(15, .medium))
             .foregroundStyle(model.colors.text)
             .lineLimit(3)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(ThemeColors.panel, in: RoundedRectangle(cornerRadius: 12))
+            .background(ThemeColors.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityAddTraits(.updatesFrequently)
     }
 }
