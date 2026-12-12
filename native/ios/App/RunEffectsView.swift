@@ -47,7 +47,7 @@ struct RunEffectsLayer: View {
         switch fx.kind {
         case .exp:
             Text(model.text(AppStr.expGained))
-                .font(.system(size: 28, weight: .heavy))
+                .font(ZFont.ui(28, .heavy))
                 .foregroundStyle(c.accent)
                 .offset(y: -60 - 80 * progress)
                 .opacity(1 - progress)

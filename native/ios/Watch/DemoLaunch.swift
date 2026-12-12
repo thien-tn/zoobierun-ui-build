@@ -2,6 +2,10 @@
 // trên simulator không có iPhone ghép đôi. Cảnh dựng bằng AppController.loadDemo (DemoScenarios, có sẵn tên watch_*);
 // riêng watch_paired_run dùng WatchView giả như nhận từ điện thoại.
 //   watch_home, watch_modes, watch_solo_run, watch_paired_run, watch_danger, watch_results, watch_suggest_paired
+// Cảnh thêm chỉ có ở Swift (kiểu mới 12/2026, không cần cảnh riêng trong DemoScenarios):
+//   watch_arming, watch_countdown (cảnh "arming" / "countdown" của điện thoại chạy trên controller đồng hồ),
+//   watch_items, watch_controls, watch_end_confirm (trang 2 / 3 của phiên solo), watch_paused, watch_caught (phiên ghép
+//   giả), watch_settings, watch_history, watch_wait_phone, watch_no_phone, watch_health_denied.
 #if DEBUG
 import Foundation
 import ZombieCore
@@ -28,6 +32,39 @@ enum DemoLaunch {
             session.modes.set(WatchRunMode.solo)
             session.modes.suggestDismissed = false
             session.modes.reachOverride = ModeSelection.reachValue("NEARBY")
+        case "watch_arming":
+            _ = c.loadDemo(name: "arming")
+        case "watch_countdown":
+            _ = c.loadDemo(name: "countdown")
+        case "watch_items", "watch_controls", "watch_end_confirm":
+            _ = c.loadDemo(name: "watch_solo_run")
+            session.demoScreen = String(name.dropFirst("watch_".count))
+        case "watch_paused":
+            _ = c.loadDemo(name: "watch_home")
+            var v = base(lang)
+            v.ph = "paused"
+            v.us = []
+            session.demoPhone = v
+            session.demoScreen = "controls"
+        case "watch_caught":
+            _ = c.loadDemo(name: "watch_home")
+            var v = base(lang)
+            v.ph = "ended"
+            v.th = "caught"
+            v.nd = 0
+            session.demoPhone = v
+        case "watch_settings", "watch_history":
+            _ = c.loadDemo(name: "watch_home")
+            session.demoScreen = String(name.dropFirst("watch_".count))
+        case "watch_wait_phone":
+            _ = c.loadDemo(name: "watch_home")
+            session.prompt = .waitPhone
+        case "watch_no_phone":
+            _ = c.loadDemo(name: "watch_home")
+            session.prompt = .noPhone
+        case "watch_health_denied":
+            _ = c.loadDemo(name: "watch_home")
+            session.workout.demoSetDenied()
         default:
             // watch_home, watch_solo_run, watch_danger, watch_results: cảnh tất định của DemoScenarios (Kotlin).
             _ = c.loadDemo(name: name)

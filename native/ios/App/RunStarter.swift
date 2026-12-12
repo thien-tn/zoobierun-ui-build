@@ -167,15 +167,15 @@ struct PermissionOverlays: View {
     var body: some View {
         ZStack {
             if starter.showPriming {
-                OverlayDialog(message: model.t(StrKey.ob4title) + "\n\n" + model.ios(.permNote)) {
-                    OutlineButton(title: model.t(StrKey.cancel)) { starter.primingCancelled() }
+                OverlayDialog(message: model.t(StrKey.ob4title), detail: model.ios(.permNote)) {
+                    OutlineButton(title: model.t(StrKey.cancel), height: 52) { starter.primingCancelled() }
                     FilledButton(title: model.ios(.permContinue), height: 52) { starter.primingAccepted() }
                         .accessibilityIdentifier("permission.continue")
                 }
             }
             if starter.showDenied {
-                OverlayDialog(message: model.ios(.permDeniedTitle) + "\n\n" + model.text(AppStr.locationNeeded)) {
-                    OutlineButton(title: model.t(StrKey.close)) { starter.showDenied = false }
+                OverlayDialog(message: model.ios(.permDeniedTitle), detail: model.text(AppStr.locationNeeded)) {
+                    OutlineButton(title: model.t(StrKey.close), height: 52) { starter.showDenied = false }
                     FilledButton(title: model.text(AppStr.obSettings), height: 52) {
                         starter.showDenied = false
                         RunStarter.openSettings()

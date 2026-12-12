@@ -70,7 +70,7 @@ build mặc định gồm cả `arm64`; Kotlin target `watchosArm64` + `watchosD
   `handleIncoming(json:controller:)` cho sendMessage (trả ack → replyHandler), userInfo (trả rack → transferUserInfo)
   và applicationContext ("wctx" → `link.watchSolo`); `currentContext()` khi WCSession kích hoạt lại. Từ điển WCSession
   luôn là `[LinkCodecKt.LINK_PAYLOAD_KEY ("j"): <json>]` ở cả hai chiều; không còn JSON tự dựng trong Swift.
-- UI test: `home.mock` là Toggle (giá trị "1"/"0"), KHÔNG vào thẳng ARMING: `startMockRun` bật toggle rồi bấm
+- UI test: `home.mock` là nút biểu tượng bật/tắt (accessibilityValue "1"/"0"), KHÔNG vào thẳng ARMING: `startMockRun` bật toggle rồi bấm
   `home.start`; phiên mock tự đếm ngược khi có mẫu đầu tiên (không cần `arming.go`). Huỷ ARMING test bằng demo `arming`
   (đồng hồ giả, không tự đếm ngược).
 - MapLibre 7.1: `allowsRotating/allowsTilting` không tồn tại → `isRotateEnabled/isPitchEnabled`.

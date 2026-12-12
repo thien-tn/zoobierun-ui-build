@@ -14,7 +14,9 @@
 set -euo pipefail
 
 BUNDLE_WATCH="com.thientn.zombierun.watchkitapp"
-WATCH_DEMOS="watch_home watch_modes watch_solo_run watch_paired_run watch_danger watch_results watch_suggest_paired"
+WATCH_DEMOS="watch_home watch_modes watch_solo_run watch_paired_run watch_danger watch_results watch_suggest_paired \
+watch_arming watch_countdown watch_items watch_controls watch_end_confirm watch_paused watch_caught watch_settings \
+watch_history watch_wait_phone watch_no_phone watch_health_denied"
 
 # In một file PNG ra log dạng base64 (python3 có sẵn trên runner macOS; base64 của macOS khác GNU).
 print_png() {

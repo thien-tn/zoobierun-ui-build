@@ -15,11 +15,73 @@ final class ScreenshotTests: ZRUITestCase {
             // Chờ bản đồ / animation ổn định (tile bản đồ tải qua mạng).
             _ = app.wait(for: .runningForeground, timeout: 10)
             Thread.sleep(forTimeInterval: name.hasPrefix("run") ? 4 : 2)
-            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-            shot.name = name
-            shot.lifetime = .keepAlways
-            add(shot)
+            shoot(name)
             app.terminate()
         }
+    }
+
+    /// Các màn không có cảnh demo riêng: hướng dẫn 5 bước, ví EXP, cài đặt, chọn giọng, tạm dừng.
+    @MainActor
+    func testCaptureFlowScreens() {
+        continueAfterFailure = true
+
+        var app = launch(skipOnboarding: false, lang: "vi", extra: ["-zr_onboarding", "YES"])
+        if app.el("onboarding.next").waitForExistence(timeout: 10) {
+            for i in 1...5 {
+                Thread.sleep(forTimeInterval: 1)
+                shoot("onboarding_\(i)")
+                if i < 5 { app.el("onboarding.next").tap() }
+            }
+        }
+        app.terminate()
+
+        app = launch(demo: "home", skipOnboarding: true, lang: "vi")
+        if app.el("home.wallet").waitForExistence(timeout: 10) {
+            app.el("home.wallet").tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            shoot("home_wallet")
+            if app.el("wallet.close").waitForExistence(timeout: 3) { app.el("wallet.close").tap() }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        if app.el("home.settings").waitForExistence(timeout: 5) {
+            app.el("home.settings").tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            shoot("settings")
+            if app.el("settings.voices").waitForExistence(timeout: 3) {
+                app.el("settings.voices").tap()
+                Thread.sleep(forTimeInterval: 1.5)
+                shoot("settings_voices")
+            }
+        }
+        app.terminate()
+
+        app = launch(demo: "home", skipOnboarding: true, lang: "vi")
+        if app.el("home.settings").waitForExistence(timeout: 10) {
+            app.el("home.settings").tap()
+            Thread.sleep(forTimeInterval: 1)
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 1.5)
+            shoot("settings_bottom")
+        }
+        app.terminate()
+
+        app = launch(demo: "run_start", skipOnboarding: true, lang: "vi")
+        if app.el("run.pause").waitForExistence(timeout: 15) {
+            Thread.sleep(forTimeInterval: 3)
+            app.el("run.pause").tap()
+            if app.el("run.resume").waitForExistence(timeout: 5) {
+                Thread.sleep(forTimeInterval: 1)
+                shoot("run_paused")
+            }
+        }
+        app.terminate()
+    }
+
+    @MainActor
+    private func shoot(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
     }
 }

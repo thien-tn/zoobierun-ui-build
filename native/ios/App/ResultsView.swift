@@ -18,32 +18,26 @@ struct ResultsView: View {
         let c = model.colors
         let r = record
         ZStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(model.t(Labels.result(r.result)))
-                        .font(.system(size: 32, weight: .heavy))
-                        .foregroundStyle(resultColor)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(model.t(subKey)).foregroundStyle(c.muted)
-                    if r.mock {
-                        Text(model.t(StrKey.mocktag)).font(.footnote).foregroundStyle(c.warning)
-                    }
-                    records
-                    stats
-                    expBlock
-                    shareButton
-                    if fresh {
-                        FilledButton(title: model.t(StrKey.playagain)) {
-                            model.controller.resetToIdle()
-                            model.refresh()
-                            starter.start(model)
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 12) {
+                        hero
+                        records
+                        statGrid
+                        if r.mock && hasExp {
+                            Text(model.text(AppStr.expMock))
+                                .font(ZFont.ui(13))
+                                .foregroundStyle(c.warning)
+                                .multilineTextAlignment(.center)
                         }
-                        .accessibilityIdentifier("results.again")
                     }
-                    OutlineButton(title: model.t(fresh ? StrKey.home : StrKey.back), height: 56, action: onDone)
-                        .accessibilityIdentifier("results.done")
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, ZShape.side)
+                    .padding(.top, 16)
+                    .padding(.bottom, 12)
                 }
-                .padding(24)
+                .scrollIndicators(.hidden)
+                buttons
             }
             if showFx {
                 if r.result == RunResult.survived {
@@ -62,16 +56,48 @@ struct ResultsView: View {
     }
 
     private var resultColor: Color {
-        let c = model.colors
-        if record.result == RunResult.survived { return c.accent }
-        if record.result == RunResult.caught { return c.danger }
-        return c.warning
+        return ResultStyle.color(record.result, model.colors)
     }
 
     private var subKey: StrKey {
         if record.result == RunResult.survived { return StrKey.resultsurvivedsub }
         if record.result == RunResult.caught { return StrKey.resultcaughtsub }
         return StrKey.resultabortedsub
+    }
+
+    /// Đầu màn: vòng tròn biểu tượng kết quả, tiêu đề lớn màu kết quả, câu phụ, viên "giả lập".
+    private var hero: some View {
+        let c = model.colors
+        let color = resultColor
+        return VStack(spacing: 10) {
+            Image(systemName: ResultStyle.symbol(record.result))
+                .font(.system(size: 40, weight: .heavy))
+                .foregroundStyle(color)
+                .frame(width: 104, height: 104)
+                .background(color.opacity(0.16), in: Circle())
+                .overlay(Circle().stroke(color, lineWidth: 2))
+                .accessibilityHidden(true)
+            Text(model.t(Labels.result(record.result)))
+                .font(ZFont.ui(34, .heavy))
+                .foregroundStyle(color)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
+            Text(model.t(subKey))
+                .font(ZFont.ui(16))
+                .foregroundStyle(c.muted)
+                .multilineTextAlignment(.center)
+            if record.mock {
+                Text(model.t(StrKey.mocktag))
+                    .font(ZFont.ui(13, .bold))
+                    .foregroundStyle(c.onAccent)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 5)
+                    .background(c.warning, in: Capsule())
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 
     /// Kỷ lục (so với các lần chạy khác).
@@ -82,50 +108,100 @@ struct ResultsView: View {
         let bestTime = others.filter { $0.result == RunResult.survived }.map { $0.durationS }.max() ?? 0
         // Header ObjC: StrKey.newrecorddistance / StrKey.newrecordtime (K/N viết thường tên mục enum camelCase).
         if !others.isEmpty && record.distanceM > bestDist {
-            Text(model.t(StrKey.newrecorddistance)).font(.headline).foregroundStyle(model.colors.accent)
+            recordLine(model.t(StrKey.newrecorddistance))
         }
         if record.result == RunResult.survived && bestTime > 0 && record.durationS > bestTime {
-            Text(model.t(StrKey.newrecordtime)).font(.headline).foregroundStyle(model.colors.accent)
+            recordLine(model.t(StrKey.newrecordtime))
         }
     }
 
-    private var stats: some View {
-        let r = record
-        return VStack(spacing: 12) {
-            HStack {
-                StatView(label: model.t(StrKey.statdistance), value: Formatters.distance(r.distanceM))
-                StatView(label: model.t(StrKey.stattime), value: Formatters.duration(r.durationS))
-            }
-            HStack {
-                StatView(label: model.t(StrKey.statavg), value: Formatters.speed(r.avgSpeedMps))
-                StatView(label: model.t(StrKey.statpace), value: Formatters.pace(r.avgSpeedMps))
-            }
-            if let s = r.stats {
-                HStack {
-                    StatView(label: model.t(StrKey.statzombies), value: String(s.zombiesSeen))
-                    StatView(label: model.t(StrKey.statclosecalls), value: String(s.closeCalls))
-                }
-                StatView(label: model.t(StrKey.statmaxspeed), value: Formatters.speed(s.maxSpeedMps))
-            }
+    private func recordLine(_ text: String) -> some View {
+        let c = model.colors
+        return HStack(spacing: 6) {
+            Image(systemName: "trophy.fill").font(.system(size: 14, weight: .bold)).accessibilityHidden(true)
+            Text(text).font(ZFont.ui(15, .bold))
         }
+        .foregroundStyle(c.accent)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+        .background(c.surface, in: Capsule())
+        .overlay(Capsule().stroke(c.accent, lineWidth: 1))
     }
 
-    /// EXP + vật phẩm (bản ghi cũ không có: ẩn). Mock GPS: EXP chỉ để xem, không vào ví.
-    @ViewBuilder
-    private var expBlock: some View {
+    /// Bản ghi có EXP / vật phẩm (bản ghi cũ không có: ẩn các ô đó).
+    private var hasExp: Bool {
         let r = record
-        if r.exp != nil || r.defeated != nil || r.itemsUsed != nil {
+        return r.exp != nil || r.defeated != nil || r.itemsUsed != nil
+    }
+
+    /// Mọi số liệu của phiên theo thứ tự hiện: (nhãn, giá trị).
+    private var statItems: [(String, String)] {
+        let r = record
+        var out: [(String, String)] = [
+            (model.t(StrKey.statdistance), Formatters.distance(r.distanceM)),
+            (model.t(StrKey.stattime), Formatters.duration(r.durationS)),
+            (model.t(StrKey.statavg), Formatters.speed(r.avgSpeedMps)),
+            (model.t(StrKey.statpace), Formatters.pace(r.avgSpeedMps)),
+        ]
+        if let s = r.stats {
+            out.append((model.t(StrKey.statzombies), String(s.zombiesSeen)))
+            out.append((model.t(StrKey.statclosecalls), String(s.closeCalls)))
+            out.append((model.t(StrKey.statmaxspeed), Formatters.speed(s.maxSpeedMps)))
+        }
+        if hasExp {
+            // Mock GPS: EXP chỉ để xem, không vào ví.
             let exp = r.exp?.intValue ?? 0
             let value = r.mock ? "+\(exp) (\(model.text(AppStr.expMockShort)))" : "+\(exp)"
-            StatView(label: model.text(AppStr.resExp), value: value)
-            if r.mock {
-                Text(model.text(AppStr.expMock)).font(.caption).foregroundStyle(model.colors.warning)
+            out.append((model.text(AppStr.resExp), value))
+            out.append((model.text(AppStr.resDefeated), String(r.defeated?.intValue ?? 0)))
+            out.append((model.text(AppStr.resItems), String(r.itemsUsed?.intValue ?? 0)))
+        }
+        return out
+    }
+
+    /// Lưới 3 cột các ô số liệu.
+    private var statGrid: some View {
+        let items = statItems
+        let cols = [
+            GridItem(.flexible(), spacing: 8, alignment: .top),
+            GridItem(.flexible(), spacing: 8, alignment: .top),
+            GridItem(.flexible(), spacing: 8, alignment: .top),
+        ]
+        // Ô lẻ ở hàng cuối (1 hoặc 2 ô) trải hết chiều ngang thay vì để trống cột.
+        let full = items.count - items.count % 3
+        return VStack(spacing: 8) {
+            LazyVGrid(columns: cols, spacing: 8) {
+                ForEach(0..<full, id: \.self) { i in
+                    StatTile(label: items[i].0, value: items[i].1)
+                }
             }
-            HStack {
-                StatView(label: model.text(AppStr.resDefeated), value: String(r.defeated?.intValue ?? 0))
-                StatView(label: model.text(AppStr.resItems), value: String(r.itemsUsed?.intValue ?? 0))
+            if full < items.count {
+                HStack(spacing: 8) {
+                    ForEach(full..<items.count, id: \.self) { i in
+                        StatTile(label: items[i].0, value: items[i].1)
+                    }
+                }
             }
         }
+    }
+
+    /// Hàng nút cố định ở đáy: Chia sẻ, Chạy lại (chỉ khi vừa kết thúc), Trang chính / Quay lại.
+    private var buttons: some View {
+        VStack(spacing: 10) {
+            shareButton
+            if fresh {
+                FilledButton(title: model.t(StrKey.playagain)) {
+                    model.controller.resetToIdle()
+                    model.refresh()
+                    starter.start(model)
+                }
+                .accessibilityIdentifier("results.again")
+            }
+            OutlineButton(title: model.t(fresh ? StrKey.home : StrKey.back), height: 56, action: onDone)
+                .accessibilityIdentifier("results.done")
+        }
+        .padding(.horizontal, ZShape.side)
+        .padding(.vertical, 10)
     }
 
     private var shareText: String {
@@ -141,27 +217,35 @@ struct ResultsView: View {
 
     @ViewBuilder
     private var shareButton: some View {
-        let label = "↗ " + model.t(StrKey.share)
+        let label = model.t(StrKey.share)
         if let img = shareImage {
             ShareLink(item: img, message: Text(shareText),
                       preview: SharePreview(model.ios(.shareImageTitle), image: img)) {
                 shareLabel(label)
             }
+            .buttonStyle(.plain)
             .accessibilityIdentifier("results.share")
         } else {
             ShareLink(item: shareText) {
                 shareLabel(label)
             }
+            .buttonStyle(.plain)
             .accessibilityIdentifier("results.share")
         }
     }
 
     private func shareLabel(_ text: String) -> some View {
-        Text(text)
-            .font(.body.weight(.semibold))
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .foregroundStyle(model.colors.text)
-            .overlay(RoundedRectangle(cornerRadius: 28).stroke(model.colors.outline, lineWidth: 1))
+        let c = model.colors
+        let shape = RoundedRectangle(cornerRadius: ZShape.button, style: .continuous)
+        return HStack(spacing: 8) {
+            Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .bold)).accessibilityHidden(true)
+            Text(text).font(ZFont.ui(17, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, minHeight: 56)
+        .foregroundStyle(c.text)
+        .background(c.surface, in: shape)
+        .overlay(shape.stroke(c.outline, lineWidth: 1))
+        .contentShape(shape)
     }
 
     /// Vẽ thẻ chia sẻ một lần (ImageRenderer trên main), không vẽ lại theo mỗi lần SwiftUI cập nhật.
@@ -202,8 +286,8 @@ struct ShareCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("🧟 " + appName).font(.system(size: 30, weight: .heavy)).foregroundStyle(accent)
-            Text(title).font(.system(size: 44, weight: .heavy)).foregroundStyle(text)
+            Text("🧟 " + appName).font(Font.custom("BeVietnamPro-ExtraBold", fixedSize: 30)).foregroundStyle(accent)
+            Text(title).font(Font.custom("BeVietnamPro-ExtraBold", fixedSize: 44)).lineLimit(2).minimumScaleFactor(0.6).foregroundStyle(text)
             RouteShape(points: route)
                 .stroke(accent, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                 .frame(height: 200)
@@ -211,8 +295,8 @@ struct ShareCard: View {
             HStack(alignment: .top, spacing: 18) {
                 ForEach(0..<lines.count, id: \.self) { i in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(lines[i].0).font(.system(size: 18)).foregroundStyle(muted)
-                        Text(lines[i].1).font(.system(size: 30, weight: .bold)).foregroundStyle(text)
+                        Text(lines[i].0).font(Font.custom("BeVietnamPro-Regular", fixedSize: 18)).foregroundStyle(muted)
+                        Text(lines[i].1).font(Font.custom("BeVietnamPro-Bold", fixedSize: 30)).foregroundStyle(text)
                     }
                 }
             }
