@@ -218,10 +218,7 @@ fun ZoobieApp() {
                         onVoices = { screen = Screen.Voices },
                         onAccount = { screen = Screen.Account },
                     )
-                    Screen.Account -> {
-                        val account by AccountBridge.ui.collectAsStateWithLifecycle()
-                        AccountScreen(account, AccountBridge.actions, onBack = { screen = Screen.Settings })
-                    }
+                    Screen.Account -> AccountRoute(onBack = { screen = Screen.Settings })
                     Screen.Voices -> VoicesScreen(prefs, onBack = { screen = Screen.Settings })
                     is Screen.Record -> RecordScreen(
                         s.id,

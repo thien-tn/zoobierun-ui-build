@@ -77,6 +77,8 @@ class SessionScenariosTest {
         loadArea: (suspend (LatLng) -> LoadOutcome)? = { LoadOutcome(ok = true, offline = false) },
         val i18n: I18n = I18n(),
         reportedSpeed: Boolean = true,
+        engine: ZombieEngine = ZombieEngine(),
+        graph: RoadGraph? = grid,
     ) {
         var clock = 1_796_713_200_000L
         val sp = Speech()
@@ -85,7 +87,7 @@ class SessionScenariosTest {
         val store = Store(kv) { clock }
         val audio = AudioCoach(ManualScheduler()).also { it.init_audio(sp, { clock }) }
         val sm = SessionManager(
-            engine = ZombieEngine(),
+            engine = engine,
             audio = audio,
             store = store,
             i18n = i18n,
@@ -94,7 +96,7 @@ class SessionScenariosTest {
             scope = CoroutineScope(Dispatchers.Unconfined),
             locationSource = source,
             cfg = SessionConfig(loopMode = mode, useReportedSpeed = reportedSpeed),
-            engineOpts = EngineOverrides(rng = ZombieMulberry32(seed), graph = grid, hordeSize = hordeSize),
+            engineOpts = EngineOverrides(rng = ZombieMulberry32(seed), graph = graph, hordeSize = hordeSize),
             onLog = { logs.add(it) },
             onEvent = { events.add(it) },
         )
@@ -537,6 +539,75 @@ class SessionScenariosTest {
         assertTrue(h.view().roadOffline, "loader ném lỗi = ngoại tuyến, không làm sập phiên")
         assertEquals(SessionPhase.RUNNING, h.sm.get_phase())
         assertTrue(calls >= 3)
+    }
+
+    private fun off_road_m(p: LatLng) = nearest_edge_point(grid, p)?.distM ?: Double.MAX_VALUE
+
+    @Test
+    fun slow_road_data_delays_zombies_instead_of_spawning_off_road() {
+        // Overpass chậm: đồ thị rỗng trong 12 s đầu ván rồi mới có.
+        var live = RoadGraph()
+        val gate = CompletableDeferred<LoadOutcome>()
+        val h = H(hordeSize = 3, loadArea = { gate.await() }, engine = ZombieEngine(graphProvider = { live }), graph = null)
+        h.startReal(h.game(horde = 3))
+        h.drive(12.0)
+        assertTrue(h.view().zombies.isEmpty() && h.view().pending.isEmpty(), "chưa có dữ liệu đường: chưa thả zombie")
+        live = grid
+        gate.complete(LoadOutcome(ok = true, offline = false))
+        var t = 0.0
+        var seen = false
+        while (t < 60 && h.sm.get_phase() == SessionPhase.RUNNING) {
+            h.drive(0.5)
+            t += 0.5
+            for (p in h.view().pending) assertTrue(off_road_m(p.pos) < 1.0, "điểm báo trước nằm trên đường")
+            for (z in h.view().zombies) {
+                seen = true
+                assertTrue(off_road_m(z.pos) < 1.0 || haversine_distance(z.pos, h.pos) <= RoadNetworkConfig.road.finalHopMaxM + 0.5, "zombie ${z.id} rời đường")
+            }
+        }
+        assertTrue(seen, "có dữ liệu đường thì zombie xuất hiện")
+    }
+
+    @Test
+    fun no_road_data_after_wait_falls_back_to_offline_chase() {
+        val h = H(hordeSize = 1, loadArea = { LoadOutcome(ok = false, offline = true) }, engine = ZombieEngine(graphProvider = { RoadGraph() }), graph = null)
+        h.startReal(h.game(horde = 1))
+        h.drive(SessionConfig().roadWaitS - 1)
+        assertTrue(h.view().zombies.isEmpty() && h.view().pending.isEmpty(), "còn trong thời gian chờ")
+        h.drive(20.0)
+        assertTrue(h.view().zombies.isNotEmpty() || h.view().pending.isNotEmpty(), "hết thời gian chờ: chế độ dự phòng offline")
+    }
+
+    @Test
+    fun resume_before_road_data_keeps_zombies_on_their_roads() {
+        val kv = MemoryKV()
+        val a = H(kv = kv, hordeSize = 6, seed = 3)
+        a.startReal(a.game(horde = 6))
+        a.drive(120.0, speed = 3.0)
+        assertTrue(a.view().zombies.isNotEmpty(), "tiền đề: đã có zombie")
+        assertEquals(SessionPhase.RUNNING, a.sm.get_phase())
+        // Mở lại app: đồ thị đường chưa tải lại trong 8 s đầu.
+        var live = RoadGraph()
+        val gate = CompletableDeferred<LoadOutcome>()
+        val b = H(kv = kv, hordeSize = 6, loadArea = { gate.await() }, engine = ZombieEngine(graphProvider = { live }), graph = null)
+        b.clock = a.clock
+        b.pos = a.pos
+        assertNotNull(b.sm.try_resume())
+        b.fake.onFix?.invoke(b.raw())
+        b.sm.resume_running()
+        assertEquals(SessionPhase.RUNNING, b.sm.get_phase())
+        var t = 0.0
+        while (t < 40 && b.sm.get_phase() == SessionPhase.RUNNING) {
+            if (t >= 8.0 && live.nodes.isEmpty()) {
+                live = grid
+                gate.complete(LoadOutcome(ok = true, offline = false))
+            }
+            b.drive(0.5, speed = 3.0)
+            t += 0.5
+            for (z in b.view().zombies) {
+                assertTrue(off_road_m(z.pos) < 1.0 || haversine_distance(z.pos, b.pos) <= RoadNetworkConfig.road.finalHopMaxM + 0.5, "t=$t zombie ${z.id} rời đường")
+            }
+        }
     }
 
     @Test

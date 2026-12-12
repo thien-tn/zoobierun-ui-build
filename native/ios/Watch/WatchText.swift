@@ -13,6 +13,7 @@ struct WatchText {
     let items, cooldown, frozen, mockExp: String
     let settings, language, voice, saveHealth, theme, healthDenied, lastRuns: String
     let threatWarning, threatApproach, threatDanger: String
+    let noRoads: String
 
     static let vi = WatchText(
         start: "Bắt đầu", resumeSaved: "Tiếp tục phiên", arming: "Đang chờ GPS…", pausedLabel: "Tạm dừng",
@@ -37,7 +38,8 @@ struct WatchText {
         settings: "Cài đặt", language: "Ngôn ngữ", voice: "Giọng đọc", saveHealth: "Lưu vào Apple Health",
         theme: "Bảng màu", healthDenied: "Cần quyền Sức khoẻ để chạy độc lập. Bật trong Cài đặt › Sức khoẻ › Ứng dụng › Run or Rot.",
         lastRuns: "Gần đây",
-        threatWarning: "Zombie phía trước", threatApproach: "Zombie đang lại gần", threatDanger: "Nguy hiểm!"
+        threatWarning: "Zombie phía trước", threatApproach: "Zombie đang lại gần", threatDanger: "Nguy hiểm!",
+        noRoads: "Không có dữ liệu đường"
     )
 
     static let ja = WatchText(
@@ -63,7 +65,8 @@ struct WatchText {
         settings: "設定", language: "言語", voice: "音声", saveHealth: "Apple ヘルスケアに保存",
         theme: "テーマ", healthDenied: "単独ランにはヘルスケアの許可が必要です。設定 › ヘルスケア › App › Run or Rot でオンにしてください。",
         lastRuns: "最近のラン",
-        threatWarning: "前方にゾンビ", threatApproach: "ゾンビが接近中", threatDanger: "危険！"
+        threatWarning: "前方にゾンビ", threatApproach: "ゾンビが接近中", threatDanger: "危険！",
+        noRoads: "道路データなし"
     )
 
     static let en = WatchText(
@@ -89,7 +92,8 @@ struct WatchText {
         settings: "Settings", language: "Language", voice: "Voice", saveHealth: "Save to Apple Health",
         theme: "Theme", healthDenied: "Solo runs need Health access. Turn it on in Settings › Health › Apps › Run or Rot.",
         lastRuns: "Recent",
-        threatWarning: "Zombie ahead", threatApproach: "Zombie approaching", threatDanger: "Danger!"
+        threatWarning: "Zombie ahead", threatApproach: "Zombie approaching", threatDanger: "Danger!",
+        noRoads: "No street data"
     )
 
     /** Theo id ngôn ngữ (vi/ja/en); null / lạ → theo ngôn ngữ của đồng hồ. */

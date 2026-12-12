@@ -163,6 +163,8 @@ data class WatchState(
     val us: List<String> = emptyList(),
     val fz: Int? = null,
     val cd: Int? = null,
+    /** true = đang chạy mà không có dữ liệu đường (zombie đuổi thẳng, xuất hiện quanh người chạy). null = bình thường. */
+    val ro: Boolean? = null,
 )
 
 /** Sự kiện một lần. t = tên mẫu rung trong FEEDBACK_CONFIG.vibrate (warning/approach/danger/caught/survived), msg = câu ngắn đã dịch. */
@@ -293,6 +295,7 @@ fun watch_state_from_view(
         us = if (r.usable.isEmpty()) emptyList() else ItemKind.entries.filter { it in r.usable }.map { it.id },
         fz = r.freezeLeftS.takeIf { it > 0 }?.let { ceil(it).toInt() },
         cd = r.cooldownLeftS.takeIf { it > 0 }?.let { ceil(it).toInt() },
+        ro = true.takeIf { v.roadOffline && v.phase == SessionPhase.RUNNING },
     )
 }
 

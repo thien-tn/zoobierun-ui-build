@@ -24,6 +24,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Store/prefs (ngôn ngữ), RoadNetwork, AudioCoach... của core; gọi lại nhiều lần không sao.
         RunRepository.init(applicationContext)
+        // Đồng bộ cloud (tùy chọn): chỉ gọi mạng khi người dùng đã đăng nhập.
+        com.thientn.zombierun.sync.SyncManager.init(applicationContext)
         // Bảng màu người dùng chọn (một khoá SharedPreferences), cần trước khung hình đầu để không nháy màu.
         ThemeStore.load(applicationContext)
         // MapLibre (thư viện native lớn) không khởi tạo ở đây: ui/App.kt gọi MapLibre.getInstance khi vào màn hình chờ

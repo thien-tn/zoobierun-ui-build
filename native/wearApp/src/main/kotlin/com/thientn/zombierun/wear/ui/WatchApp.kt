@@ -680,7 +680,7 @@ private fun RadarPage(s: WatchState, t: WearText) {
             val label = when (s.ph) {
                 SessionPhase.ARMING.id -> t.arming
                 SessionPhase.PAUSED.id -> t.pausedLabel
-                else -> null
+                else -> if (s.ro == true) t.noRoads else null // không có dữ liệu đường: zombie đuổi thẳng
             }
             if (label != null) WarnPill(label)
             Label(formatClock(s.rem), TextMain, 32.sp, weight = FontWeight.ExtraBold, maxLines = 1)

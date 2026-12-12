@@ -72,3 +72,7 @@
 
 # --- Thành phần Android khai báo trong manifest (Activity, Service) đã được AGP tự giữ. ---
 # --- Không có reflection nào khác trong app (đã kiểm tra: không Class.forName, không Gson/Moshi trên lớp của app). ---
+
+# Credential Manager (đăng nhập Google): lớp provider của Play services được nạp bằng reflection.
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }

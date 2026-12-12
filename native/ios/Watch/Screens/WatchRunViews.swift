@@ -65,7 +65,7 @@ struct WatchRadarPage: View {
                     .foregroundColor(palette.accent)
                     .transition(.opacity)
                 }
-                if let label = phaseLabel(s.ph) {
+                if let label = phaseLabel(s) {
                     WatchTag(text: label, color: palette.warning)
                 }
                 Text(Fmt.clock(s.rem))
@@ -95,11 +95,11 @@ struct WatchRadarPage: View {
         .onChange(of: s.rx ?? 0) { _, rx in pulse(rx) }
     }
 
-    private func phaseLabel(_ ph: String) -> String? {
-        switch ph {
+    private func phaseLabel(_ s: WatchView) -> String? {
+        switch s.ph {
         case "arming": return text.arming
         case "paused": return text.pausedLabel
-        default: return nil
+        default: return s.ro ? text.noRoads : nil // không có dữ liệu đường: zombie đuổi thẳng
         }
     }
 
