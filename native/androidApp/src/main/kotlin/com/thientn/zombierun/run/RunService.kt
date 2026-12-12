@@ -108,6 +108,7 @@ class RunService : Service() {
     override fun onCreate() {
         super.onCreate()
         RunRepository.init(this)
+        com.thientn.zombierun.sync.SyncManager.init(applicationContext) // đẩy lần chạy lên cloud khi kết thúc, kể cả lúc UI đã đóng
         createChannel()
         screenOn = (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
         registerScreenReceiver()

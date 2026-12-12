@@ -148,6 +148,12 @@ data class SessionConfig(
      */
     val useReportedSpeed: Boolean = true,
     val reportedSpeedMaxAgeMs: Long = 3_000,
+    /**
+     * Chờ dữ liệu đường: trong chừng này giây đầu ván (và sau khi khôi phục ván dở), nếu mạng lưới đường quanh người
+     * chạy chưa tải xong thì zombie chưa xuất hiện / không đuổi thẳng ngoài đường (ZombieEngine.set_roads_pending).
+     * Hết thời gian mà vẫn không có dữ liệu → chế độ dự phòng offline như cũ. 0 = không chờ (như bản web).
+     */
+    val roadWaitS: Double = 20.0,
 )
 
 /** Ghi đè thông số zombie_engine (bản TS: SessionDeps.engineOpts), cho test cố định rng/đồ thị. */

@@ -119,6 +119,7 @@ internal fun ResultsScreen(rec: RunRecord, onHome: () -> Unit, showAgain: Boolea
     val runs by RunRepository.runs.collectAsStateWithLifecycle()
     val prefs by RunRepository.prefs.collectAsStateWithLifecycle()
     var message by remember { mutableStateOf<String?>(null) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val withPermissions = rememberWithPermissions { message = it }
 
     val (title, sub, color) = when (rec.result) {
@@ -196,7 +197,41 @@ internal fun ResultsScreen(rec: RunRecord, onHome: () -> Unit, showAgain: Boolea
                     maxLines = 1,
                 )
             }
+            // Xem lại từ Lịch sử: cho xoá riêng lần chạy này (đã đăng nhập thì xoá cả trên cloud).
+            if (!showAgain) {
+                TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(SyncMsg.DELETE_RUN.text(i18n.get_lang()), color = Danger, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            text = {
+                Text(
+                    SyncMsg.DELETE_RUN_CONFIRM.text(i18n.get_lang()),
+                    color = TextMain,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    RunRepository.deleteRun(rec.id) // RecordScreen thấy bản ghi biến mất và quay về Lịch sử
+                }) { Text(i18n.t(StrKey.confirm), color = Danger, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(i18n.t(StrKey.cancel), color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+            },
+            shape = CardShape,
+            containerColor = SurfaceBg,
+        )
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {

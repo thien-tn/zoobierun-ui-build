@@ -14,6 +14,8 @@ wear-compose = "1.5.0"
 wear-ongoing = "1.0.0"
 health-services = "1.1.0"
 fragment = "1.9.1"
+credentials = "1.6.0"
+googleid = "1.1.1"
 profileinstaller = "1.4.1"
 # Baseline Profile / Macrobenchmark (:baselineprofile). Plugin androidx.baselineprofile cùng phiên bản với benchmark.
 benchmark = "1.5.0"
@@ -43,6 +45,9 @@ wear-compose-material3 = { module = "androidx.wear.compose:compose-material3", v
 wear-compose-foundation = { module = "androidx.wear.compose:compose-foundation", version.ref = "wear-compose" }
 wear-ongoing = { module = "androidx.wear:wear-ongoing", version.ref = "wear-ongoing" }
 health-services-client = { module = "androidx.health:health-services-client", version.ref = "health-services" }
+credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
+credentials-play-services-auth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
+googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
 androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 junit = { module = "junit:junit", version.ref = "junit" }

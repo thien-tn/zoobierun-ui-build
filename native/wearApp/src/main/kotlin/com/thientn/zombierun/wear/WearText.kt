@@ -63,6 +63,7 @@ class WearText private constructor(
     val cooldown: String,
     val frozen: String,
     val mockExp: String,
+    val noRoads: String,
 ) {
     companion object {
         private val VI = WearText(
@@ -122,6 +123,7 @@ class WearText private constructor(
             cooldown = "Hồi chiêu %d s",
             frozen = "Đóng băng %d s",
             mockExp = "giả lập",
+            noRoads = "Không có dữ liệu đường",
         )
         private val JA = WearText(
             arming = "GPS待機中…",
@@ -180,6 +182,7 @@ class WearText private constructor(
             cooldown = "クールダウン %d 秒",
             frozen = "凍結中 %d 秒",
             mockExp = "疑似",
+            noRoads = "道路データなし",
         )
         private val EN = WearText(
             arming = "Waiting for GPS…",
@@ -238,6 +241,7 @@ class WearText private constructor(
             cooldown = "Cooldown %d s",
             frozen = "Frozen %d s",
             mockExp = "mock",
+            noRoads = "No street data",
         )
 
         /** Ngôn ngữ của locale đồng hồ (vi / ja, còn lại en). */

@@ -309,6 +309,7 @@ object RunRepository {
                 _runs.value = store.list_runs()
                 _saved.value = null
                 _heartRate.value = null
+                onLocalDataChanged?.invoke()
             }
             // Mất quyền vị trí: core đã tự tạm dừng; báo người dùng (UI hiện notice, RunService đổi thông báo).
             is SessionEvent.LocationLost -> _notice.value = i18n.app(AppStr.LOCATION_LOST)
@@ -357,6 +358,7 @@ object RunRepository {
         if (p == old) return
         _prefs.value = p
         if (initialized) store.save_prefs(p)
+        onPrefsChanged?.invoke(old, p)
         if (p.lang != old.lang) {
             i18n.set_lang(p.lang)
             coach.flush_alerts()
@@ -569,7 +571,9 @@ object RunRepository {
     /** Lưu ngay phiên đang chạy/tạm dừng (dịch vụ sắp bị dừng). */
     /** Đọc lại lịch sử từ kho (vd. sau khi WearRunImportService nhập một phiên từ đồng hồ). Gọi trên main thread. */
     fun reloadRuns() {
-        if (initialized) _runs.value = store.list_runs()
+        if (!initialized) return
+        _runs.value = store.list_runs()
+        onLocalDataChanged?.invoke()
     }
 
     fun persistNow() {
@@ -588,6 +592,45 @@ object RunRepository {
     fun clearHistory() {
         store.clear_runs()
         _runs.value = emptyList()
+        onHistoryCleared?.invoke()
+    }
+
+    /** Xoá một lần chạy khỏi lịch sử (và khỏi tài khoản cloud ở lần đồng bộ tới, nếu đã đăng nhập). */
+    fun deleteRun(id: String) {
+        if (!initialized || !store.delete_run(id)) return
+        _runs.value = store.list_runs()
+        onRunDeleted?.invoke(id)
+    }
+
+    // ------------------------------------------------------------------ đồng bộ cloud (SyncManager gắn các móc này)
+
+    /** Có lần chạy mới trên máy (kết thúc phiên, nhập từ đồng hồ). */
+    var onLocalDataChanged: (() -> Unit)? = null
+    var onPrefsChanged: ((old: Prefs, new: Prefs) -> Unit)? = null
+    var onHistoryCleared: (() -> Unit)? = null
+    var onRunDeleted: ((String) -> Unit)? = null
+
+    /** Không có phiên nào đang chờ GPS / chạy / tạm dừng: lúc an toàn để đồng bộ ghi lịch sử, cài đặt và ví EXP. */
+    fun idleForSync(): Boolean = initialized && phase().let { it == SessionPhase.IDLE || it == SessionPhase.ENDED }
+
+    /** Ghi kết quả đồng bộ đã gộp (tham số null = không đổi). Gọi trên main thread khi [idleForSync]. */
+    fun applySynced(runs: List<kotlinx.serialization.json.JsonElement>?, prefs: Prefs?, wallet: Int?) {
+        if (runs != null && store.replace_runs(runs)) _runs.value = store.list_runs()
+        if (prefs != null) {
+            // Không qua onPrefsChanged: thay đổi này đến từ server, không cần đẩy ngược lên.
+            val hook = onPrefsChanged
+            onPrefsChanged = null
+            try {
+                updatePrefs { prefs }
+            } finally {
+                onPrefsChanged = hook
+            }
+        }
+        if (wallet != null && wallet != session.get_wallet()) {
+            session.set_wallet(wallet)
+            persistWallet()
+            publishView()
+        }
     }
 
     /** RunService bị huỷ giữa phiên: chốt phiên (dữ liệu resume đã được lưu mỗi 5 s cho trường hợp tiến trình chết). */

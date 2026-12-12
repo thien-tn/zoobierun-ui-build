@@ -79,6 +79,12 @@ class SessionManager(
     private var lastTickAt = 0L
     private var areaLoading = false
     private var roadOffline = false
+
+    /** Đã có một lượt load_area trọn vẹn trong phiên này (kể từ lúc bắt đầu / khôi phục). */
+    private var roadLoaded = false
+
+    /** elapsedS mà sau đó không chờ dữ liệu đường nữa (SessionConfig.roadWaitS). */
+    private var roadWaitUntilS = 0.0
     private var stats = Stats()
     private var dangerBy = ArrayList<String>() // id zombie mỗi lần vào vùng nguy hiểm
     private var stillForS = 0.0
@@ -154,6 +160,8 @@ class SessionManager(
         skipNextDistance = false
         distAnchor = null
         roadOffline = false
+        roadLoaded = false
+        roadWaitUntilS = cfg.roadWaitS
         stats = Stats()
         dangerBy = ArrayList()
         stillForS = 0.0
@@ -379,6 +387,7 @@ class SessionManager(
         game = snap.game ?: default_game()
         startedAt = snap.startedAt
         elapsedS = snap.elapsedS
+        roadWaitUntilS = elapsedS + cfg.roadWaitS // đồ thị đường phải tải lại sau khi mở lại app
         distanceM = snap.distanceM
         fix = snap.lastFix
         track = TrackLog(snap.track)
@@ -468,6 +477,7 @@ class SessionManager(
                 val r = loader(p)
                 if (r.ok == roadOffline) log("ev" to "road_network", "ok" to r.ok, "offline" to r.offline)
                 roadOffline = !r.ok
+                if (r.ok) roadLoaded = true
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -497,6 +507,7 @@ class SessionManager(
         val f = fix
         if (phase != SessionPhase.RUNNING || f == null) return
         elapsedS += dt
+        engine.set_roads_pending(loadArea != null && !roadLoaded && elapsedS < roadWaitUntilS)
         val res = engine.step_simulation(dt, UserState(f, paused = false, elapsedS = elapsedS))
         zombies = res.zombies
         pending = res.pending

@@ -128,6 +128,24 @@ class Store(storage: KV = MemoryKV(), nowFn: () -> Long) {
         }
     }
 
+    /** Ghi đè cả lịch sử (đồng bộ cloud đã gộp xong). Trả false nếu không ghi được. */
+    fun replace_runs(runs: List<JsonElement>): Boolean = try {
+        kv.setItem(StoreConfig.runsKey, JsonArray(runs.take(StoreConfig.maxRuns)).toString())
+        true
+    } catch (e: Exception) {
+        false
+    }
+
+    /** Xoá một lần chạy theo id. Trả true nếu có xoá. */
+    fun delete_run(id: String): Boolean {
+        val all = list_runs_raw()
+        val kept = all.filter { ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.content != id }
+        return kept.size != all.size && replace_runs(kept)
+    }
+
+    /** Kho key-value bên dưới (cho trạng thái đồng bộ). */
+    fun kv(): KV = kv
+
     fun clear_runs() {
         try {
             kv.removeItem(StoreConfig.runsKey)

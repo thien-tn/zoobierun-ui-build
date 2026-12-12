@@ -40,8 +40,9 @@ struct WatchRadarPage: View {
                         .foregroundColor(palette.accent)
                         .transition(.opacity)
                 }
-                if let label = phaseLabel(s.ph) {
+                if let label = phaseLabel(s) {
                     Text(label).font(.system(size: 12)).foregroundColor(palette.warning)
+                        .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Text(Fmt.clock(s.rem))
                     .font(.system(size: 30, weight: .bold, design: .rounded))
@@ -69,11 +70,11 @@ struct WatchRadarPage: View {
         .onChange(of: s.rx ?? 0) { _, rx in pulse(rx) }
     }
 
-    private func phaseLabel(_ ph: String) -> String? {
-        switch ph {
+    private func phaseLabel(_ s: WatchView) -> String? {
+        switch s.ph {
         case "arming": return text.arming
         case "paused": return text.pausedLabel
-        default: return nil
+        default: return s.ro ? text.noRoads : nil // không có dữ liệu đường: zombie đuổi thẳng
         }
     }
 

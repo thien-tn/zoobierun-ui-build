@@ -30,6 +30,8 @@ struct WatchView: Equatable {
     var us: [String]
     var fz: Int?
     var cd: Int?
+    /** Đang chạy mà không có dữ liệu đường (zombie đuổi thẳng). Mặc định false: các chỗ dựng WatchView cũ không đổi. */
+    var ro: Bool = false
 
     /** ARMING / RUNNING / PAUSED: phiên đang diễn ra. */
     var isActive: Bool { ph == "arming" || ph == "running" || ph == "paused" }
@@ -65,7 +67,8 @@ extension WatchView {
             rx: s.rx?.intValue,
             us: s.us,
             fz: s.fz?.intValue,
-            cd: s.cd?.intValue
+            cd: s.cd?.intValue,
+            ro: s.ro?.boolValue ?? false
         )
     }
 }

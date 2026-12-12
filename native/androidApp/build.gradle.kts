@@ -194,6 +194,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.media3.exoplayer)
     implementation(libs.maplibre.android)
+    // Đăng nhập Google (tùy chọn) qua Credential Manager, cho đồng bộ cloud.
+    implementation(libs.credentials)
+    implementation(libs.credentials.play.services.auth)
+    implementation(libs.googleid)
     // Cài Baseline Profile (src/main/baseline-prof.txt + profile của Compose/AndroidX) khi cài ngoài Play (APK từ CI).
     implementation(libs.profileinstaller)
 
