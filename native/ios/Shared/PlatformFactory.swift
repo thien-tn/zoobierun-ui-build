@@ -23,12 +23,16 @@ enum PlatformFactory {
         let resources = BundleResources(bundle: Bundle.main)
         let clips = ClipPlayer(resources: resources)
         let location = CoreLocationEngine()
+        var http: HttpPort = URLSessionHttp()
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "zr_roads") == "stub" { http = StubRoadsHttp() }
+        #endif
         let platform = Platform(
             kv: kv,
             clocks: AppClocks(),
             logger: logger,
             files: CachesFileStore(folder: "overpass"),
-            http: URLSessionHttp(),
+            http: http,
             location: location,
             feedback: Haptics(),
             clips: clips,

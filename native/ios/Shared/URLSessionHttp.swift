@@ -92,3 +92,16 @@ final class URLSessionHttp: NSObject, HttpPort {
         return handle
     }
 }
+
+#if DEBUG
+/// Chỉ cho test UI (-zr_roads stub): Overpass giả trả ngay "vùng không có con đường nào", để luồng test không phụ
+/// thuộc máy chủ Overpass công cộng (app không cho vào ván khi chưa tải được dữ liệu đường).
+final class StubRoadsHttp: NSObject, HttpPort {
+    func post(url: String, body: String, headers: [String: String], timeoutMs: Int64, cb: HttpCallback) -> ZombieCore.Cancellable {
+        DispatchQueue.main.async {
+            cb.onResult(status: 200, body: "{\"elements\":[]}", error: nil)
+        }
+        return HttpTask()
+    }
+}
+#endif

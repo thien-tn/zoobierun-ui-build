@@ -54,14 +54,21 @@ final class MemoryFileStore: NSObject, FileStore {
     func list() -> [String] { Array(files.keys) }
 }
 
-/// Mạng luôn lỗi (offline): Overpass không có đường, game vẫn chạy (zombie đi thẳng).
+/// Overpass giả, không mạng thật. Mặc định tải được "vùng không có con đường nào" (app chỉ vào ván khi đã tải được
+/// dữ liệu đường); offline = true: mọi yêu cầu lỗi mạng.
 final class OfflineHttp: NSObject, HttpPort {
     private(set) var calls = 0
+    var offline = false
     func post(url: String, body: String, headers: [String: String], timeoutMs: Int64,
               cb: HttpCallback) -> ZombieCore.Cancellable {
         calls += 1
+        let down = offline
         DispatchQueue.main.async {
-            cb.onResult(status: 0, body: nil, error: "offline (unit test)")
+            if down {
+                cb.onResult(status: 0, body: nil, error: "offline (unit test)")
+            } else {
+                cb.onResult(status: 200, body: "{\"elements\":[]}", error: nil)
+            }
         }
         return FakeCancellable()
     }
