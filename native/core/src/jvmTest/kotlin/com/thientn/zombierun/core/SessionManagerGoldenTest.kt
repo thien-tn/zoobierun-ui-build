@@ -245,7 +245,7 @@ class SessionManagerGoldenTest {
                         },
                         scope = CoroutineScope(Dispatchers.Unconfined),
                         locationSource = geo,
-                        cfg = SessionConfig(loopMode = LoopMode.INTERVAL, rewards = false, useReportedSpeed = false), // như bản web: không phần thưởng, tốc độ từ vị trí
+                        cfg = SessionConfig(loopMode = LoopMode.INTERVAL, rewards = false, useReportedSpeed = false, roadRetryMs = 0), // như bản web: không phần thưởng, tốc độ từ vị trí
                         engineOpts = EngineOverrides(rng = ZombieMulberry32(seed), graph = grid, hordeSize = o["hordeSize"].numOrNull()?.toInt()),
                         onLog = { e -> logs.add(to_json(e)) },
                         onEvent = { e -> events.add(event_row(e)) },

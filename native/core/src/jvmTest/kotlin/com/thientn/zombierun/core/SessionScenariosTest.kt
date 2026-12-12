@@ -517,6 +517,51 @@ class SessionScenariosTest {
 
     // ------------------------------------------------------------ bản đồ đường
     @Test
+    fun arming_reports_road_state_and_retry_reloads_at_once() {
+        var outcome = LoadOutcome(ok = false, offline = true)
+        var calls = 0
+        val h = H(loadArea = {
+            calls++
+            outcome
+        })
+        h.sm.start_session(mock = false)
+        assertTrue(h.view().roadReady.not())
+        assertFalse(h.view().roadOffline, "chưa có mẫu GPS: chưa tải, chưa lỗi")
+        h.fake.onFix!!(h.raw())
+        assertEquals(SessionPhase.ARMING, h.view().phase)
+        assertEquals(1, calls)
+        assertFalse(h.sm.roads_ready())
+        assertFalse(h.view().roadReady)
+        assertTrue(h.view().roadOffline, "tải lỗi: màn hình chuẩn bị báo lỗi + nút thử lại")
+        // Mẫu GPS tiếp theo đến ngay: chưa tự thử lại (chờ roadRetryMs), không dội máy chủ.
+        h.clock += 1000
+        h.fake.onFix!!(h.raw())
+        assertEquals(1, calls)
+        // Người dùng bấm Thử lại: tải ngay; vẫn lỗi thì vẫn báo lỗi.
+        h.sm.retry_roads()
+        assertEquals(2, calls)
+        assertTrue(h.view().roadOffline)
+        // Hết khoảng chờ: mẫu GPS kế tiếp tự thử lại; lần này được.
+        outcome = LoadOutcome(ok = true, offline = false)
+        h.clock += SessionConfig().roadRetryMs + 1
+        h.fake.onFix!!(h.raw())
+        assertEquals(3, calls)
+        assertTrue(h.sm.roads_ready())
+        assertTrue(h.view().roadReady)
+        assertFalse(h.view().roadOffline)
+        h.sm.retry_roads() // đã có dữ liệu: không tải lại
+        assertEquals(3, calls)
+    }
+
+    @Test
+    fun sessions_without_a_road_loader_are_always_road_ready() {
+        val h = H(loadArea = null)
+        h.sm.start_session(mock = false)
+        assertTrue(h.view().roadReady)
+        assertTrue(h.sm.roads_ready())
+    }
+
+    @Test
     fun road_loader_failure_and_exception_mark_offline_then_recover() {
         var outcome = LoadOutcome(ok = false, offline = true)
         var throwIt = false

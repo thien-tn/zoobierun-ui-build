@@ -263,7 +263,7 @@ private fun mapPreviewColors(opt: MapSourceOpt): List<Color> = when (opt) {
     MapSourceOpt.CARTO_DARK -> listOf(Color(0xFF0F0F0F), Color(0xFF2C2C2C), Color(0xFF1C1C1C), Color(0xFF151515))
 }
 
-/** Nguồn bản đồ (prefs.mapSource): OpenFreeMap dark (mặc định), OpenFreeMap liberty, CARTO dark-matter. */
+/** Nguồn bản đồ (prefs.mapSource): OpenFreeMap liberty (sáng, mặc định), OpenFreeMap dark, CARTO dark-matter. */
 @Composable
 private fun MapSourcePicker(prefs: Prefs) {
     val i18n = LocalI18n.current

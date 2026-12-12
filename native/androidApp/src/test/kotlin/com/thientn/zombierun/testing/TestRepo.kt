@@ -5,13 +5,13 @@ import android.os.Looper
 import com.thientn.zombierun.core.Lang
 import com.thientn.zombierun.core.LatLng
 import com.thientn.zombierun.core.OverpassFetcher
+import com.thientn.zombierun.core.OverpassResponse
 import com.thientn.zombierun.core.SessionPhase
 import com.thientn.zombierun.core.SessionSnapshot
 import com.thientn.zombierun.core.default_prefs
 import com.thientn.zombierun.run.RunRepository
 import org.junit.Assert.assertEquals
 import org.robolectric.Shadows.shadowOf
-import java.io.IOException
 import java.time.Duration
 
 /**
@@ -22,12 +22,17 @@ import java.time.Duration
 object TestRepo {
     val start = LatLng(21.0285, 105.8542)
 
-    /** Init RunRepository một lần: Overpass luôn lỗi mạng (đường dự phòng), không bíp. */
+    /**
+     * Init RunRepository một lần: Overpass giả trả về vùng không có con đường nào (không mạng thật), không bíp. Phải tải
+     * ĐƯỢC: app không cho vào ván khi chưa có dữ liệu đường.
+     */
     fun ensureInit(app: Application) {
         // overpassFetcherOverride là `internal` của module :runtime: đặt qua trường tĩnh của object (trước init).
         val f = RunRepository::class.java.getDeclaredField("overpassFetcherOverride")
         f.isAccessible = true
-        if (f.get(null) == null) f.set(null, OverpassFetcher { throw IOException("offline (test)") })
+        if (f.get(null) == null) {
+            f.set(null, OverpassFetcher { OverpassResponse(ok = true, status = 200) { """{"elements":[]}""" } })
+        }
         RunRepository.init(app)
         RunRepository.feedback.sounds = false
     }
@@ -52,10 +57,13 @@ object TestRepo {
         }
     }
 
-    /** Ván Mock GPS tới RUNNING (Mock GPS có mẫu ngay → tự đếm ngược 3 s). */
+    /** Ván Mock GPS tới RUNNING (Mock GPS có mẫu ngay → tải dữ liệu đường xong thì tự đếm ngược 3 s). */
     fun startMockRun() {
         RunRepository.startSession(mock = true, mockStart = start)
         idle()
+        waitUntil("dữ liệu đường tải xong, bắt đầu đếm ngược") {
+            RunRepository.countdown.value != null || RunRepository.view.value?.phase == SessionPhase.RUNNING
+        }
         idle(Duration.ofMillis(3_100))
         idle(Duration.ofSeconds(1))
         assertEquals(SessionPhase.RUNNING, RunRepository.view.value!!.phase)

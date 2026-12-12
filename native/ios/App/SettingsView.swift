@@ -9,12 +9,12 @@ struct MapSourceOpt: Identifiable {
     let label: AppStr
 
     static let all: [MapSourceOpt] = [
-        MapSourceOpt(id: "ofm_dark", url: "https://tiles.openfreemap.org/styles/dark", label: AppStr.mapOfmDark),
         MapSourceOpt(id: "ofm_liberty", url: "https://tiles.openfreemap.org/styles/liberty", label: AppStr.mapOfmLiberty),
+        MapSourceOpt(id: "ofm_dark", url: "https://tiles.openfreemap.org/styles/dark", label: AppStr.mapOfmDark),
         MapSourceOpt(id: "carto_dark", url: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json", label: AppStr.mapCartoDark),
     ]
 
-    /// "auto" / id lạ → OpenFreeMap dark (mặc định, giống PWA).
+    /// "auto" / id lạ → OpenFreeMap sáng (Liberty), bản đồ chính của app.
     static func of(_ id: String) -> MapSourceOpt {
         return all.first(where: { $0.id == id }) ?? all[0]
     }

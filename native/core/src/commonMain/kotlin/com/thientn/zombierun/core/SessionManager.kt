@@ -85,6 +85,7 @@ class SessionManager(
 
     /** elapsedS mà sau đó không chờ dữ liệu đường nữa (SessionConfig.roadWaitS). */
     private var roadWaitUntilS = 0.0
+    private var roadRetryAtMs = 0L
     private var stats = Stats()
     private var dangerBy = ArrayList<String>() // id zombie mỗi lần vào vùng nguy hiểm
     private var stillForS = 0.0
@@ -162,6 +163,7 @@ class SessionManager(
         roadOffline = false
         roadLoaded = false
         roadWaitUntilS = cfg.roadWaitS
+        roadRetryAtMs = 0
         stats = Stats()
         dangerBy = ArrayList()
         stillForS = 0.0
@@ -470,9 +472,27 @@ class SessionManager(
         if (phase == SessionPhase.ARMING || phase == SessionPhase.PAUSED) onUpdate()
     }
 
+    /**
+     * Đã có dữ liệu đường quanh người chạy (hoặc phiên không dùng dữ liệu đường)? App chỉ cho bắt đầu ván khi true:
+     * không tải được thì báo lỗi + thử lại ở màn hình chuẩn bị, không vào ván với bản đồ "offline".
+     */
+    fun roads_ready(): Boolean = loadArea == null || roadLoaded
+
+    /** Người dùng bấm "Thử lại" ở màn hình chuẩn bị: tải lại dữ liệu đường ngay (bỏ qua khoảng chờ tự thử lại). */
+    fun retry_roads() {
+        val f = fix ?: return
+        if (roads_ready()) return
+        roadOffline = false
+        roadRetryAtMs = 0
+        ensure_area(f.pos())
+        onUpdate()
+    }
+
     private fun ensure_area(p: LatLng) {
         val loader = loadArea ?: return
         if (areaLoading) return
+        // Đang chuẩn bị mà lần tải trước lỗi: tự thử lại thưa hơn (mỗi mẫu GPS một lần thì dội máy chủ Overpass).
+        if (phase == SessionPhase.ARMING && roadOffline && now() < roadRetryAtMs) return
         areaLoading = true
         scope.launch {
             try {
@@ -486,6 +506,8 @@ class SessionManager(
                 roadOffline = true
             } finally {
                 areaLoading = false
+                if (roadOffline) roadRetryAtMs = now() + cfg.roadRetryMs
+                if (phase == SessionPhase.ARMING) onUpdate()
             }
         }
     }
@@ -733,6 +755,7 @@ class SessionManager(
             lastMessage = lastMessage,
             result = result,
             roadOffline = roadOffline,
+            roadReady = roads_ready(),
             rewards = if (cfg.rewards) rewards_view() else RewardsView.EMPTY,
         )
     }

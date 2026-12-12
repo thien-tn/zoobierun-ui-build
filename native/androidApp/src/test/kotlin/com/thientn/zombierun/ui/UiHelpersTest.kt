@@ -36,11 +36,11 @@ class UiHelpersTest {
     }
 
     @Test
-    fun mapSourceFallsBackToOpenFreeMapDark() {
-        assertEquals(MapSourceOpt.OFM_DARK, MapSourceOpt.of(null))
-        assertEquals(MapSourceOpt.OFM_DARK, MapSourceOpt.of("auto"))
-        assertEquals(MapSourceOpt.OFM_DARK, MapSourceOpt.of("custom"))
-        assertEquals(MapSourceOpt.OFM_DARK, MapSourceOpt.of("nope"))
+    fun mapSourceFallsBackToOpenFreeMapLight() {
+        assertEquals(MapSourceOpt.OFM_LIBERTY, MapSourceOpt.of(null))
+        assertEquals(MapSourceOpt.OFM_LIBERTY, MapSourceOpt.of("auto"))
+        assertEquals(MapSourceOpt.OFM_LIBERTY, MapSourceOpt.of("custom"))
+        assertEquals(MapSourceOpt.OFM_LIBERTY, MapSourceOpt.of("nope"))
         for (o in MapSourceOpt.entries) {
             assertEquals(o, MapSourceOpt.of(o.id))
             assertTrue(o.url.startsWith("https://"))

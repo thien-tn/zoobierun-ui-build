@@ -14,6 +14,7 @@ struct WatchText {
     let settings, language, voice, saveHealth, theme, healthDenied, lastRuns: String
     let threatWarning, threatApproach, threatDanger: String
     let noRoads: String
+    let roadLoading, roadFailed, retry: String
 
     static let vi = WatchText(
         start: "Bắt đầu", resumeSaved: "Tiếp tục phiên", arming: "Đang chờ GPS…", pausedLabel: "Tạm dừng",
@@ -39,7 +40,8 @@ struct WatchText {
         theme: "Bảng màu", healthDenied: "Cần quyền Sức khoẻ để chạy độc lập. Bật trong Cài đặt › Sức khoẻ › Ứng dụng › Run or Rot.",
         lastRuns: "Gần đây",
         threatWarning: "Zombie phía trước", threatApproach: "Zombie đang lại gần", threatDanger: "Nguy hiểm!",
-        noRoads: "Không có dữ liệu đường"
+        noRoads: "Không có dữ liệu đường",
+        roadLoading: "Đang tải dữ liệu đường…", roadFailed: "Không tải được dữ liệu đường", retry: "Thử lại"
     )
 
     static let ja = WatchText(
@@ -66,7 +68,8 @@ struct WatchText {
         theme: "テーマ", healthDenied: "単独ランにはヘルスケアの許可が必要です。設定 › ヘルスケア › App › Run or Rot でオンにしてください。",
         lastRuns: "最近のラン",
         threatWarning: "前方にゾンビ", threatApproach: "ゾンビが接近中", threatDanger: "危険！",
-        noRoads: "道路データなし"
+        noRoads: "道路データなし",
+        roadLoading: "道路データ読み込み中…", roadFailed: "道路データを読み込めません", retry: "再試行"
     )
 
     static let en = WatchText(
@@ -93,7 +96,8 @@ struct WatchText {
         theme: "Theme", healthDenied: "Solo runs need Health access. Turn it on in Settings › Health › Apps › Run or Rot.",
         lastRuns: "Recent",
         threatWarning: "Zombie ahead", threatApproach: "Zombie approaching", threatDanger: "Danger!",
-        noRoads: "No street data"
+        noRoads: "No street data",
+        roadLoading: "Loading street data…", roadFailed: "Couldn't load street data", retry: "Retry"
     )
 
     /** Theo id ngôn ngữ (vi/ja/en); null / lạ → theo ngôn ngữ của đồng hồ. */

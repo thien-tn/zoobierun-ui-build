@@ -62,6 +62,12 @@ enum class AppStr(val vi: String, val ja: String, val en: String) {
         "警告色とゾンビの色はどのテーマでも同じなので、走りながらでも見分けられます。",
         "Warning and zombie colors stay the same in every theme so they are easy to spot while running.",
     ),
+    ROAD_LOADING("Đang tải dữ liệu đường…", "道路データを読み込み中…", "Loading street data…"),
+    ROAD_FAILED(
+        "Không tải được dữ liệu đường. Kiểm tra kết nối mạng rồi thử lại.",
+        "道路データを読み込めません。通信環境を確認して、もう一度お試しください。",
+        "Couldn't load street data. Check your connection and try again.",
+    ),
     MAP_OFM_DARK("OpenFreeMap tối", "OpenFreeMap ダーク", "OpenFreeMap Dark"),
     MAP_OFM_LIBERTY("OpenFreeMap sáng (Liberty)", "OpenFreeMap ライト (Liberty)", "OpenFreeMap Light (Liberty)"),
     MAP_CARTO_DARK("CARTO Dark Matter", "CARTO Dark Matter", "CARTO Dark Matter"),

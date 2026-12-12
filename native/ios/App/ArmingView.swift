@@ -11,7 +11,12 @@ struct ArmingView: View {
 
     var body: some View {
         let v = model.view
-        let ready = v?.fix != nil
+        // Chỉ cho bắt đầu khi đã có GPS VÀ dữ liệu đường: tải đường lỗi thì báo lỗi + nút thử lại, không vào ván.
+        let gpsOk = v?.fix != nil
+        let roadReady = v?.roadReady ?? true
+        let roadWait = gpsOk && !roadReady
+        let roadFailed = roadWait && (v?.roadOffline ?? false)
+        let ready = gpsOk && roadReady
         let acc: Double? = v?.fix?.accuracy ?? v?.rawAccuracy?.doubleValue
         let mock = v?.mock ?? false
         VStack(spacing: 14) {
@@ -19,20 +24,20 @@ struct ArmingView: View {
                 // Vòng tròn trạng thái co theo màn hình: không lấn chữ và hàng nút trên máy thấp.
                 let hero = min(max(min(geo.size.width * 0.68, geo.size.height * 0.36), 96), 300)
                 ScrollView {
-                    center(ready: ready, acc: acc, mock: mock, hero: hero)
+                    center(ready: gpsOk, roadWait: roadWait, roadFailed: roadFailed, acc: acc, mock: mock, hero: hero)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: geo.size.height)
                 }
                 .scrollIndicators(.hidden)
             }
-            buttons(ready: ready)
+            buttons(ready: ready, roadFailed: roadFailed)
         }
         .padding(.horizontal, ZShape.side)
         .padding(.top, 12)
         .padding(.bottom, 12)
     }
 
-    private func center(ready: Bool, acc: Double?, mock: Bool, hero: CGFloat) -> some View {
+    private func center(ready: Bool, roadWait: Bool, roadFailed: Bool, acc: Double?, mock: Bool, hero: CGFloat) -> some View {
         let c = model.colors
         let tone = ready ? c.accent : c.warning
         return VStack(spacing: 14) {
@@ -46,11 +51,23 @@ struct ArmingView: View {
                     .background(c.warning, in: Capsule())
             }
             ArmingHero(art: PresetArt.image(model.prefs.preset), ready: ready, tone: tone, size: hero)
-            Text(model.t(ready ? StrKey.armingstartnow : StrKey.armingtitle))
-                .font(ZFont.ui(ready ? 34 : 28, .heavy))
-                .foregroundStyle(ready ? c.accent : c.text)
-                .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.7)
+            if roadFailed {
+                WarnCard(text: model.text(AppStr.roadFailed))
+                    .accessibilityIdentifier("arming.roadFailed")
+            } else if roadWait {
+                Text(model.text(AppStr.roadLoading))
+                    .font(ZFont.ui(20, .heavy))
+                    .foregroundStyle(c.text)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityIdentifier("arming.roadLoading")
+            } else {
+                Text(model.t(ready ? StrKey.armingstartnow : StrKey.armingtitle))
+                    .font(ZFont.ui(ready ? 34 : 28, .heavy))
+                    .foregroundStyle(ready ? c.accent : c.text)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
+            }
             if let a = acc, a.isFinite {
                 accuracyLine(ready: ready, acc: a, tone: tone)
             }
@@ -89,7 +106,7 @@ struct ArmingView: View {
         }
     }
 
-    private func buttons(ready: Bool) -> some View {
+    private func buttons(ready: Bool, roadFailed: Bool) -> some View {
         let c = model.colors
         return HStack(spacing: 12) {
             OutlineButton(title: model.t(StrKey.armingcancel), height: 64) {
@@ -98,13 +115,19 @@ struct ArmingView: View {
             }
             .frame(maxWidth: 140)
             .accessibilityIdentifier("arming.cancel")
-            FilledButton(title: model.t(StrKey.armingstartnow), color: ready ? c.accent : c.outline, height: 64,
-                         symbol: "play.fill") {
+            FilledButton(title: model.t(roadFailed ? StrKey.mapretry : StrKey.armingstartnow),
+                         color: (ready || roadFailed) ? c.accent : c.outline, height: 64,
+                         symbol: roadFailed ? "arrow.clockwise" : "play.fill") {
+                if roadFailed {
+                    model.controller.retryRoads()
+                    model.refresh()
+                    return
+                }
                 guard ready else { return }
                 model.controller.startCountdown()
                 model.refresh()
             }
-            .disabled(!ready)
+            .disabled(!(ready || roadFailed))
             .accessibilityIdentifier("arming.go")
         }
     }

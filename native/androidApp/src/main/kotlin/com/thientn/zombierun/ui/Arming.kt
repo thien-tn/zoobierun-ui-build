@@ -148,10 +148,14 @@ internal fun ArmingScreen(v: SessionView) {
     val i18n = LocalI18n.current
     val context = LocalContext.current
     BackHandler { RunRepository.cancelArming() }
-    val ready = v.fix != null
+    // Chỉ cho bắt đầu khi đã có GPS VÀ dữ liệu đường: tải đường lỗi thì báo lỗi + nút thử lại, không vào ván.
+    val roadWait = v.fix != null && !v.roadReady
+    val roadFailed = roadWait && v.roadOffline
+    val gpsOk = v.fix != null
+    val ready = gpsOk && v.roadReady
     val acc = v.fix?.accuracy ?: v.rawAccuracy
     val anim = remember { animationsEnabled(context) }
-    val tone = if (ready) Accent else Warning
+    val tone = if (gpsOk) Accent else Warning
     BoxWithConstraints(Modifier.fillMaxSize().screenSafeArea().padding(horizontal = 20.dp, vertical = 16.dp)) {
         // Vòng tròn trạng thái co theo màn hình: không lấn chữ và hàng nút trên máy thấp / xoay ngang.
         val heroW = maxWidth * 0.68f
@@ -173,24 +177,26 @@ internal fun ArmingScreen(v: SessionView) {
                         modifier = Modifier.background(Warning, ArmingPillShape).padding(horizontal = 18.dp, vertical = 8.dp),
                     )
                 }
-                ArmingHero(armingArt(v.game.preset), ready, tone, hero, anim)
-                Text(
-                    if (ready) i18n.t(StrKey.armingStartNow) else i18n.t(StrKey.armingTitle),
-                    color = if (ready) Accent else TextMain,
-                    fontSize = if (ready) 34.sp else 28.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                )
+                ArmingHero(armingArt(v.game.preset), gpsOk, tone, hero, anim)
+                if (!roadWait) {
+                    Text(
+                        if (ready) i18n.t(StrKey.armingStartNow) else i18n.t(StrKey.armingTitle),
+                        color = if (ready) Accent else TextMain,
+                        fontSize = if (ready) 34.sp else 28.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 if (acc != null && acc.isFinite()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        ArmingSignalBars(level = armingSignalLevel(ready, acc), color = tone)
+                        ArmingSignalBars(level = armingSignalLevel(gpsOk, acc), color = tone)
                         Box(Modifier.width(1.dp).height(26.dp).background(Outline))
                         Text(
-                            i18n.t(if (ready) StrKey.armingAccuracy else StrKey.armingAccuracyPoor, mapOf("m" to acc.roundToLong())),
-                            color = if (ready) TextMain else Warning,
+                            i18n.t(if (gpsOk) StrKey.armingAccuracy else StrKey.armingAccuracyPoor, mapOf("m" to acc.roundToLong())),
+                            color = if (gpsOk) TextMain else Warning,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.weight(1f, fill = false),
@@ -212,6 +218,20 @@ internal fun ArmingScreen(v: SessionView) {
                             .padding(12.dp),
                     )
                 }
+                if (roadWait) {
+                    Text(
+                        i18n.app(if (roadFailed) AppStr.ROAD_FAILED else AppStr.ROAD_LOADING),
+                        color = if (roadFailed) Warning else TextMain,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(SurfaceBg, RoundedCornerShape(14.dp))
+                            .border(1.dp, if (roadFailed) Warning else Outline, RoundedCornerShape(14.dp))
+                            .padding(12.dp),
+                    )
+                }
                 ArmingRunSummary(v)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -225,16 +245,18 @@ internal fun ArmingScreen(v: SessionView) {
                     Text(i18n.t(StrKey.armingCancel), color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                 }
                 Button(
-                    onClick = { RunRepository.startCountdown() },
-                    enabled = ready,
+                    onClick = { if (roadFailed) RunRepository.retryRoads() else RunRepository.startCountdown() },
+                    enabled = ready || roadFailed,
                     shape = ArmingPillShape,
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     modifier = Modifier.weight(1.5f).height(64.dp),
                 ) {
-                    GlyphIcon(Glyph.PLAY, if (ready) OnSignal else Muted, 18.dp)
-                    Spacer(Modifier.width(6.dp))
+                    if (!roadFailed) {
+                        GlyphIcon(Glyph.PLAY, if (ready) OnSignal else Muted, 18.dp)
+                        Spacer(Modifier.width(6.dp))
+                    }
                     Text(
-                        i18n.t(StrKey.armingStartNow),
+                        i18n.t(if (roadFailed) StrKey.mapRetry else StrKey.armingStartNow),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,

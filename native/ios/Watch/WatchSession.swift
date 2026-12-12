@@ -363,7 +363,8 @@ final class WatchSession {
         switch ph {
         case "arming":
             // GPS thật: có mẫu hợp lệ thì tự đếm ngược 3-2-1 (gọi một lần mỗi phiên).
-            if !countdownAsked, let v = controller.view, !v.mock, v.fix != nil {
+            // Chưa có dữ liệu đường thì chưa đếm (AppController.startCountdown cũng chặn): hỏi lại ở lần cập nhật sau.
+            if !countdownAsked, let v = controller.view, !v.mock, v.fix != nil, v.roadReady {
                 countdownAsked = true
                 controller.startCountdown()
             }

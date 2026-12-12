@@ -345,7 +345,7 @@ class AppController internal constructor(
         }
         if (v.phase == SessionPhase.ARMING) {
             // Mock GPS không cần chờ tín hiệu: tự đếm ngược khi đã có mẫu (như map_ui.ts). Cảnh demo: giữ nguyên.
-            if (v.mock && session.gps_ready() && !autoCountdownTried && demoNowMs < 0) {
+            if (v.mock && session.gps_ready() && session.roads_ready() && !autoCountdownTried && demoNowMs < 0) {
                 autoCountdownTried = true
                 startCountdown()
             }
@@ -431,9 +431,14 @@ class AppController internal constructor(
         if (snap != null && archive_snapshot(store, snap)) _runs = store.list_runs()
     }
 
+    /** Màn hình chuẩn bị, tải dữ liệu đường lỗi: người dùng bấm "Thử lại". */
+    fun retryRoads() = session.retry_roads()
+
     /** Đếm ngược RunConfig.countdownS giây (bíp + rung mỗi giây) rồi begin_run(). */
     fun startCountdown() {
         if (session.get_phase() != SessionPhase.ARMING || countdownJob?.isActive == true) return
+        // Chưa có dữ liệu đường (đang tải / tải lỗi): không vào ván, màn hình chuẩn bị báo trạng thái + nút thử lại.
+        if (!session.roads_ready()) return
         countdownJob = scope.launch {
             try {
                 for (n in runConfig.countdownS downTo 1) {

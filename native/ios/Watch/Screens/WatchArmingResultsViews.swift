@@ -22,11 +22,22 @@ struct WatchArmingView: View {
                     WatchTag(text: text.mock, color: palette.warning)
                 }
                 WatchBadgeIcon(systemName: "location.fill", color: palette.accent, diameter: 36)
-                Text(text.arming)
-                    .font(WatchFont.bold(15))
-                    .foregroundColor(palette.text)
+                // Đã có GPS nhưng chưa có dữ liệu đường: không vào ván; tải lỗi thì báo + nút thử lại.
+                let roadWait = v?.fix != nil && !(v?.roadReady ?? true)
+                let roadFailed = roadWait && (v?.roadOffline ?? false)
+                Text(roadFailed ? text.roadFailed : (roadWait ? text.roadLoading : text.arming))
+                    .font(WatchFont.bold(roadWait ? 13 : 15))
+                    .foregroundColor(roadFailed ? palette.warning : palette.text)
                     .multilineTextAlignment(.center)
-                if let a = acc, a.isFinite {
+                    .lineLimit(3)
+                if roadFailed {
+                    WatchOutlineButton(title: text.retry, icon: "arrow.clockwise", palette: palette, height: 32) {
+                        session.controller.retryRoads()
+                        session.model.refresh()
+                    }
+                    .frame(maxWidth: 130)
+                    .accessibilityIdentifier("arming.retry")
+                } else if let a = acc, a.isFinite {
                     Text(text.format(text.gpsAccuracy, Int(a.rounded())))
                         .font(WatchFont.semibold(12))
                         .foregroundColor(palette.muted)
