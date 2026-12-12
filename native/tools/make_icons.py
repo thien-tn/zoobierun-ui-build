@@ -91,7 +91,7 @@ def main() -> None:
     sub = subject(src)
     android(sub, "androidApp")
     android(sub, "wearApp")
-    apple(sub, "App", "ios", 0.70)
+    apple(sub, "App", "ios", 0.78)
     # Icon đồng hồ bị cắt tròn: thu hình nhỏ hơn.
     apple(sub, "Watch", "watchos", 0.70)
 
