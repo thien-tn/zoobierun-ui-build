@@ -35,8 +35,7 @@ fun archive_snapshot(store: Store, s: SessionSnapshot): Boolean {
     val rec = snapshot_to_record(s) ?: return false
     val exists = store.list_runs_raw().any { e -> ((e as? JsonObject)?.get("id") as? JsonPrimitive)?.content == s.id }
     if (exists) return false
-    store.append_run(rec)
-    return true
+    return store.append_run(rec) // false: ghi lỗi (chưa vào lịch sử)
 }
 
 /**

@@ -129,6 +129,8 @@ class OverpassHttpFetcher(
             conn.readTimeout = if (shortTimeouts) timeout / 2 else timeout
             conn.useCaches = false
             conn.setRequestProperty("Accept", "application/json")
+            // Chính sách dùng Overpass yêu cầu User-Agent nhận diện được app (mặc định là "Dalvik/..."); header của core đè được.
+            conn.setRequestProperty("User-Agent", USER_AGENT)
             for ((k, v) in request.headers) conn.setRequestProperty(k, v)
             if (request.method.equals("POST", ignoreCase = true)) {
                 val bytes = request.body.toByteArray(Charsets.UTF_8)
@@ -206,5 +208,6 @@ class OverpassHttpFetcher(
         const val STALE_MAX_MS: Long = 30L * 24 * 60 * 60 * 1000
         const val SHORT_CONNECT_TIMEOUT_MS: Int = 5_000
         private const val TMP_MAX_AGE_MS: Long = 60 * 60 * 1000
+        private const val USER_AGENT = "RunOrRot (Android)"
     }
 }

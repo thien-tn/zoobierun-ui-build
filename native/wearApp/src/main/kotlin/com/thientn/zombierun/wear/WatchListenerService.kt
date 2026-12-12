@@ -26,6 +26,8 @@ class WatchListenerService : WearableListenerService() {
             }
             WearPaths.EVENT -> {
                 val e = decode_watch_event(messageEvent.data) ?: return logBad(messageEvent)
+                // Đồng hồ đang chạy phiên độc lập: sự kiện của phiên điện thoại (rung + câu ngắn) không thuộc phiên này.
+                if (WatchRepository.soloLive()) return
                 WatchRepository.onEvent(e)
                 Haptics.vibrate(this, e.t)
             }

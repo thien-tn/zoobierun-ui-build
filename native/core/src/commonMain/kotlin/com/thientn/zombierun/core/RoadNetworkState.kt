@@ -49,6 +49,18 @@ class RoadNetwork(
     private var merged: RoadGraph = empty_graph()
     private var generation = 0 // tăng mỗi lần init: kết quả fetch của phiên cũ bị bỏ
 
+    /** Ô tải lỗi: số lần lỗi liên tiếp, lúc lỗi gần nhất (theo [retryNow]) và cờ offline của lần đó. */
+    private class CellFail(var count: Int, var at: Long, var offline: Boolean)
+
+    private var fails = HashMap<String, CellFail>()
+
+    /**
+     * Đồng hồ (ms) cho việc chờ trước khi thử lại một ô tải lỗi (RoadConfig.retryBaseMs / retryMaxMs). null (mặc định)
+     * = thử lại ngay ở lần load_area sau như bản TS (test / đáp án vàng). SessionManager (constructor nhận RoadNetwork)
+     * và AppController đặt đồng hồ của app, để Overpass đang lỗi không bị gọi lại mỗi mẫu GPS.
+     */
+    var retryNow: (() -> Long)? = null
+
     /**
      * Nơi parse JSON Overpass và dựng đồ thị của một ô (hàm thuần, không đụng trạng thái chung). Mặc định
      * (EmptyCoroutineContext) = luồng gọi load_area như bản TS (test tất định). App đặt Dispatchers.Default để phản hồi
@@ -65,9 +77,39 @@ class RoadNetwork(
         this.onLog = onLog
         cells = LinkedHashMap()
         inflight = HashMap()
+        fails = HashMap()
         baseGraph = empty_graph()
         merged = empty_graph()
         generation++
+    }
+
+    /** Ghi nhận một lần tải ô lỗi (bỏ qua nếu thuộc phiên init cũ hoặc không dùng backoff). */
+    private fun note_fail(key: String, gen: Int, offline: Boolean) {
+        val clock = retryNow ?: return
+        if (gen != generation) return
+        val f = fails[key]
+        if (f == null) {
+            fails[key] = CellFail(1, clock(), offline)
+        } else {
+            f.count++
+            f.at = clock()
+            f.offline = offline
+        }
+    }
+
+    /** Ô [key] còn phải chờ trước khi thử lại? Trả bản ghi lỗi nếu còn chờ, null nếu được tải. */
+    private fun backoff_of(key: String): CellFail? {
+        val clock = retryNow ?: return null
+        val f = fails[key] ?: return null
+        var wait = road.retryBaseMs
+        var i = 1
+        while (i < f.count && wait < road.retryMaxMs) {
+            wait *= 2
+            i++
+        }
+        if (wait > road.retryMaxMs) wait = road.retryMaxMs
+        val since = clock() - f.at
+        return if (since >= 0 && since < wait) f else null // đồng hồ lùi (since < 0): thử lại luôn
     }
 
     /** Đồ thị gộp hiện tại (base + các ô đã tải). Được sửa tại chỗ khi ô mới tải xong; đừng giữ để duyệt song song. */
@@ -123,6 +165,7 @@ class RoadNetwork(
             // JSON `null` cũng bị coi là lỗi http như bản TS (r.json === null)
             if (r.json == null || r.json is JsonNull) {
                 onLog(RoadLog.OverpassError(key, "http", status = r.status))
+                note_fail(key, gen, offline = false)
                 return LoadOutcome(ok = false, offline = false)
             }
             val g = r.graph ?: build_graph(r.json, road)
@@ -132,20 +175,24 @@ class RoadNetwork(
             if (r.json is JsonObject && r.json["remark"] is JsonPrimitive) {
                 if (g.nodes.isNotEmpty()) merge_graph(merged, g)
                 onLog(RoadLog.OverpassError(key, "remark", status = r.status))
+                note_fail(key, gen, offline = false)
                 return LoadOutcome(ok = false, offline = false)
             }
             cells.remove(key)
             cells[key] = g
+            fails.remove(key)
             merge_graph(merged, g)
             onLog(RoadLog.OverpassLoaded(key, g.nodes.size))
             return LoadOutcome(ok = true, offline = false)
         } catch (e: TimeoutCancellationException) {
             onLog(RoadLog.OverpassError(key, "timeout"))
+            note_fail(key, gen, offline = true)
             return LoadOutcome(ok = false, offline = true)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             onLog(RoadLog.OverpassError(key, "network"))
+            note_fail(key, gen, offline = true)
             return LoadOutcome(ok = false, offline = true)
         }
     }
@@ -171,6 +218,8 @@ class RoadNetwork(
         try {
             val needed = cells_for(center, road)
             val jobs = ArrayList<Deferred<LoadOutcome>>()
+            var waiting = false // có ô lỗi đang chờ backoff: tính như ô tải lỗi (ok = false)
+            var waitingOffline = false
             val dispatcher = currentCoroutineContext()[ContinuationInterceptor] ?: EmptyCoroutineContext
             for ((key, i, j) in needed) {
                 val cached = cells[key]
@@ -181,6 +230,12 @@ class RoadNetwork(
                 }
                 var p = inflight[key]
                 if (p == null) {
+                    val failed = backoff_of(key)
+                    if (failed != null) {
+                        waiting = true
+                        if (failed.offline) waitingOffline = true
+                        continue
+                    }
                     val map = inflight
                     // LAZY: đăng ký vào map trước khi chạy, để fetch xong ngay vẫn xoá đúng mục
                     val d = scope.async(dispatcher, start = CoroutineStart.LAZY) {
@@ -198,7 +253,7 @@ class RoadNetwork(
             }
             val results = jobs.awaitAll()
             evict(needed)
-            return LoadOutcome(ok = results.all { it.ok }, offline = results.any { it.offline })
+            return LoadOutcome(ok = !waiting && results.all { it.ok }, offline = waitingOffline || results.any { it.offline })
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

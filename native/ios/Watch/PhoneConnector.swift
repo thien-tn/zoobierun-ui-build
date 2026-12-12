@@ -72,8 +72,11 @@ final class PhoneConnector {
     fileprivate func didReceive(_ json: String) {
         switch link.receive(json) {
         case .event(let kind, let msg):
-            haptics.vibrate(kind: kind)
-            onEvent?(kind, msg)
+            // Đang chạy solo trên đồng hồ (soloStatus đi cùng WatchSession.soloLive): bỏ rung / câu ngắn của điện thoại.
+            if !soloStatus.solo {
+                haptics.vibrate(kind: kind)
+                onEvent?(kind, msg)
+            }
         case .state, .runAck, .ignored:
             break
         }

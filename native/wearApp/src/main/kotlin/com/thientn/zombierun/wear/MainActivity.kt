@@ -41,6 +41,7 @@ import com.thientn.zombierun.wear.ui.ZrTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -104,6 +105,19 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 WatchRepository.state.collect { onVisibleState(it) }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Đang hiện phiên của điện thoại: mỗi giây kiểm tra STATE cuối có quá cũ không (mất Bluetooth), kể cả khi
+                // WatchRunService không chạy (thiếu quyền nhịp tim) → bỏ trạng thái cũ thay vì hiện radar như đang sống.
+                WatchRepository.state.collectLatest { s ->
+                    if (s == null || !isActivePhase(s.ph)) return@collectLatest
+                    while (true) {
+                        delay(1_000L)
+                        WatchRepository.dropStalePhoneState()
+                    }
+                }
             }
         }
         lifecycleScope.launch {

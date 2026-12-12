@@ -1,6 +1,6 @@
 /* Info.plist strings (English) */
 "CFBundleDisplayName" = "Run or Rot";
-"NSLocationWhenInUseUsageDescription" = "Run or Rot uses your location while you run so zombies can chase you on real streets. Your location is processed on your device only.";
+"NSLocationWhenInUseUsageDescription" = "Run or Rot uses your location while you run so zombies can chase you on real streets. Only the approximate area is sent to map and road-data services; your route stays on your device.";
 "NSMotionUsageDescription" = "Run or Rot uses motion data to detect when you stand still and turn GPS down to save battery.";
 "NSHealthShareUsageDescription" = "Run or Rot starts a running workout on your Apple Watch to show the radar, alert haptics and your heart rate.";
 "NSHealthUpdateUsageDescription" = "Run or Rot saves your runs to Health when you turn this option on in the Apple Watch app.";

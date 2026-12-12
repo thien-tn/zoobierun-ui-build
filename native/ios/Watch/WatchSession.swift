@@ -162,6 +162,9 @@ final class WatchSession {
         countdownAsked = false
         lastThreat = "none"
         workout.start(.solo)
+        // Quên phiên ghép cũ (màn hình kết quả còn treo / gói muộn của nó) khi chạy solo (WatchLinkLogic.dismiss).
+        // Sau workout.start(.solo): phoneStateChanged không tắt nhầm workout vừa nhận (mode đã là .solo).
+        connector.dismissEnded()
         if resume {
             if !controller.tryResume() {
                 soloLive = false

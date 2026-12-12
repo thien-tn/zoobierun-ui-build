@@ -22,6 +22,26 @@ val appVersionCode: Int = (releaseProp("ZR_VERSION_CODE") ?: releaseProp("GITHUB
 // versionName: sửa giá trị mặc định ở đây khi phát hành bản mới, hoặc truyền -PZR_VERSION_NAME=1.2.3.
 val appVersionName: String = releaseProp("ZR_VERSION_NAME") ?: "0.1.0"
 
+// Không để bản tải lên Play âm thầm ký bằng debug key: bundleRelease (AAB cho Play) luôn cần keystore phát hành;
+// assembleRelease chỉ bị chặn trên CI khi đặt ZR_REQUIRE_RELEASE_SIGNING=true (máy dev vẫn build thử bằng debug key).
+val requireSigningForAssemble: Boolean =
+    providers.environmentVariable("CI").orNull != null && releaseProp("ZR_REQUIRE_RELEASE_SIGNING") == "true"
+val bundleReleasePath: String = "${project.path}:bundleRelease"
+val assembleReleasePath: String = "${project.path}:assembleRelease"
+gradle.taskGraph.whenReady {
+    if (!hasReleaseSigning) {
+        val blocked = allTasks.firstOrNull {
+            it.path == bundleReleasePath || (requireSigningForAssemble && it.path == assembleReleasePath)
+        }
+        if (blocked != null) {
+            throw GradleException(
+                "${blocked.path} needs the release keystore: set ZR_KEYSTORE_FILE, ZR_KEYSTORE_PASSWORD, ZR_KEY_ALIAS and " +
+                    "ZR_KEY_PASSWORD (Gradle properties or environment). Refusing to sign this build with the debug key.",
+            )
+        }
+    }
+}
+
 android {
     namespace = "com.thientn.zombierun"
     compileSdk = 37 // thư viện Compose mới yêu cầu; targetSdk vẫn 36 theo yêu cầu Play

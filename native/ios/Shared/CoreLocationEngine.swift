@@ -9,10 +9,14 @@
 // | STILL_LOW  | ThreeKilometers        | 500 m          |
 //
 // iPhone: allowsBackgroundLocationUpdates chỉ bật trong lúc phiên chạy (start → stop), giữ CLBackgroundActivitySession
-// (iOS 17) để GPS sống khi tắt màn hình. Đồng hồ: HKWorkoutSession của app đồng hồ giữ app chạy nền.
+// (iOS 17) để GPS sống khi tắt màn hình. Đồng hồ: HKWorkoutSession của app đồng hồ giữ app chạy nền; vẫn phải bật
+// allowsBackgroundLocationUpdates (Watch/Info.plist có UIBackgroundModes: location) thì mới nhận mẫu khi hạ cổ tay.
 import CoreLocation
 import Foundation
 import ZombieCore
+#if os(iOS)
+import UIKit
+#endif
 
 final class CoreLocationEngine: NSObject, LocationEngine, CLLocationManagerDelegate {
     private let manager: CLLocationManager
@@ -61,11 +65,12 @@ final class CoreLocationEngine: NSObject, LocationEngine, CLLocationManagerDeleg
         configure(for: mode)
     }
 
-    /// Chạy nền khi khoá màn hình (chỉ iPhone). Gọi lại được: quyền được cấp muộn (đổi trong Cài đặt giữa phiên)
+    /// Chạy nền khi khoá màn hình / hạ cổ tay. Gọi lại được: quyền được cấp muộn (đổi trong Cài đặt giữa phiên)
     /// cũng phải bật nền, không chỉ configure().
+    // CONTRACT: Info.plist của cả hai app phải có UIBackgroundModes: location (thiếu thì dòng dưới làm app crash).
     private func enableBackground() {
-        #if os(iOS)
         manager.allowsBackgroundLocationUpdates = true
+        #if os(iOS)
         if backgroundSession == nil {
             backgroundSession = CLBackgroundActivitySession()
         }
@@ -78,11 +83,28 @@ final class CoreLocationEngine: NSObject, LocationEngine, CLLocationManagerDeleg
         cancelProbe()
         manager.stopUpdatingLocation()
         #if os(iOS)
+        // Trước khi bỏ quyền chạy nền của GPS: xin thêm ít giây để câu kết quả, ghi KV, tắt Live Activity kịp xong.
+        holdEndGrace()
+        #endif
         manager.allowsBackgroundLocationUpdates = false
+        #if os(iOS)
         backgroundSession?.invalidate()
         backgroundSession = nil
         #endif
     }
+
+    #if os(iOS)
+    /// stop() thường chạy trên main; nếu không thì nhảy về main (UIApplication chỉ dùng trên main).
+    private func holdEndGrace() {
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { EndGrace.hold(seconds: 8) }
+        } else {
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { EndGrace.hold(seconds: 8) }
+            }
+        }
+    }
+    #endif
 
     func applyMode(mode: LocationMode) {
         if mode == self.mode && started { return }
@@ -217,3 +239,33 @@ final class CoreLocationEngine: NSObject, LocationEngine, CLLocationManagerDeleg
         }
     }
 }
+
+#if os(iOS)
+/// Quãng gia hạn chạy nền sau khi phiên dừng (màn hình khoá): một background task ngắn, tự kết thúc sau [seconds]
+/// giây hoặc khi hệ thống báo hết hạn. Mã task đặt về .invalid trước khi end để không kết thúc hai lần.
+@MainActor
+private enum EndGrace {
+    static var task: UIBackgroundTaskIdentifier = .invalid
+
+    static func hold(seconds: Double) {
+        finish()
+        let id = UIApplication.shared.beginBackgroundTask(withName: "zr.runEnd") {
+            MainActor.assumeIsolated { EndGrace.finish() }
+        }
+        task = id
+        if id == .invalid { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+            MainActor.assumeIsolated {
+                if EndGrace.task == id { EndGrace.finish() }
+            }
+        }
+    }
+
+    static func finish() {
+        let id = task
+        if id == .invalid { return }
+        task = .invalid
+        UIApplication.shared.endBackgroundTask(id)
+    }
+}
+#endif

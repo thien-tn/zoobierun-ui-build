@@ -83,6 +83,11 @@ struct ArmingView: View {
             .multilineTextAlignment(.center)
         if starter.coarseOnly {
             WarnCard(text: model.text(AppStr.coarseOnly))
+            // Bật lại "Vị trí chính xác" chỉ làm được trong Cài đặt: cùng nút như khi bị từ chối quyền (Onboarding).
+            OutlineButton(title: model.text(AppStr.obSettings), color: c.accent, symbol: "gearshape") {
+                RunStarter.openSettings()
+            }
+            .accessibilityIdentifier("arming.settings")
         }
         if let gps = model.view?.gps, gps != GpsStatus.waiting, let err = model.controller.gpsMessage() {
             WarnCard(text: err)

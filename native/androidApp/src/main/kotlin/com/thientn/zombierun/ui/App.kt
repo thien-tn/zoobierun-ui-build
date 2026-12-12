@@ -257,28 +257,34 @@ private fun RecordScreen(id: String, onBack: () -> Unit, onOpen: (RunRecord) -> 
 /**
  * Trả hàm chạy [action] sau khi đã có quyền vị trí (xin cùng lúc thông báo + hoạt động thể chất, thiếu hai quyền này
  * app vẫn chạy). Dịch vụ dùng loại foreground "location" nên cả Mock GPS cũng cần quyền vị trí.
+ * Tham số đầu (needFine) = phiên GPS thật: chỉ có vị trí gần đúng (COARSE, không FINE) thì KHÔNG chạy [action] mà báo
+ * COARSE_BLOCKED (core bỏ mọi mẫu GPS kém hơn 35 m nên phiên sẽ kẹt mãi ở màn hình chờ GPS). Mock GPS (false) vẫn chạy.
  */
 @Composable
-internal fun rememberWithPermissions(onMessage: (String?) -> Unit): (() -> Unit) -> Unit {
+internal fun rememberWithPermissions(onMessage: (String?) -> Unit): (Boolean, () -> Unit) -> Unit {
     val context = LocalContext.current
     val i18n = LocalI18n.current
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var pendingNeedFine by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         val action = pending
         pending = null
-        if (RunPermissions.hasLocation(context)) {
+        if (!RunPermissions.hasLocation(context)) {
+            onMessage(i18n.app(AppStr.LOCATION_NEEDED))
+        } else if (pendingNeedFine && !RunPermissions.hasFineLocation(context)) {
+            onMessage(i18n.app(AppStr.COARSE_BLOCKED))
+        } else {
             onMessage(if (RunPermissions.hasFineLocation(context)) null else i18n.app(AppStr.COARSE_ONLY))
             action?.invoke()
-        } else {
-            onMessage(i18n.app(AppStr.LOCATION_NEEDED))
         }
     }
-    return { action ->
+    return { needFine, action ->
         val missing = RunPermissions.missing(context)
         if (missing.isEmpty()) {
             action()
         } else {
             pending = action
+            pendingNeedFine = needFine
             launcher.launch(missing)
         }
     }

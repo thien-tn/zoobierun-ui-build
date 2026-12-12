@@ -169,6 +169,55 @@ class AppControllerTest {
     }
 
     @Test
+    fun stillLowAutoPauseKeepsWatchLinkAlive() = runTest {
+        val h = Harness(this)
+        val c = h.controller
+        val link = PhoneLinkLogic()
+        var sent = 0
+        var lastSentMono = 0L
+        var maxGap = 0L
+        var measuring = false
+        // Như WatchBridge.swift: mỗi onStateChanged hỏi PhoneLinkLogic.onState, gói "st" (nếu có) được gửi lên đồng hồ.
+        c.addListener(object : AppListener {
+            override fun onStateChanged() {
+                val out = link.onState(c.watchState(), h.clocks.wallMs(), h.clocks.monotonicMs())
+                if (out.st != null) {
+                    sent++
+                    if (measuring) maxGap = maxOf(maxGap, h.clocks.monotonicMs() - lastSentMono)
+                    lastSentMono = h.clocks.monotonicMs()
+                }
+            }
+
+            override fun onEvent(e: SessionEvent) = Unit
+        })
+        c.updatePrefs(c.prefs.copy(autoPause = true))
+        c.startSession(mock = false, mockStart = null)
+        h.fix(21.0285, 105.8542)
+        c.startCountdown()
+        advance(3_100)
+        c.setScreenOn(false)
+        repeat(15) {
+            h.fix(21.0285, 105.8542, speed = 0.0)
+            advance(1_000)
+        }
+        assertEquals(PauseReason.AUTO, c.view!!.pauseReason)
+        c.setDeviceStill(true)
+        assertEquals(LocationMode.STILL_LOW, c.locationMode)
+        advance(1_000)
+        // 5 phút đứng yên, không mẫu GPS nào vào core: đồng hồ (watchdog 120 s) vẫn phải nghe thấy điện thoại.
+        val before = sent
+        measuring = true
+        lastSentMono = h.clocks.monotonicMs()
+        advance(300_000)
+        assertEquals(LocationMode.STILL_LOW, c.locationMode)
+        assertEquals(SessionPhase.PAUSED, c.view!!.phase)
+        assertTrue(sent - before >= 8, "số gói st trong 5 phút: ${sent - before}")
+        assertTrue(maxGap <= AppController.LINK_KEEPALIVE_MS + 2 * AppController.TICK_MS, "khoảng lặng dài nhất: $maxGap ms")
+        assertTrue(maxGap < WatchLinkLogic.WATCHDOG_MS / 2)
+        c.finish()
+    }
+
+    @Test
     fun heartRateTtlAndPrefsThemeItems() = runTest {
         val h = Harness(this)
         val c = h.controller

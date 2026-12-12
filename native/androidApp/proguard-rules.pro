@@ -59,8 +59,12 @@
 # vì đổi tên, lớp không bị gộp vào lớp khác), nhưng R8 vẫn bỏ được lớp/hàm không ai gọi.
 # Nâng MapLibre lên bản mới: kiểm tra lại như trên. Nếu pre-launch report có NoSuchMethodError/NoSuchFieldError/ClassNotFoundException từ org.maplibre: thêm -keep cho
 # đúng lớp đó (hoặc tạm khôi phục: -keep class org.maplibre.android.** { *; }).
--keepnames class org.maplibre.android.** { *; }
--dontwarn org.maplibre.android.**
+# 2026-12: khôi phục luật an toàn. Bản release (minify) không được build / chạy thử trong CI, và -keepnames KHÔNG giữ
+# thành viên chỉ được gọi từ mã native (R8 thấy không ai gọi thì bỏ) → JNI GetMethodID/GetFieldID hỏng lúc chạy.
+# Chỉ thu hẹp lại sau khi đã chạy thử bản release thật (bản đồ, style, camera, annotation) trên máy.
+-keep class org.maplibre.android.** { *; }
+-keep interface org.maplibre.android.** { *; }
+-dontwarn org.maplibre.**
 # GeoJSON của MapLibre dùng Gson với TypeAdapter: Gson mang sẵn luật, chỉ giữ thêm kiểu chung (Signature ở trên).
 -dontwarn com.google.gson.**
 -dontwarn com.google.auto.value.**

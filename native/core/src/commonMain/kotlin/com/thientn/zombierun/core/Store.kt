@@ -118,14 +118,28 @@ class Store(storage: KV = MemoryKV(), nowFn: () -> Long) {
         return list_runs_raw().mapNotNull { if (it is JsonObject) try_decode(RunRecord.serializer(), it) else null }
     }
 
-    fun append_run(r: RunRecord) {
-        try {
-            // Giữ nguyên các phần tử cũ (kể cả không hợp lệ) như bản TS
-            val runs = (listOf(STORE_JSON.encodeToJsonElement(RunRecord.serializer(), r)) + list_runs_raw()).take(StoreConfig.maxRuns)
-            kv.setItem(StoreConfig.runsKey, JsonArray(runs).toString())
-        } catch (e: Exception) {
-            // quota: bỏ qua, không làm hỏng luồng kết thúc phiên
+    /**
+     * Thêm [r] vào đầu lịch sử. true nếu đã ghi. Không ném (quota...: false, không làm hỏng luồng kết thúc phiên).
+     * Khác TS: lịch sử cũ đọc lỗi (KV ném) thì KHÔNG ghi (false) để không ghi đè cả lịch sử bằng một bản ghi. Giá trị cũ
+     * đọc được nhưng không phải mảng JSON thì vẫn bị thay bằng danh sách mới như bản TS (đáp án vàng kiểm tra cả KV).
+     */
+    fun append_run(r: RunRecord): Boolean = try {
+        val raw = kv.getItem(StoreConfig.runsKey)
+        var old: List<JsonElement> = emptyList()
+        if (raw != null) {
+            val parsed = try {
+                Json.parseToJsonElement(raw)
+            } catch (e: Exception) {
+                null
+            }
+            if (parsed is JsonArray) old = parsed.filter(::is_obj)
         }
+        // Giữ nguyên các phần tử cũ (kể cả không hợp lệ) như bản TS
+        val runs = (listOf(STORE_JSON.encodeToJsonElement(RunRecord.serializer(), r)) + old).take(StoreConfig.maxRuns)
+        kv.setItem(StoreConfig.runsKey, JsonArray(runs).toString())
+        true
+    } catch (e: Exception) {
+        false
     }
 
     /** Ghi đè cả lịch sử (đồng bộ cloud đã gộp xong). Trả false nếu không ghi được. */
@@ -175,19 +189,38 @@ class Store(storage: KV = MemoryKV(), nowFn: () -> Long) {
     /** save_prefs của src/prefs.ts. */
     fun save_prefs(p: Prefs): Boolean = save_prefs(prefs_to_json(p))
 
+    /** Lần read_exp_wallet gần nhất bị lỗi đọc (KV ném): giá trị đã lưu chưa biết, không được ghi đè. */
+    private var walletUnreadable = false
+
     /** Ví EXP bền (bản native). Chưa có / hỏng → 0. */
     fun read_exp_wallet(): Int = try {
-        kv.getItem(RewardsConfig.walletKey)?.trim()?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }?.toInt() ?: 0
+        val raw = kv.getItem(RewardsConfig.walletKey)
+        walletUnreadable = false
+        raw?.trim()?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }?.toInt() ?: 0
     } catch (e: Exception) {
+        walletUnreadable = true
         0
     }
 
+    /**
+     * Ghi ví. Không ghi khi giá trị đã lưu không đọc được (lần đọc trước hoặc lần đọc ở đây ném lỗi): số dư trong bộ nhớ
+     * lúc đó bắt đầu từ 0 và sẽ ghi đè số dư thật. Giá trị cũ có nhưng không phải số thì giữ lại dưới khoá
+     * walletKey + CORRUPT_SUFFIX trước khi ghi.
+     */
     fun write_exp_wallet(exp: Int) {
         try {
+            if (walletUnreadable) return
+            val raw = kv.getItem(RewardsConfig.walletKey)
+            if (raw != null && raw.trim().toDoubleOrNull() == null) kv.setItem(RewardsConfig.walletKey + CORRUPT_SUFFIX, raw)
             kv.setItem(RewardsConfig.walletKey, maxOf(0, exp).toString())
         } catch (e: Exception) {
-            // quota: bỏ qua
+            // quota / lỗi đọc: bỏ qua
         }
+    }
+
+    companion object {
+        /** Hậu tố khoá giữ giá trị ví gốc không phải số trước khi ghi giá trị mới. */
+        const val CORRUPT_SUFFIX = ".corrupt"
     }
 }
 

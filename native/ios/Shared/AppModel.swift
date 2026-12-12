@@ -131,6 +131,14 @@ final class AppModel {
             currentPhase = ph
             let active = ph == SessionPhase.arming || ph == SessionPhase.running || ph == SessionPhase.paused
             motion?.setActive(active)
+            // Phiên vừa kết thúc / tạm dừng (có thể đang khoá màn hình, app sắp bị treo): đẩy KV xuống đĩa ở vòng
+            // runloop kế, sau khi core ghi xong bản ghi / phiên dở dang.
+            if ph == SessionPhase.ended || ph == SessionPhase.paused {
+                let kv = parts.kv
+                DispatchQueue.main.async {
+                    kv.flush()
+                }
+            }
         }
     }
 

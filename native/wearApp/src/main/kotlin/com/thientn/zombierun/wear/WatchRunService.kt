@@ -1,20 +1,26 @@
 // Dịch vụ nền trước (loại health) chỉ chạy khi điện thoại có phiên đang chạy và đã được bật lúc app đang hiển thị
 // (xem RunController). Việc làm:
 // - giữ thông báo Ongoing Activity (biểu tượng trên mặt đồng hồ, chạm để quay lại app), cập nhật khi đổi pha / mức nguy hiểm;
-// - đo nhịp tim bằng Health Services MeasureClient chỉ khi pha RUNNING (chờ GPS / tạm dừng thì tắt cảm biến),
-//   gửi lên điện thoại tối đa mỗi 5 s và chỉ khi lệch >= 2 bpm so với lần gửi trước;
+// - đo nhịp tim bằng Health Services MeasureClient chỉ khi pha RUNNING (chờ GPS / tạm dừng thì tắt cảm biến) VÀ đang
+//   nhìn (màn hình sáng + app hiển thị, như SoloRunService: MeasureClient không gom mẫu, màn hình tắt mà vẫn đo thì
+//   tốn pin), gửi lên điện thoại tối đa mỗi 5 s và chỉ khi lệch >= 2 bpm so với lần gửi trước;
 // - giữ tiến trình ở mức nền trước để rung theo sự kiện (Haptics, gọi từ WatchListenerService) không bị bỏ qua;
 // - tự dừng khi phiên kết thúc / về IDLE, hoặc không nhận được STATE nào trong 2 phút (mất kết nối điện thoại).
 package com.thientn.zombierun.wear
 
 import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import com.thientn.zombierun.core.SessionPhase
 import com.thientn.zombierun.core.WatchState
 import kotlinx.coroutines.CoroutineScope
@@ -35,6 +41,10 @@ class WatchRunService : Service() {
     private val hr by lazy { HeartRateMonitor(this, scope, ::maybeSendHeartRate) }
     private val hrThrottle = HeartRateThrottle(HR_MIN_INTERVAL_MS, HR_MIN_DELTA_BPM)
     private var sendJob: Job? = null
+
+    /** Màn hình đang sáng (ACTION_SCREEN_ON / OFF), cùng cơ chế với SoloRunService. */
+    private var screenOn = true
+    private var screenReceiver: BroadcastReceiver? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -75,10 +85,16 @@ class WatchRunService : Service() {
     }
 
     private fun observe() {
+        screenOn = getSystemService(PowerManager::class.java)?.isInteractive ?: true
+        registerScreenReceiver()
         scope.launch {
             WatchRepository.state.collect { s ->
                 if (s == null) finish(null) else onState(s)
             }
+        }
+        scope.launch {
+            // App hiện / ẩn: bật / tắt cảm biến nhịp tim.
+            WatchRepository.uiVisibleFlow.collect { updateHeartRate() }
         }
         // Canh mất kết nối bằng vòng lặp riêng, không gắn với lần phát của StateFlow: StateFlow bỏ qua giá trị bằng
         // nhau, nên khi tạm dừng điện thoại gửi lại CÙNG một WatchState mỗi 10 s thì không có lần phát mới nào để đặt
@@ -101,9 +117,7 @@ class WatchRunService : Service() {
         when {
             isActivePhase(s.ph) -> {
                 RunNotifier.showOngoing(this, s)
-                // Chờ GPS (ARMING) có thể kéo dài vài phút và điện thoại không hiện nhịp tim lúc đó: không bật cảm biến.
-                val wantHr = s.ph == SessionPhase.RUNNING.id
-                if (wantHr) startHeartRate() else stopHeartRate()
+                updateHeartRate(s)
             }
             s.ph == SessionPhase.ENDED.id -> finish(s)
             else -> finish(null)
@@ -120,6 +134,38 @@ class WatchRunService : Service() {
         stopSelf()
     }
 
+    /** Màn hình tắt / sáng lại → tắt / bật cảm biến nhịp tim (như SoloRunService.registerScreenReceiver). */
+    private fun registerScreenReceiver() {
+        if (screenReceiver != null) return
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val on = intent.action == Intent.ACTION_SCREEN_ON
+                if (on == screenOn) return
+                screenOn = on
+                updateHeartRate()
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        try {
+            ContextCompat.registerReceiver(this, r, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            screenReceiver = r
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "registerReceiver failed", e)
+        }
+    }
+
+    /**
+     * Nhịp tim chỉ đo khi RUNNING và có người nhìn (màn hình sáng + app hiển thị). Chờ GPS (ARMING) có thể kéo dài vài
+     * phút và điện thoại không hiện nhịp tim lúc đó: không bật cảm biến. Điện thoại tự xoá số cũ sau 25 s không có tin.
+     */
+    private fun updateHeartRate(s: WatchState? = WatchRepository.state.value) {
+        val wantHr = !stopping && s != null && s.ph == SessionPhase.RUNNING.id && screenOn && WatchRepository.uiVisible
+        if (wantHr) startHeartRate() else stopHeartRate()
+    }
+
     private fun startHeartRate() = hr.start()
 
     private fun stopHeartRate() = hr.stop()
@@ -132,6 +178,14 @@ class WatchRunService : Service() {
     }
 
     override fun onDestroy() {
+        screenReceiver?.let {
+            try {
+                unregisterReceiver(it)
+            } catch (e: IllegalArgumentException) {
+                Log.w(TAG, "unregisterReceiver", e)
+            }
+        }
+        screenReceiver = null
         stopHeartRate()
         scope.cancel()
         if (started) WatchRepository.setServiceRunning(false)

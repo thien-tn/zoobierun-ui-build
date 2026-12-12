@@ -225,7 +225,8 @@ class WearBridge(
 
     private fun onNodes(info: CapabilityInfo) {
         if (!started) return
-        val fresh = info.nodes.map { it.id }.toSet()
+        // Chỉ đồng hồ nối trực tiếp (Bluetooth): nút chỉ tới được qua cloud / Wi-Fi không nhận STATE / EVENT.
+        val fresh = info.nodes.filter { it.isNearby }.map { it.id }.toSet()
         val added = fresh - nodes
         nodes = fresh
         if (fresh.isNotEmpty()) hadWatch = true

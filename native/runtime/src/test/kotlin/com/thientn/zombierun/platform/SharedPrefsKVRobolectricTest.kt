@@ -62,7 +62,8 @@ class SharedPrefsKVRobolectricTest {
         assertNotNull(sp("zr.store.prefs").getString(StoreConfig.prefsKey, null))
         assertNotNull(sp("zr.store.session").getString(StoreConfig.sessionKey, null))
         assertNotNull(sp(SharedPrefsKV.FILE).getString(StoreConfig.runsKey, null))
-        assertEquals("7", sp(SharedPrefsKV.FILE).getString("zr.exp", null))
+        assertEquals("7", sp("zr.store.prefs").getString("zr.exp", null))
+        assertFalse(sp(SharedPrefsKV.FILE).contains("zr.exp"))
         assertFalse(sp(SharedPrefsKV.FILE).contains(StoreConfig.prefsKey))
         assertFalse(sp(SharedPrefsKV.FILE).contains(StoreConfig.sessionKey))
         // Kho mới (tiến trình mới) đọc lại được tất cả.
@@ -119,7 +120,7 @@ class SharedPrefsKVRobolectricTest {
     fun walletIgnoresGarbage() {
         val store = Store(SharedPrefsKV(app)) { now }
         assertEquals(0, store.read_exp_wallet())
-        sp(SharedPrefsKV.FILE).edit().putString("zr.exp", "abc").commit()
+        sp("zr.store.prefs").edit().putString("zr.exp", "abc").commit()
         assertEquals(0, store.read_exp_wallet())
         store.write_exp_wallet(-5)
         assertEquals(0, store.read_exp_wallet())

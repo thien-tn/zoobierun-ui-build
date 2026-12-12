@@ -117,7 +117,7 @@ class AppController internal constructor(
         ),
         onLog = { e -> if (platform.debug) log(e.toString()) },
         scope = scope,
-    )
+    ).also { it.retryNow = { clocks.monotonicMs() } } // ô đường tải lỗi: chờ (backoff) rồi mới thử lại
     private val sessionConfig = SessionConfig() // loopMode = EVENT
     val runConfig: RunConfig get() = sessionConfig.run
 
@@ -282,11 +282,15 @@ class AppController internal constructor(
         return Cancellable { listeners.remove(l) }
     }
 
+    /** Clocks.monotonicMs() của lần báo onStateChanged gần nhất (cho nhịp giữ kết nối đồng hồ trong [tickIfNeeded]). */
+    private var lastNotifyMono = 0L
+
     private fun notifyChanged() {
         if (notifyPending) return
         notifyPending = true
         scope.launch {
             notifyPending = false
+            lastNotifyMono = mono()
             for (l in listeners.toList()) l.onStateChanged()
         }
     }
@@ -623,6 +627,10 @@ class AppController internal constructor(
         val v = _view ?: return
         if (demoNowMs >= 0) return // cảnh demo: đứng yên cho ảnh chụp
         if (enforceIdleLimits(v)) return
+        // Giữ kết nối đồng hồ (Apple Watch tự kết thúc sau 120 s không nghe thấy điện thoại): khi không có gì đổi (tự tạm
+        // dừng ở STILL_LOW, không mẫu GPS, không bước mô phỏng) vẫn báo onStateChanged mỗi LINK_KEEPALIVE_MS để
+        // PhoneLinkLogic.onState được hỏi và gửi lại trạng thái (should_send_watch_state: không đổi thì gửi sau 10 s).
+        if (mono() - lastNotifyMono >= LINK_KEEPALIVE_MS) notifyChanged()
         applyLocationPolicy()
         if (!v.mock) {
             val m = appliedMode
@@ -851,6 +859,9 @@ class AppController internal constructor(
     companion object {
         private const val TAG = "AppController"
         const val TICK_MS = 1_000L
+
+        /** Im lặng tối đa giữa hai lần onStateChanged khi đang có phiên (xem tickIfNeeded). */
+        const val LINK_KEEPALIVE_MS = 30_000L
         const val HEART_RATE_TTL_MS = 15_000L
         private const val TICK_GRACE_MS = 2_500L
         private const val MOVE_HINT_MAX_ACC_M = 25.0
