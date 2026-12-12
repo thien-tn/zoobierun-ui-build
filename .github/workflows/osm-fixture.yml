@@ -1,12 +1,13 @@
 # Tải dữ liệu OSM thật (Overpass, đúng câu truy vấn của app) làm fixture test cho luật "zombie chỉ đi trên đường".
-# Chạy khi sửa native/tools/osm-fixture/RUN (hoặc bấm tay). Kết quả là artifact osm-fixtures.
+# Chạy khi sửa native/tools/osm-fixture/RUN (hoặc bấm tay). Kết quả được commit vào
+# native/core/src/jvmTest/resources/osm/ của chính nhánh đó. Dữ liệu © OpenStreetMap contributors (ODbL).
 name: OSM fixtures (Overpass)
 on:
   push:
     paths: ['native/tools/osm-fixture/RUN']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -35,7 +36,14 @@ jobs:
           done < native/tools/osm-fixture/cells.txt
           ls -la out
           gzip -9 out/*.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: osm-fixtures
-          path: out/*.json.gz
+      - name: Commit fixtures
+        run: |
+          d=native/core/src/jvmTest/resources/osm
+          mkdir -p "$d"
+          cp out/*.json.gz "$d/"
+          printf 'Road data fetched from the Overpass API by .github/workflows/osm-fixture.yml (cells in native/tools/osm-fixture/cells.txt).\n(c) OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright\n' > "$d/README.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$d"
+          git commit -m "Test fixtures: real OSM road cells (Overpass) [skip ci]" || exit 0
+          git push
